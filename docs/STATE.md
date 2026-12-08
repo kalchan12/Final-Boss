@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 4 (Game lock) — Task 2 of 6 complete
+- **Phase:** 4 (Game lock) — Task 3 of 6 complete
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 4, Task 3 — Local "unlocked until midnight" state + sync with Supabase
+- **Next action:** Phase 4, Task 4 — Device admin for uninstall protection; parent PIN
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -33,8 +33,9 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
   15. `supabase/migrations/0015_phase2_double_xp.sql`
   16. `supabase/migrations/0016_phase2_student_detail.sql`
   17. `supabase/migrations/0017_phase3_question_bank.sql`
-  18. Deploy Edge Function `supabase/functions/create-student/index.ts` and turn **OFF** public email sign-ups in Supabase Auth settings.
-  19. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql` to verify RLS and RPG rules (rolls back automatically).
+  18. `supabase/migrations/0018_phase4_game_lock.sql`
+  19. Deploy Edge Function `supabase/functions/create-student/index.ts` and turn **OFF** public email sign-ups in Supabase Auth settings.
+  20. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql` to verify RLS and RPG rules (rolls back automatically).
 
 ## Done
 - Updated project docs (`AGENT.md`, `ARCHITECTURE.md`, `MASTER_PROMPT.md`, `PLAN.md`, `STATE.md`) to use the app name **Final Boss**
@@ -83,13 +84,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 3, Task 6 (Signed Release APK & Backup Docs):** Configured R8 minification/shrinking + conditional `android/key.properties` release signing in `android/app/build.gradle.kts`, added `android/app/proguard-rules.pro`, `android/key.properties.example`, and `docs/RELEASE.md` (with `keytool` + 2-copy keystore backup + Supabase apply steps); 51 tests pass, `flutter analyze` clean
 - **Phase 4, Task 1 (Kotlin Foreground Watcher & MethodChannel):** Added `AppBlockerAccessibilityService` (`canRetrieveWindowContent="false"`, `TYPE_WINDOW_STATE_CHANGED` package check only, ongoing notification), `GameLockStore`, `MainActivity` `com.finalboss.app/game_lock` MethodChannel, `GameLockBridge` in Flutter, and MethodChannel unit tests
 - **Phase 4, Task 2 (Game-Lock Overlay & Daily Question Gate):** Added `/student/game-lock` (`GameLockOverlayScreen`) triggered from `FinalBossApp` lifecycle/native events, `BuiltInLockQuestions` Grade 11 offline fallback, `GameLockController` unlocking until local midnight on right answer or mentor fallback code, and 2 widget tests; 55 tests pass, `flutter analyze` clean
+- **Phase 4, Task 3 (Midnight Unlock & Supabase Sync):** Added `supabase/migrations/0018_phase4_game_lock.sql` (code-only `game_lock_settings` with RLS, `get_game_lock_settings`, `sync_game_lock_settings` capping `unlocked_until` at student end-of-day, and 24h fallback code RPCs), `GameLockRepository`, bidirectional sync in `GameLockController`, mentor read-only status + fallback-code card in `MentorStudentDetailScreen`, and 2 unit tests; 57 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 4, Task 3: Local "unlocked until midnight" state + sync with Supabase
-2. Phase 4, Task 4: Device admin for uninstall protection; parent PIN
+1. Phase 4, Task 4: Device admin for uninstall protection; parent PIN
+2. Phase 4, Task 5: Battery-optimization exemption and autostart guide for Tecno/Infinix/Itel
 
 ## Decisions log
 | Date | Decision | Why |

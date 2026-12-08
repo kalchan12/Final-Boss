@@ -1,23 +1,32 @@
 import 'package:final_boss/core/strings.dart';
+import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/game_lock/data/game_lock_channel.dart';
+import 'package:final_boss/features/game_lock/data/game_lock_repository.dart';
 import 'package:final_boss/features/game_lock/domain/daily_lock_question.dart';
 import 'package:final_boss/features/game_lock/domain/game_lock_models.dart';
 import 'package:final_boss/features/practice/domain/practice_models.dart';
 import 'package:final_boss/features/practice/presentation/practice_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 final gameLockBridgeProvider = Provider<GameLockBridge>(
   (ref) => GameLockBridge(),
 );
 
-/// Verifies a mentor-issued 1-day fallback code (replaced by Supabase RPC in Task 3).
+final gameLockRepositoryProvider = Provider<GameLockRepository>((ref) {
+  if (!SupabaseBootstrap.isInitialized) {
+    return const UnconfiguredGameLockRepository();
+  }
+  return SupabaseGameLockRepository(Supabase.instance.client);
+});
+
+/// Verifies a mentor-issued 1-day fallback code against Supabase RPC.
 typedef FallbackCodeVerifier = Future<Result<bool>> Function(String code);
 
 final gameLockFallbackVerifierProvider = Provider<FallbackCodeVerifier>((ref) {
-  return (String code) async {
-    return const Failure(AppStrings.gameLockFallbackInvalid);
-  };
+  return (String code) =>
+      ref.read(gameLockRepositoryProvider).verifyFallbackCode(code);
 });
 
 class GameLockState {
@@ -84,6 +93,40 @@ class GameLockController extends Notifier<GameLockState> {
     if (!ref.mounted) return status;
     state = state.copyWith(status: status);
     return status;
+  }
+
+  /// Reconciles local Kotlin lock state with Supabase (counts, blocked list, midnight unlock).
+  Future<void> syncWithRemote() async {
+    final bridge = ref.read(gameLockBridgeProvider);
+    final repo = ref.read(gameLockRepositoryProvider);
+    final local = await bridge.getStatus();
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final activeUnlockMs = local.unlockedUntilMs > nowMs
+        ? local.unlockedUntilMs
+        : null;
+
+    final syncRes = await repo.syncStudentSettings(
+      enabled: local.enabled,
+      blockedPackages: local.blockedPackages,
+      blockedEventCount: local.blockedCount,
+      unlockedUntilMs: activeUnlockMs,
+    );
+    if (!ref.mounted) return;
+
+    if (syncRes case Success(:final data)) {
+      final mergedUnlockMs = data.unlockedUntilMs > local.unlockedUntilMs
+          ? data.unlockedUntilMs
+          : local.unlockedUntilMs;
+      final normalizedUnlockMs = mergedUnlockMs > nowMs ? mergedUnlockMs : 0;
+
+      final updated = await bridge.updateConfig(
+        enabled: local.enabled,
+        blockedPackages: local.blockedPackages,
+        unlockedUntilMs: normalizedUnlockMs,
+      );
+      if (!ref.mounted) return;
+      state = state.copyWith(status: updated);
+    }
   }
 
   Future<void> loadOverlayChallenge() async {
@@ -228,6 +271,7 @@ class GameLockController extends Notifier<GameLockState> {
 
   Future<void> _unlockUntilMidnight() async {
     final bridge = ref.read(gameLockBridgeProvider);
+    final repo = ref.read(gameLockRepositoryProvider);
     final untilMs = endOfTodayEpochMs(DateTime.now());
     final updated = await bridge.updateConfig(
       enabled: state.status.enabled,
@@ -235,6 +279,14 @@ class GameLockController extends Notifier<GameLockState> {
       unlockedUntilMs: untilMs,
     );
     await bridge.clearLaunchRequest();
+
+    // Sync today's midnight unlock back to Supabase (best-effort when offline).
+    await repo.syncStudentSettings(
+      enabled: updated.enabled,
+      blockedPackages: updated.blockedPackages,
+      blockedEventCount: updated.blockedCount,
+      unlockedUntilMs: untilMs,
+    );
     if (!ref.mounted) return;
 
     state = state.copyWith(

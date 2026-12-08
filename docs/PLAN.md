@@ -62,7 +62,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 ## Phase 4 — Game lock (Android native, one student, with parent present)
 1. [x] Kotlin foreground-watcher service + MethodChannel
 2. [x] Lock overlay with the daily question (answer validated in app; fallback code from mentor)
-3. [ ] Local "unlocked until midnight" state + sync with Supabase
+3. [x] Local "unlocked until midnight" state + sync with Supabase
 4. [ ] Device admin for uninstall protection; parent PIN
 5. [ ] Battery-optimization exemption and autostart guide for Tecno/Infinix/Itel
 6. [ ] Privacy review against `SECURITY.md` section 9

@@ -390,6 +390,13 @@ class AppStrings {
   static const String gameLockFallbackInvalid =
       'That fallback code did not match.';
   static const String gameLockTryAnother = 'Try Another Question';
+  static const String gameLockMentorSectionTitle = 'Game Lock (Device Status)';
+  static const String gameLockMentorActiveLabel = 'Active on phone';
+  static const String gameLockMentorOffLabel = 'Off on phone';
+  static const String gameLockBlockedEventsLabel = 'Blocked attempts';
+  static const String gameLockIssueFallbackButton = 'Issue 24h Fallback Code';
+  static const String gameLockFallbackCodeDialogTitle =
+      'One-Time Fallback Unlock Code';
 
   // Shared widget labels
   static const String levelPrefix = 'LVL';

@@ -3,6 +3,8 @@ import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/utils/date_helpers.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/game_lock/data/game_lock_repository.dart';
+import 'package:final_boss/features/game_lock/presentation/game_lock_providers.dart';
 import 'package:final_boss/features/mentor/data/student_detail_repository.dart';
 import 'package:final_boss/features/mentor/domain/mock_test_models.dart';
 import 'package:final_boss/features/mentor/domain/student_detail_models.dart';
@@ -190,9 +192,108 @@ class MentorStudentDetailScreen extends ConsumerWidget {
                 studentId: studentId,
                 initial: detail.settings,
               ),
+              const SizedBox(height: AppSpacing.lg),
+              _MentorGameLockCard(studentId: studentId),
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _MentorGameLockCard extends ConsumerStatefulWidget {
+  const _MentorGameLockCard({required this.studentId});
+
+  final String studentId;
+
+  @override
+  ConsumerState<_MentorGameLockCard> createState() =>
+      _MentorGameLockCardState();
+}
+
+class _MentorGameLockCardState extends ConsumerState<_MentorGameLockCard> {
+  GameLockRemoteSettings? _settings;
+  bool _isIssuing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(_load);
+  }
+
+  Future<void> _load() async {
+    final res = await ref
+        .read(gameLockRepositoryProvider)
+        .fetchSettings(studentId: widget.studentId);
+    if (!mounted) return;
+    if (res case Success(:final data)) {
+      setState(() => _settings = data);
+    }
+  }
+
+  Future<void> _issueFallbackCode() async {
+    setState(() => _isIssuing = true);
+    final res = await ref
+        .read(gameLockRepositoryProvider)
+        .issueFallbackCode(widget.studentId);
+    if (!mounted) return;
+    setState(() => _isIssuing = false);
+
+    switch (res) {
+      case Success(:final data):
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text(AppStrings.gameLockFallbackCodeDialogTitle),
+            content: SelectableText(
+              data,
+              style: AppTextStyles.display.copyWith(color: AppColors.xpGold),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text(AppStrings.cancelButton),
+              ),
+            ],
+          ),
+        );
+      case Failure(:final message):
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = _settings;
+
+    return GameCard(
+      accentColor: AppColors.primary,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            AppStrings.gameLockMentorSectionTitle,
+            style: AppTextStyles.subtitle,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            s == null
+                ? AppStrings.gameLockMentorOffLabel
+                : '${s.enabled ? AppStrings.gameLockMentorActiveLabel : AppStrings.gameLockMentorOffLabel}'
+                      ' · ${s.blockedPackages.length} apps'
+                      ' · ${AppStrings.gameLockBlockedEventsLabel}: ${s.blockedEventCount}',
+            style: AppTextStyles.caption,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          OutlinedButton.icon(
+            onPressed: _isIssuing ? null : _issueFallbackCode,
+            icon: const Icon(Icons.vpn_key_rounded),
+            label: const Text(AppStrings.gameLockIssueFallbackButton),
+          ),
+        ],
       ),
     );
   }
