@@ -1,0 +1,79 @@
+# PLAN.md
+
+Work in order. Finish a phase completely (all acceptance checks) before starting the next one. The owner says "start Phase N" to begin each phase.
+
+## Scope for version 1
+- Users: **two 11th-grade students** and **one mentor**. Android only.
+- NOT in version 1: 4th/7th graders, parent view, iOS, web, Play Store release, push notifications from server.
+
+---
+
+## Phase 0 — Scaffold
+- [x] Flutter project, Android only, minSdk 24, package `com.finalboss.app`
+- [x] Dependencies, folder structure (see `ARCHITECTURE.md`)
+- [x] Theme tokens and base widgets (`DESIGN.md`)
+- [x] Router with student and mentor shells (placeholders)
+- [x] Supabase init via `--dart-define`; `.env.example`; `.gitignore`
+- [x] `supabase/migrations/0001_init.sql` (tables, RLS enabled, helpers, `game_config` seed)
+- [x] `flutter analyze` clean, smoke test passes
+- [x] `STATE.md` updated
+
+**Done when:** app launches to a login placeholder, analyze is clean, migration file reviewed by the owner.
+
+## Phase 1 — Core loop (MVP)
+1. [ ] Auth: login screen, session handling, role redirect
+2. [ ] Edge Function `create-student`; mentor "Add student" screen
+3. [ ] Subjects (mentor creates; students pick)
+4. [ ] Plan: create/edit/delete study blocks, weekly repeat (4 weeks), week view
+5. [ ] RPCs: `start_check_in`, `complete_check_in`, `award_xp`, `sync_streak`, `level_for_xp`
+6. [ ] Study session screen (timer, 80% rule) + `RewardPopup`
+7. [ ] Streaks with freezes and conversion XP (see `GAMIFICATION.md`)
+8. [ ] Home HUD: level, XP bar, streak, today's blocks (cache first)
+9. [ ] Submissions: compress, strip EXIF, upload to private bucket, `submit_work`
+10. [ ] Mentor review queue: view image, approve/reject, bonus XP, feedback; `review_submission`
+11. [ ] Arena: `get_leaderboard` (week + all-time), rivalry card
+12. [ ] Mentor dashboard: per-student overview via `get_mentor_overview`
+13. [ ] SQL tests for streaks, freezes, conversion, dedupe, RLS isolation, check-in rules
+
+**Done when:** both students and the mentor can complete a full day on real phones: plan → study → check in → upload → mentor approves → XP and leaderboard update, with no client-side XP logic.
+
+## Phase 2 — Make it addictive (the good kind)
+1. [ ] Quest Score (`get_quest_score`) with Effort and Readiness parts + tip line
+2. [ ] Exam countdown + "Final Sprint" mode
+3. [ ] Mock tests (mentor enters score) + boss bonus XP
+4. [ ] Daily quests (3) + mystery chest
+5. [ ] Levels and titles; level-up celebration
+6. [ ] Badges (small starter set)
+7. [ ] Weekly prizes table + mentor prize setting + winner banner
+8. [ ] Double-XP window (mentor toggle)
+9. [ ] Local notifications: study reminders per block, streak-at-risk reminder (quiet hours 21:30-06:30, max 2 per day)
+10. [ ] Mentor student-detail: adherence heatmap, XP history, mock chart
+
+**Done when:** students can see how to raise their Quest Score, quests and chest work, and notifications respect quiet hours.
+
+## Phase 3 — Polish and reliability
+1. [ ] Animations, haptics, optional sounds, reduce-motion support
+2. [ ] Offline handling: cached Home, queued photo uploads with retry
+3. [ ] Skeleton loaders, empty/error states everywhere
+4. [ ] Mentor-written question bank (MCQ) + practice mode that gives XP (tables from `DATABASE.md` section 3)
+5. [ ] Performance check on a low-end Android phone
+6. [ ] Signed release APK, keystore backup instructions
+
+## Phase 4 — Game lock (Android native, one student, with parent present)
+1. [ ] Kotlin foreground-watcher service + MethodChannel
+2. [ ] Lock overlay with the daily question (answer validated in app; fallback code from mentor)
+3. [ ] Local "unlocked until midnight" state + sync with Supabase
+4. [ ] Device admin for uninstall protection; parent PIN
+5. [ ] Battery-optimization exemption and autostart guide for Tecno/Infinix/Itel
+6. [ ] Privacy review against `SECURITY.md` section 9
+
+## Later (do not build now)
+- Parent view (read-only progress)
+- 4th and 7th grade accounts
+- Server push (FCM)
+- Amharic / Afaan Oromo UI
+- Web dashboard for the mentor
+- Team challenges
+
+## Ideas parking lot
+Agents: add ideas to `STATE.md` under "Ideas". Do not implement them without owner approval.
