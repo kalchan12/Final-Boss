@@ -121,6 +121,29 @@ class AppStrings {
   static const String noSubjectsAvailable =
       'Ask your mentor to add subjects first.';
 
+  // Study Plan
+  static const String planEmptyTitle = 'No study blocks this day';
+  static const String planEmptySubtitle =
+      'Tap + Add Block to schedule a study session.';
+  static const String planPastReadOnly = 'Past days are read-only.';
+  static const String addBlockButton = 'Add Block';
+  static const String editBlockTitle = 'Edit Study Block';
+  static const String newBlockTitle = 'New Study Block';
+  static const String blockTitleLabel = 'What will you study?';
+  static const String blockTitleHint = 'e.g. Algebra worksheet ch. 4';
+  static const String blockTitleError = 'Enter at least 2 characters.';
+  static const String startTimeLabel = 'Start time';
+  static const String durationLabel = 'Duration (minutes)';
+  static const String repeatWeeklyLabel = 'Repeat weekly (next 4 weeks)';
+  static const String saveBlockButton = 'Save Block';
+  static const String todayChip = 'Today';
+  static const String loadPlanError =
+      'Could not load your study plan. Try again.';
+  static const String saveBlockError = 'Could not save study block. Try again.';
+  static const String deleteBlockError = 'Could not delete block. Try again.';
+  static const String pastBlockReadOnlyError =
+      'Past study blocks cannot be changed.';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';

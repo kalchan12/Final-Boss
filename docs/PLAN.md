@@ -24,7 +24,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 1. [x] Auth: login screen, session handling, role redirect
 2. [x] Edge Function `create-student`; mentor "Add student" screen
 3. [x] Subjects (mentor creates; students pick)
-4. [ ] Plan: create/edit/delete study blocks, weekly repeat (4 weeks), week view
+4. [x] Plan: create/edit/delete study blocks, weekly repeat (4 weeks), week view
 5. [ ] RPCs: `start_check_in`, `complete_check_in`, `award_xp`, `sync_streak`, `level_for_xp`
 6. [ ] Study session screen (timer, 80% rule) + `RewardPopup`
 7. [ ] Streaks with freezes and conversion XP (see `GAMIFICATION.md`)

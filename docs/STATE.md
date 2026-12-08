@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 1 (Core loop MVP) — Task 3 of 13 complete
+- **Phase:** 1 (Core loop MVP) — Task 4 of 13 complete
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 1, Task 4 — Plan (study blocks, weekly repeat, week view)
+- **Next action:** Phase 1, Tasks 5 & 7 — SQL RPCs (`level_for_xp`, `award_xp`, `sync_streak`, `start_check_in`, `complete_check_in`)
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -36,13 +36,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 1, Task 1 (Auth):** Added `UserProfile` model, `SupabaseAuthRepository` (reads `profiles.role`, clears `SharedPreferences` on sign-out, maps friendly errors), `AuthController`, email/password `LoginScreen` (no public sign-up, 8-char password check), and real `go_router` role redirect + `/splash` bootstrap; 6 tests pass, `flutter analyze` clean
 - **Phase 1, Task 2 (Create Student):** Added `supabase/functions/create-student/index.ts` (code-only; verifies mentor JWT, creates auth user + `profiles` + `student_settings` + `streaks` with rollback), `MentorStudentRepository`, `MentorStudentsScreen`, and `AddStudentScreen` (default 50-day exam date); 10 tests pass, `flutter analyze` clean
 - **Phase 1, Task 3 (Subjects):** Added `Subject` model, `SupabaseSubjectRepository`, `MentorSubjectsScreen` (with one-tap 6 starter subjects: English, Math, Physics, Chemistry, Biology, IT), and reusable `SubjectPicker`; 13 tests pass, `flutter analyze` clean
+- **Phase 1, Task 4 (Plan):** Added `DateHelpers`, `StudyBlock`, `SupabasePlanRepository`, `PlanScreen` (Mon–Sun week strip, subject color accents, read-only past days), and `StudyBlockEditorSheet` (with 4-week repeat `series_id`); 15 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 1, Task 4: Plan (create/edit/delete study blocks, weekly repeat 4 weeks, week view)
-2. Phase 1, Task 5: RPCs (`start_check_in`, `complete_check_in`, `award_xp`, `sync_streak`, `level_for_xp`)
+1. Phase 1, Tasks 5 & 7: SQL RPCs (`level_for_xp`, `award_xp`, `sync_streak`, `start_check_in`, `complete_check_in`)
+2. Phase 1, Task 6: Study session screen (timer, 80% rule) + `RewardPopup`
 
 ## Decisions log
 | Date | Decision | Why |
