@@ -254,6 +254,23 @@ class AppStrings {
   static const String finalSprintTitle = 'Final Sprint Mode';
   static const String finalSprintTargetLabel = 'Daily target';
 
+  // Mock Tests (Phase 2)
+  static const String mockTestsTitle = 'Mock Tests';
+  static const String addMockTestButton = 'Add Mock Test';
+  static const String mockTestTitleLabel = 'Test title';
+  static const String mockTestTitleHint = 'e.g. Physics Unit 3 Mock';
+  static const String mockTestTitleError = 'Enter at least 2 characters.';
+  static const String mockTestScoreLabel = 'Score (%)';
+  static const String mockTestScoreError = 'Enter a score between 0 and 100.';
+  static const String mockTestNotesLabel = 'Notes (optional)';
+  static const String noMockTestsYet = 'No mock tests recorded yet.';
+  static const String loadMockTestsError =
+      'Could not load mock tests right now.';
+  static const String saveMockTestError =
+      'Could not save mock test right now.';
+  static const String bossBonusLabel = 'BOSS BONUS +25 XP!';
+  static const String studentDetailTitle = 'Student Detail';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';

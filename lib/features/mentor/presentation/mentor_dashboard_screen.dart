@@ -93,9 +93,15 @@ class MentorDashboardScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(AppSpacing.lg),
               itemCount: students.length,
               separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-              itemBuilder: (context, index) => _OverviewStudentCard(
-                student: students[index],
-                onTapPending: () => context.go(AppRoutes.mentorReview),
+              itemBuilder: (context, index) => GestureDetector(
+                onTap: () => context.push(
+                  '${AppRoutes.mentorStudentDetail}/${students[index].studentId}',
+                  extra: students[index].displayName,
+                ),
+                child: _OverviewStudentCard(
+                  student: students[index],
+                  onTapPending: () => context.go(AppRoutes.mentorReview),
+                ),
               ),
             ),
           );

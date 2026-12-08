@@ -10,6 +10,7 @@ import 'package:final_boss/features/home/presentation/student_home_screen.dart';
 import 'package:final_boss/features/mentor/presentation/add_student_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_dashboard_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_review_screen.dart';
+import 'package:final_boss/features/mentor/presentation/mentor_student_detail_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_students_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_subjects_screen.dart';
 import 'package:final_boss/features/plan/presentation/plan_screen.dart';
@@ -38,6 +39,7 @@ class AppRoutes {
   static const String mentorStudents = '/mentor/students';
   static const String mentorAddStudent = '/mentor/students/add';
   static const String mentorSubjects = '/mentor/students/subjects';
+  static const String mentorStudentDetail = '/mentor/student';
 }
 
 class _RouterNotifier extends ChangeNotifier {
@@ -101,6 +103,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.studentUpload,
         builder: (context, state) => const UploadWorkScreen(),
+      ),
+      GoRoute(
+        path: '${AppRoutes.mentorStudentDetail}/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          final name = state.extra as String?;
+          return MentorStudentDetailScreen(studentId: id, studentName: name);
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
