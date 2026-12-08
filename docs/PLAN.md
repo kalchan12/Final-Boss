@@ -43,7 +43,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 3. [x] Mock tests (mentor enters score) + boss bonus XP
 4. [x] Daily quests (3) + mystery chest
 5. [x] Levels and titles; level-up celebration
-6. [ ] Badges (small starter set)
+6. [x] Badges (small starter set)
 7. [ ] Weekly prizes table + mentor prize setting + winner banner
 8. [ ] Double-XP window (mentor toggle)
 9. [ ] Local notifications: study reminders per block, streak-at-risk reminder (quiet hours 21:30-06:30, max 2 per day)

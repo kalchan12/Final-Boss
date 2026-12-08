@@ -285,6 +285,11 @@ class AppStrings {
   static const String chestOpenedLabel = 'Opened today! Come back tomorrow.';
   static const String openChestError = 'Could not open the chest right now.';
 
+  // Badges (Phase 2)
+  static const String badgesTitle = 'Badges';
+  static const String badgeLockedLabel = 'Locked';
+  static const String loadBadgesError = 'Could not load badges right now.';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';

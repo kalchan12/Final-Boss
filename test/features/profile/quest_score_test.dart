@@ -2,6 +2,7 @@ import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_theme.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/profile/data/profile_repository.dart';
+import 'package:final_boss/features/profile/domain/badge_item.dart';
 import 'package:final_boss/features/profile/domain/quest_score.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
 import 'package:final_boss/features/profile/presentation/profile_screen.dart';
@@ -18,6 +19,10 @@ class _FakeProfileRepository implements ProfileRepository {
   @override
   Future<Result<QuestScore>> fetchQuestScore({String? studentId}) async =>
       Success(score);
+
+  @override
+  Future<Result<List<BadgeItem>>> fetchBadges({String? studentId}) async =>
+      const Success([]);
 }
 
 void main() {

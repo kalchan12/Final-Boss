@@ -2,12 +2,15 @@ import 'dart:io';
 
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/profile/domain/badge_item.dart';
 import 'package:final_boss/features/profile/domain/quest_score.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Contract for fetching Quest Score breakdown from Postgres.
+/// Contract for fetching Quest Score and badges from Postgres.
 abstract class ProfileRepository {
   Future<Result<QuestScore>> fetchQuestScore({String? studentId});
+
+  Future<Result<List<BadgeItem>>> fetchBadges({String? studentId});
 }
 
 /// Supabase RPC implementation of [ProfileRepository].
@@ -29,6 +32,24 @@ class SupabaseProfileRepository implements ProfileRepository {
         return const Failure(AppStrings.networkOfflineError);
       }
       return const Failure(AppStrings.loadQuestScoreError);
+    }
+  }
+
+  @override
+  Future<Result<List<BadgeItem>>> fetchBadges({String? studentId}) async {
+    try {
+      final raw = await _client.rpc<List<dynamic>>(
+        'get_badges',
+        params: {'p_student': studentId},
+      );
+      return Success(
+        raw.cast<Map<String, dynamic>>().map(BadgeItem.fromJson).toList(),
+      );
+    } catch (error) {
+      if (error is SocketException) {
+        return const Failure(AppStrings.networkOfflineError);
+      }
+      return const Failure(AppStrings.loadBadgesError);
     }
   }
 }
@@ -53,4 +74,8 @@ class UnconfiguredProfileRepository implements ProfileRepository {
       ),
     );
   }
+
+  @override
+  Future<Result<List<BadgeItem>>> fetchBadges({String? studentId}) async =>
+      const Success([]);
 }

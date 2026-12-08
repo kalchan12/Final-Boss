@@ -6,6 +6,7 @@ import 'package:final_boss/features/mentor/domain/mock_test_models.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_student_detail_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mock_test_providers.dart';
 import 'package:final_boss/features/profile/data/profile_repository.dart';
+import 'package:final_boss/features/profile/domain/badge_item.dart';
 import 'package:final_boss/features/profile/domain/quest_score.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
 import 'package:final_boss/features/subjects/data/subject_repository.dart';
@@ -32,6 +33,10 @@ class _FakeProfileRepo implements ProfileRepository {
       ),
     );
   }
+
+  @override
+  Future<Result<List<BadgeItem>>> fetchBadges({String? studentId}) async =>
+      const Success([]);
 }
 
 class _FakeSubjectRepo implements SubjectRepository {

@@ -4,6 +4,7 @@ import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/home/presentation/home_providers.dart';
 import 'package:final_boss/features/profile/domain/level_titles.dart';
+import 'package:final_boss/features/profile/presentation/badges_grid.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/quest_score_card.dart';
@@ -21,6 +22,7 @@ class ProfileScreen extends ConsumerWidget {
     final summary = ref.watch(homeControllerProvider).summary;
     final profile = ref.watch(authControllerProvider).profile;
     final questScoreAsync = ref.watch(questScoreProvider);
+    final badgesAsync = ref.watch(studentBadgesProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -109,6 +111,12 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
               data: (score) => QuestScoreCard(score: score),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            badgesAsync.when(
+              loading: () => const SizedBox.shrink(),
+              error: (_, _) => const SizedBox.shrink(),
+              data: (badges) => BadgesGrid(badges: badges),
             ),
           ],
         ),

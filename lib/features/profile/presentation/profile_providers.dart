@@ -1,6 +1,7 @@
 import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/profile/data/profile_repository.dart';
+import 'package:final_boss/features/profile/domain/badge_item.dart';
 import 'package:final_boss/features/profile/domain/quest_score.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -37,3 +38,14 @@ final questScoreProvider =
     AsyncNotifierProvider<QuestScoreController, QuestScore>(
       QuestScoreController.new,
     );
+
+final studentBadgesProvider = FutureProvider<List<BadgeItem>>((ref) async {
+  final repo = ref.read(profileRepositoryProvider);
+  final result = await repo.fetchBadges();
+  switch (result) {
+    case Success(:final data):
+      return data;
+    case Failure(:final message):
+      throw Exception(message);
+  }
+});
