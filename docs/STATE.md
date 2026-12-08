@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 3 (Polish and reliability) — Task 5 of 6 complete
+- **Phase:** 3 (Polish and reliability) — COMPLETE (6 of 6 tasks done)
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 3, Task 6 — Signed release APK, keystore backup instructions
+- **Next action:** Wait for owner approval `"start Phase 4"` (plus remember to revisit per-student weekly submission fairness, exam countdown days, and Supabase backend connection when ready)
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -80,11 +80,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 
 - **Phase 3, Task 5 (Low-End Phone Performance & Small-Screen Audit):** Bounded image decoding (`cacheWidth` on worksheet preview & review viewer), wrapped `CustomPaint` & `InteractiveViewer` in `RepaintBoundary`, confirmed zero infinite tickers, fixed small-screen (`360x640` + `1.3x` font scale) layout overflows across Home HUD (`StreakFlame`, `CountdownPill`, Final Sprint banner), Arena (`RivalryCard`, `_ArenaRow`), and `QuestScoreCard` (`_SegmentRow`); 51 tests pass, `flutter analyze` clean (physical low-end phone check via `flutter run --profile` pending owner device)
 
+- **Phase 3, Task 6 (Signed Release APK & Backup Docs):** Configured R8 minification/shrinking + conditional `android/key.properties` release signing in `android/app/build.gradle.kts`, added `android/app/proguard-rules.pro`, `android/key.properties.example`, and `docs/RELEASE.md` (with `keytool` + 2-copy keystore backup + Supabase apply steps); 51 tests pass, `flutter analyze` clean
+
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 3, Task 6: Signed release APK, keystore backup instructions
+1. **Owner checkpoint:** Review Phase 3 (plus open decisions: weekly target fairness for two students at different schools, exact exam date / 50-day default, Supabase project creation + migration run)
+2. **Phase 4 (when ordered):** Kotlin game-lock foreground watcher, daily question overlay, unlock state, device admin + PIN, Tecno/Infinix/Itel guide, privacy review
 
 ## Decisions log
 | Date | Decision | Why |

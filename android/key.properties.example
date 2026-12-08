@@ -1,0 +1,4 @@
+storePassword=REPLACE_WITH_STRONG_PASSWORD
+keyPassword=REPLACE_WITH_STRONG_PASSWORD
+keyAlias=finalboss
+storeFile=upload-keystore.jks
