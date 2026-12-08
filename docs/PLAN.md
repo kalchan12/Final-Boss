@@ -21,7 +21,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 **Done when:** app launches to a login placeholder, analyze is clean, migration file reviewed by the owner.
 
 ## Phase 1 — Core loop (MVP)
-1. [ ] Auth: login screen, session handling, role redirect
+1. [x] Auth: login screen, session handling, role redirect
 2. [ ] Edge Function `create-student`; mentor "Add student" screen
 3. [ ] Subjects (mentor creates; students pick)
 4. [ ] Plan: create/edit/delete study blocks, weekly repeat (4 weeks), week view

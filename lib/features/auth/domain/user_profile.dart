@@ -1,0 +1,61 @@
+/// User roles enforced by Postgres (`profiles.role`).
+enum AppRole {
+  student,
+  mentor;
+
+  static AppRole? tryParse(String? raw) {
+    return switch (raw) {
+      'student' => AppRole.student,
+      'mentor' => AppRole.mentor,
+      _ => null,
+    };
+  }
+}
+
+/// Immutable profile model matching `public.profiles`.
+class UserProfile {
+  const UserProfile({
+    required this.id,
+    required this.role,
+    required this.displayName,
+    required this.nickname,
+    required this.avatarKey,
+    required this.mentorId,
+    required this.timezone,
+  });
+
+  final String id;
+  final AppRole role;
+  final String displayName;
+  final String nickname;
+  final String avatarKey;
+  final String? mentorId;
+  final String timezone;
+
+  factory UserProfile.fromJson(Map<String, dynamic> json) {
+    final role = AppRole.tryParse(json['role'] as String?);
+    if (role == null) {
+      throw const FormatException('Invalid or missing profile role.');
+    }
+
+    return UserProfile(
+      id: json['id'] as String,
+      role: role,
+      displayName: json['display_name'] as String,
+      nickname: json['nickname'] as String,
+      avatarKey: (json['avatar_key'] as String?) ?? 'default',
+      mentorId: json['mentor_id'] as String?,
+      timezone: (json['timezone'] as String?) ?? 'Africa/Addis_Ababa',
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'role': role.name,
+    'display_name': displayName,
+    'nickname': nickname,
+    'avatar_key': avatarKey,
+    'mentor_id': mentorId,
+    'timezone': timezone,
+  };
+}

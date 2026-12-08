@@ -5,17 +5,41 @@ class AppStrings {
   static const String appName = 'Final Boss';
   static const String appTagline = 'Level up your study streak.';
 
-  // Login placeholder (Phase 0)
-  static const String loginTitle = 'Welcome to Final Boss';
+  // Auth & Login
+  static const String loginTitle = 'Sign in to play';
   static const String loginSubtitle =
-      'Phase 0 scaffold. Real Supabase login arrives in Phase 1.';
-  static const String supabaseReady = 'Supabase environment detected';
+      'Use the account created by your mentor. No public sign-ups.';
+  static const String emailLabel = 'Email';
+  static const String emailHint = 'student@example.com';
+  static const String passwordLabel = 'Password';
+  static const String passwordHint = 'At least 8 characters';
+  static const String showPasswordTooltip = 'Show password';
+  static const String hidePasswordTooltip = 'Hide password';
+  static const String loginButton = 'Log In';
+  static const String loggingIn = 'Signing in...';
+  static const String signOut = 'Sign out';
+  static const String loadingSession = 'Checking your quest log...';
+
+  // Auth validation & friendly errors
+  static const String emailRequiredError = 'Enter your email address.';
+  static const String emailInvalidError = 'Enter a valid email address.';
+  static const String passwordRequiredError = 'Enter your password.';
+  static const String passwordTooShortError =
+      'Password must be at least 8 characters.';
+  static const String authInvalidCredentials =
+      'Wrong email or password. Ask your mentor if you need a reset.';
+  static const String authProfileMissing =
+      'Your account profile is missing. Ask your mentor for help.';
+  static const String authProfileLoadError =
+      'Could not load your profile right now. Try again.';
+  static const String authGenericError =
+      'Could not sign in right now. Please try again.';
+  static const String networkOfflineError =
+      'No internet connection. Check your network and try again.';
+
   static const String supabaseMissing =
-      'Supabase keys not set. Pass --dart-define=SUPABASE_URL=... '
+      'Supabase keys not set. Run with --dart-define=SUPABASE_URL=... '
       'and --dart-define=SUPABASE_ANON_KEY=...';
-  static const String previewStudent = 'Preview Student Shell';
-  static const String previewMentor = 'Preview Mentor Shell';
-  static const String switchRole = 'Back to Login';
 
   // Student bottom navigation
   static const String navHome = 'Home';

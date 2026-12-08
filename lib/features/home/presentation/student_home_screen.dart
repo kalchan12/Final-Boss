@@ -20,8 +20,9 @@ class StudentHomeScreen extends ConsumerWidget {
         title: const Text(AppStrings.studentHomeTitle),
         actions: [
           IconButton(
-            tooltip: AppStrings.switchRole,
-            onPressed: () => ref.read(stubRoleProvider.notifier).signOut(),
+            tooltip: AppStrings.signOut,
+            onPressed: () =>
+                ref.read(authControllerProvider.notifier).signOut(),
             icon: const Icon(Icons.logout_rounded),
           ),
         ],

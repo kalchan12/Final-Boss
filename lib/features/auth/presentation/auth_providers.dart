@@ -1,17 +1,138 @@
-import 'package:final_boss/features/auth/domain/app_role.dart';
+import 'dart:async';
+
+import 'package:final_boss/core/supabase/client.dart';
+import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/auth/data/auth_repository.dart';
+import 'package:final_boss/features/auth/domain/user_profile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Stubbed role state for Phase 0 routing. Replaced by Supabase session + profile
-/// role in Phase 1.
-class StubRoleNotifier extends Notifier<AppRole> {
-  @override
-  AppRole build() => AppRole.none;
+/// Authentication state tracked by [AuthController].
+class AuthSessionState {
+  const AuthSessionState({
+    required this.isBootstrapping,
+    this.isSubmitting = false,
+    this.profile,
+    this.errorMessage,
+  });
 
-  void setRole(AppRole role) => state = role;
+  final bool isBootstrapping;
+  final bool isSubmitting;
+  final UserProfile? profile;
+  final String? errorMessage;
 
-  void signOut() => state = AppRole.none;
+  AppRole? get role => profile?.role;
+  bool get isAuthenticated => profile != null;
+
+  AuthSessionState copyWith({
+    bool? isBootstrapping,
+    bool? isSubmitting,
+    UserProfile? profile,
+    bool clearProfile = false,
+    String? errorMessage,
+    bool clearError = false,
+  }) {
+    return AuthSessionState(
+      isBootstrapping: isBootstrapping ?? this.isBootstrapping,
+      isSubmitting: isSubmitting ?? this.isSubmitting,
+      profile: clearProfile ? null : (profile ?? this.profile),
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+    );
+  }
 }
 
-final stubRoleProvider = NotifierProvider<StubRoleNotifier, AppRole>(
-  StubRoleNotifier.new,
-);
+final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  if (!SupabaseBootstrap.isInitialized) {
+    return const UnconfiguredAuthRepository();
+  }
+  return SupabaseAuthRepository(Supabase.instance.client);
+});
+
+class AuthController extends Notifier<AuthSessionState> {
+  StreamSubscription<bool>? _authSubscription;
+
+  @override
+  AuthSessionState build() {
+    final repo = ref.watch(authRepositoryProvider);
+
+    _authSubscription?.cancel();
+    _authSubscription = repo.onAuthStateChanged.listen(_onAuthChanged);
+    ref.onDispose(() {
+      _authSubscription?.cancel();
+    });
+
+    Future.microtask(_restoreSession);
+    return const AuthSessionState(isBootstrapping: true);
+  }
+
+  Future<void> _restoreSession() async {
+    final repo = ref.read(authRepositoryProvider);
+    final result = await repo.loadCurrentProfile();
+    if (!ref.mounted) return;
+
+    switch (result) {
+      case Success(:final data):
+        state = AuthSessionState(
+          isBootstrapping: false,
+          profile: data,
+        );
+      case Failure(:final message):
+        state = AuthSessionState(
+          isBootstrapping: false,
+          errorMessage: message,
+        );
+    }
+  }
+
+  void _onAuthChanged(bool hasSession) {
+    if (!ref.mounted) return;
+
+    if (!hasSession) {
+      if (state.profile != null || state.isBootstrapping) {
+        state = const AuthSessionState(isBootstrapping: false);
+      }
+      return;
+    }
+
+    if (!state.isSubmitting && state.profile == null) {
+      unawaited(_restoreSession());
+    }
+  }
+
+  Future<void> signIn({
+    required String email,
+    required String password,
+  }) async {
+    final repo = ref.read(authRepositoryProvider);
+    state = state.copyWith(isSubmitting: true, clearError: true);
+
+    final result = await repo.signIn(email: email, password: password);
+    if (!ref.mounted) return;
+
+    switch (result) {
+      case Success(:final data):
+        state = AuthSessionState(
+          isBootstrapping: false,
+          profile: data,
+        );
+      case Failure(:final message):
+        state = AuthSessionState(
+          isBootstrapping: false,
+          errorMessage: message,
+        );
+    }
+  }
+
+  Future<void> signOut() async {
+    final repo = ref.read(authRepositoryProvider);
+    state = state.copyWith(isSubmitting: true, clearError: true);
+
+    await repo.signOut();
+    if (!ref.mounted) return;
+
+    state = const AuthSessionState(isBootstrapping: false);
+  }
+}
+
+final authControllerProvider =
+    NotifierProvider<AuthController, AuthSessionState>(AuthController.new);

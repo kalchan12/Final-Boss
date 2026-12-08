@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 1 (Core loop MVP) — starting Task 1 (Auth)
+- **Phase:** 1 (Core loop MVP) — Task 1 (Auth) complete
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 1, Task 1 — Auth (login screen, session handling, role redirect)
+- **Next action:** Phase 1, Task 2 — Edge Function `create-student` and mentor "Add student" screen
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -33,13 +33,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - Created `supabase/migrations/0001_init.sql` (Phase 1 + Phase 2 tables, `image_hash` column from `SECURITY.md`, indexes, helper functions, RLS policies, private `submissions` storage bucket, and `game_config` seed)
 - Passed `flutter analyze` (0 issues) and widget smoke tests (`test/widget_test.dart`)
 - Moved all agent and project spec files into `docs/` (`docs/AGENT.md`, `docs/STATE.md`, etc.)
+- **Phase 1, Task 1 (Auth):** Added `UserProfile` model, `SupabaseAuthRepository` (reads `profiles.role`, clears `SharedPreferences` on sign-out, maps friendly errors), `AuthController`, email/password `LoginScreen` (no public sign-up, 8-char password check), and real `go_router` role redirect + `/splash` bootstrap; 6 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Owner reviews/applies `supabase/migrations/0001_init.sql` and confirms open questions
-2. Phase 1, Task 1: Auth (login screen, session handling, real role redirect from `profiles.role`)
+1. Phase 1, Task 2: Edge Function `create-student`; mentor "Add student" screen
+2. Phase 1, Task 3: Subjects (mentor creates; students pick)
 
 ## Decisions log
 | Date | Decision | Why |

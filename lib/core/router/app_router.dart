@@ -1,6 +1,8 @@
 import 'package:final_boss/core/strings.dart';
+import 'package:final_boss/core/theme/app_text_styles.dart';
+import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/features/arena/presentation/arena_screen.dart';
-import 'package:final_boss/features/auth/domain/app_role.dart';
+import 'package:final_boss/features/auth/domain/user_profile.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/auth/presentation/login_screen.dart';
 import 'package:final_boss/features/home/presentation/student_home_screen.dart';
@@ -17,6 +19,7 @@ import 'package:go_router/go_router.dart';
 class AppRoutes {
   const AppRoutes._();
 
+  static const String splash = '/splash';
   static const String login = '/login';
 
   static const String studentHome = '/student/home';
@@ -31,7 +34,10 @@ class AppRoutes {
 
 class _RouterNotifier extends ChangeNotifier {
   _RouterNotifier(Ref ref) {
-    ref.listen<AppRole>(stubRoleProvider, (_, _) => notifyListeners());
+    ref.listen<AuthSessionState>(
+      authControllerProvider,
+      (_, _) => notifyListeners(),
+    );
   }
 }
 
@@ -40,15 +46,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.onDispose(notifier.dispose);
 
   return GoRouter(
-    initialLocation: AppRoutes.login,
+    initialLocation: AppRoutes.splash,
     refreshListenable: notifier,
     redirect: (context, state) {
-      final role = ref.read(stubRoleProvider);
+      final authState = ref.read(authControllerProvider);
       final location = state.matchedLocation;
 
+      if (authState.isBootstrapping) {
+        return location == AppRoutes.splash ? null : AppRoutes.splash;
+      }
+
+      final role = authState.role;
+      if (role == null) {
+        return location == AppRoutes.login ? null : AppRoutes.login;
+      }
+
       switch (role) {
-        case AppRole.none:
-          return location == AppRoutes.login ? null : AppRoutes.login;
         case AppRole.student:
           if (!location.startsWith('/student')) {
             return AppRoutes.studentHome;
@@ -62,6 +75,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       }
     },
     routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const _SessionLoadingScreen(),
+      ),
       GoRoute(
         path: AppRoutes.login,
         builder: (context, state) => const LoginScreen(),
@@ -139,6 +156,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+class _SessionLoadingScreen extends StatelessWidget {
+  const _SessionLoadingScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(color: AppColors.primary),
+            SizedBox(height: AppSpacing.lg),
+            Text(AppStrings.loadingSession, style: AppTextStyles.caption),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class _StudentShell extends StatelessWidget {
   const _StudentShell({required this.navigationShell});
