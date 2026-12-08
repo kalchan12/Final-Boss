@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 0 (scaffold) — complete (awaiting owner migration review & "start Phase 1")
+- **Phase:** 1 (Core loop MVP) — starting Task 1 (Auth)
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Owner reviews and applies `supabase/migrations/0001_init.sql`, then says `"start Phase 1"`
+- **Next action:** Phase 1, Task 1 — Auth (login screen, session handling, role redirect)
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -55,15 +55,21 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 | 2026-12-08 | Added `submissions.image_hash` unique per student and kept `submissions` writes RPC-only | Enforces `SECURITY.md` duplicate-image and 20/day rate-limit rules (`SECURITY > DATABASE`) |
 | 2026-12-08 | Used `Supabase.initialize(publishableKey: Env.supabaseAnonKey)` | `anonKey` parameter is deprecated in `supabase_flutter 2.18.3` |
 | 2026-12-08 | Moved agent/spec markdown files into `docs/` | Keeps the Flutter project root clean |
+| 2026-12-08 | Confirmed `com.finalboss.app` and deleted `studyquest-agent-pack.zip` | Owner approved package ID and cleanup |
+| 2026-12-08 | Starter subjects: English, Math, Physics, Chemistry, Biology, IT | Keeps starter list focused on 6 core subjects (more can be added by mentor) |
+| 2026-12-08 | Default exam countdown placeholder: 50 days (adjustable by mentor) | Exact exam date not set yet (~1.5 months away) |
+| 2026-12-08 | Weekly prize is decided and announced by mentor | Matches owner's tutoring workflow |
+| 2026-12-08 | Keep `weekly_submission_target` default (`3`) for now; mentor decides fairness across different school paces | Owner gives custom questions too; revisit submission target rules at final stage |
 
 ## Open questions (agent: add here instead of guessing)
 - [x] App display name -> **Final Boss**
-- [ ] Confirm Android package ID `com.finalboss.app` (changed from `com.studyquest.app` to match Final Boss)
-- [ ] Can we delete the original `studyquest-agent-pack.zip` file from the repo root?
-- [ ] Prize for the weekly winner (owner decides)
-- [ ] Subjects list for the two students
-- [ ] Exact exam date
-- [ ] Weekly submission target per student (default 3)
+- [x] Confirm Android package ID `com.finalboss.app` -> **Yes**
+- [x] Delete `studyquest-agent-pack.zip` -> **Yes** (deleted)
+- [x] Subjects list -> Start with **English, Math, Physics, Chemistry, Biology, IT**
+- [x] Weekly submission target -> Keep schema default (`3`) for now; revisit at final stage (mentor decides/is fair; students attend different schools with different paces and mentor also assigns custom questions)
+- [x] Exam date -> Use ~50-day countdown placeholder for now; mentor updates when exact date is known
+- [x] Weekly winner prize -> Mentor decides and announces each week
+- [ ] (Reminder for final stage / Phase 2 tuning): Revisit per-student weekly submission target & custom mentor questions with owner (two students have different school paces).
 
 ## Known issues
 - Not yet run on a physical Android phone or emulator in this session (smoke-tested via `flutter test` only).
