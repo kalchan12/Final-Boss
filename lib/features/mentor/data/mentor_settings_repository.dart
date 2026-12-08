@@ -11,6 +11,10 @@ abstract class MentorSettingsRepository {
   Future<Result<void>> setWeeklyPrize(String title);
 
   Future<Result<void>> awardWeeklyPrize(String winnerId);
+
+  Future<Result<bool>> fetchDoubleXpEnabled();
+
+  Future<Result<bool>> setDoubleXp(bool enabled);
 }
 
 class SupabaseMentorSettingsRepository implements MentorSettingsRepository {
@@ -55,6 +59,37 @@ class SupabaseMentorSettingsRepository implements MentorSettingsRepository {
       return const Failure(AppStrings.savePrizeError);
     }
   }
+
+  @override
+  Future<Result<bool>> fetchDoubleXpEnabled() async {
+    try {
+      final raw = await _client.rpc<Map<String, dynamic>>(
+        'get_double_xp_status',
+      );
+      return Success((raw['enabled'] as bool?) ?? false);
+    } catch (error) {
+      if (error is SocketException) {
+        return const Failure(AppStrings.networkOfflineError);
+      }
+      return const Success(false);
+    }
+  }
+
+  @override
+  Future<Result<bool>> setDoubleXp(bool enabled) async {
+    try {
+      final raw = await _client.rpc<Map<String, dynamic>>(
+        'set_double_xp',
+        params: {'p_enabled': enabled, 'p_hours': 48},
+      );
+      return Success((raw['enabled'] as bool?) ?? enabled);
+    } catch (error) {
+      if (error is SocketException) {
+        return const Failure(AppStrings.networkOfflineError);
+      }
+      return const Failure(AppStrings.savePrizeError);
+    }
+  }
 }
 
 class UnconfiguredMentorSettingsRepository implements MentorSettingsRepository {
@@ -66,6 +101,13 @@ class UnconfiguredMentorSettingsRepository implements MentorSettingsRepository {
 
   @override
   Future<Result<void>> awardWeeklyPrize(String winnerId) async =>
+      const Failure(AppStrings.supabaseMissing);
+
+  @override
+  Future<Result<bool>> fetchDoubleXpEnabled() async => const Success(false);
+
+  @override
+  Future<Result<bool>> setDoubleXp(bool enabled) async =>
       const Failure(AppStrings.supabaseMissing);
 }
 

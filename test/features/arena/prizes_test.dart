@@ -66,6 +66,7 @@ class _ActivePrizeArenaRepo implements ArenaRepository {
 class _FakeSettingsRepo implements MentorSettingsRepository {
   String? savedPrize;
   String? awardedWinnerId;
+  bool doubleXp = false;
 
   @override
   Future<Result<void>> awardWeeklyPrize(String winnerId) async {
@@ -77,6 +78,15 @@ class _FakeSettingsRepo implements MentorSettingsRepository {
   Future<Result<void>> setWeeklyPrize(String title) async {
     savedPrize = title;
     return const Success(null);
+  }
+
+  @override
+  Future<Result<bool>> fetchDoubleXpEnabled() async => Success(doubleXp);
+
+  @override
+  Future<Result<bool>> setDoubleXp(bool enabled) async {
+    doubleXp = enabled;
+    return Success(doubleXp);
   }
 }
 
@@ -163,5 +173,12 @@ void main() {
     await tester.tap(find.text('Sara T. (@AceSara)'));
     await tester.pumpAndSettle();
     expect(settingsRepo.awardedWinnerId, 'stu-2');
+
+    // Toggle Double-XP window
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(settingsRepo.doubleXp, isTrue);
   });
 }

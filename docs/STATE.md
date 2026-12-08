@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 2 (Make it addictive) — Task 7 of 10 complete
+- **Phase:** 2 (Make it addictive) — Task 8 of 10 complete
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 2, Task 8 — Double-XP window (mentor toggle)
+- **Next action:** Phase 2, Task 9 — Local notifications (quiet hours 21:30–06:30, max 2/day)
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -57,13 +57,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 2, Task 5 (Levels & Titles):** Added `supabase/migrations/0012_phase2_level_titles.sql` (`level_title`), `LevelTitles`, rank chip on `ProfileScreen`, and rank celebration in `RewardPopup`; 33 tests pass, `flutter analyze` clean
 - **Phase 2, Task 6 (Starter Badges):** Added `supabase/migrations/0013_phase2_badges.sql` (seeded 8 starter badges excluding Night Owl, `evaluate_badges` hooked into `award_xp`, `get_badges` RPC), `BadgeItem`, `BadgesGrid` on `ProfileScreen`; 34 tests pass, `flutter analyze` clean
 - **Phase 2, Task 7 (Weekly Prizes):** Added `supabase/migrations/0014_phase2_weekly_prizes.sql` (`set_weekly_prize`, `award_weekly_prize`, updated `get_leaderboard`), `WeeklyPrize` banner in `ArenaScreen`, and `MentorSettingsScreen` tab; 37 tests pass, `flutter analyze` clean
+- **Phase 2, Task 8 (Double-XP Window):** Added `supabase/migrations/0015_phase2_double_xp.sql` (`set_double_xp`, `get_double_xp_status`, `double_xp_active` in `get_home_summary`), Double-XP switch in `MentorSettingsScreen`, `2X XP ACTIVE` badge on Home, and transparent `Material` in `GameCard`; 37 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 2, Task 8: Double-XP window (mentor toggle)
-2. Phase 2, Task 9: Local notifications (study reminders, streak-at-risk, quiet hours 21:30–06:30, max 2/day)
+1. Phase 2, Task 9: Local notifications: study reminders per block, streak-at-risk reminder (quiet hours 21:30-06:30, max 2 per day)
+2. Phase 2, Task 10: Mentor student-detail: adherence heatmap, XP history, mock chart
 
 ## Decisions log
 | Date | Decision | Why |

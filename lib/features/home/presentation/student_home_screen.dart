@@ -198,9 +198,33 @@ class StudentHomeScreen extends ConsumerWidget {
                   nextLevelXp: summary.nextLevelXp,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                StreakFlame(
-                  streakDays: summary.streak,
-                  freezes: summary.freezes,
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    StreakFlame(
+                      streakDays: summary.streak,
+                      freezes: summary.freezes,
+                    ),
+                    if (summary.doubleXpActive)
+                      Chip(
+                        avatar: const Icon(
+                          Icons.flash_on_rounded,
+                          size: 16,
+                          color: AppColors.bg,
+                        ),
+                        label: Text(
+                          AppStrings.doubleXpActiveBadge,
+                          style: AppTextStyles.caption.copyWith(
+                            color: AppColors.bg,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        backgroundColor: AppColors.xpGold,
+                        side: BorderSide.none,
+                      ),
+                  ],
                 ),
               ],
             ),

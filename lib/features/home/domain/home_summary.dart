@@ -120,6 +120,7 @@ class HomeSummary {
     this.isFinalSprint = false,
     this.dailyTargetBlocks = 3,
     this.todayDoneBlocks = 0,
+    this.doubleXpActive = false,
     this.streakSync,
     required this.todayBlocks,
     this.dailyQuests = const [],
@@ -140,6 +141,7 @@ class HomeSummary {
   final bool isFinalSprint;
   final int dailyTargetBlocks;
   final int todayDoneBlocks;
+  final bool doubleXpActive;
   final StreakSyncNotice? streakSync;
   final List<TodayStudyBlock> todayBlocks;
   final List<DailyQuest> dailyQuests;
@@ -170,6 +172,7 @@ class HomeSummary {
       isFinalSprint: (json['is_final_sprint'] as bool?) ?? false,
       dailyTargetBlocks: (json['daily_target_blocks'] as num?)?.toInt() ?? 3,
       todayDoneBlocks: (json['today_done_blocks'] as num?)?.toInt() ?? 0,
+      doubleXpActive: (json['double_xp_active'] as bool?) ?? false,
       streakSync: rawSync is Map<String, dynamic>
           ? StreakSyncNotice.fromJson(rawSync)
           : null,
@@ -194,6 +197,7 @@ class HomeSummary {
     'is_final_sprint': isFinalSprint,
     'daily_target_blocks': dailyTargetBlocks,
     'today_done_blocks': todayDoneBlocks,
+    'double_xp_active': doubleXpActive,
     'streak_sync': streakSync?.toJson(),
     'today_blocks': [for (final b in todayBlocks) b.toJson()],
     'daily_quests': [for (final q in dailyQuests) q.toJson()],

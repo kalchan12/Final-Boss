@@ -45,7 +45,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 5. [x] Levels and titles; level-up celebration
 6. [x] Badges (small starter set)
 7. [x] Weekly prizes table + mentor prize setting + winner banner
-8. [ ] Double-XP window (mentor toggle)
+8. [x] Double-XP window (mentor toggle)
 9. [ ] Local notifications: study reminders per block, streak-at-risk reminder (quiet hours 21:30-06:30, max 2 per day)
 10. [ ] Mentor student-detail: adherence heatmap, XP history, mock chart
 

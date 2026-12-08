@@ -303,6 +303,12 @@ class AppStrings {
   static const String winnerAnnouncedPrefix = 'Weekly Winner:';
   static const String savePrizeError = 'Could not save prize right now.';
 
+  // Double-XP Window (Phase 2)
+  static const String doubleXpTitle = 'Double-XP Window (48h)';
+  static const String doubleXpSubtitle =
+      'Doubles automatic and verified XP for both students for 48 hours.';
+  static const String doubleXpActiveBadge = '2X XP ACTIVE';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';

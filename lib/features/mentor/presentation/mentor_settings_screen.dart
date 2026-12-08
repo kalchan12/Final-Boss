@@ -23,6 +23,42 @@ class MentorSettingsScreen extends ConsumerStatefulWidget {
 class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
   final _prizeController = TextEditingController();
   bool _isSaving = false;
+  bool _doubleXpEnabled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(_loadDoubleXp);
+  }
+
+  Future<void> _loadDoubleXp() async {
+    final res = await ref
+        .read(mentorSettingsRepositoryProvider)
+        .fetchDoubleXpEnabled();
+    if (!mounted) return;
+    if (res case Success(:final data)) {
+      setState(() => _doubleXpEnabled = data);
+    }
+  }
+
+  Future<void> _toggleDoubleXp(bool value) async {
+    setState(() => _isSaving = true);
+    final res = await ref
+        .read(mentorSettingsRepositoryProvider)
+        .setDoubleXp(value);
+    if (!mounted) return;
+    setState(() {
+      _isSaving = false;
+      if (res case Success(:final data)) {
+        _doubleXpEnabled = data;
+      }
+    });
+    if (res case Failure(:final message)) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
 
   @override
   void dispose() {
@@ -156,6 +192,24 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
                   },
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          GameCard(
+            accentColor: AppColors.primary,
+            child: SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              value: _doubleXpEnabled,
+              onChanged: _isSaving ? null : _toggleDoubleXp,
+              title: const Text(
+                AppStrings.doubleXpTitle,
+                style: AppTextStyles.subtitle,
+              ),
+              subtitle: const Text(
+                AppStrings.doubleXpSubtitle,
+                style: AppTextStyles.caption,
+              ),
+              activeTrackColor: AppColors.xpGold,
             ),
           ),
           const SizedBox(height: AppSpacing.lg),

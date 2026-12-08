@@ -31,14 +31,17 @@ class GameCard extends StatelessWidget {
                 ),
               ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (accentColor != null)
-            Container(height: 4, color: accentColor),
-          Padding(padding: padding, child: child),
-        ],
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (accentColor != null)
+              Container(height: 4, color: accentColor),
+            Padding(padding: padding, child: child),
+          ],
+        ),
       ),
     );
   }
