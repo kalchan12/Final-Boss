@@ -3,8 +3,8 @@ import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Displays the current streak count and available streak freeze chips.
-class StreakFlame extends StatelessWidget {
+/// Displays the current streak count with a pulse when active/extended and freeze chips.
+class StreakFlame extends StatefulWidget {
   const StreakFlame({
     super.key,
     required this.streakDays,
@@ -15,10 +15,63 @@ class StreakFlame extends StatelessWidget {
   final int freezes;
 
   @override
+  State<StreakFlame> createState() => _StreakFlameState();
+}
+
+class _StreakFlameState extends State<StreakFlame>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _scale;
+  bool _playedInitial = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 280),
+    );
+    _scale = Tween<double>(begin: 1.0, end: 1.18).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_playedInitial) return;
+    _playedInitial = true;
+    _pulseIfEnabled();
+  }
+
+  @override
+  void didUpdateWidget(StreakFlame oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.streakDays > oldWidget.streakDays) {
+      _pulseIfEnabled();
+    }
+  }
+
+  void _pulseIfEnabled() {
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    if (widget.streakDays > 0 && !reduceMotion) {
+      _controller.forward(from: 0).then((_) {
+        if (mounted) _controller.reverse();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final isActive = streakDays > 0;
+    final isActive = widget.streakDays > 0;
     final flameColor = isActive ? AppColors.flame : AppColors.textMid;
-    final clampedFreezes = freezes.clamp(0, 2);
+    final clampedFreezes = widget.freezes.clamp(0, 2);
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -38,18 +91,21 @@ class StreakFlame extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.local_fire_department_rounded,
-                color: flameColor,
-                size: 20,
+              ScaleTransition(
+                scale: _scale,
+                child: Icon(
+                  Icons.local_fire_department_rounded,
+                  color: flameColor,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
-                '$streakDays',
+                '${widget.streakDays}',
                 style: AppTextStyles.statNumber.copyWith(color: flameColor),
               ),
               const SizedBox(width: AppSpacing.xs),
-              Text(
+              const Text(
                 AppStrings.streakDaysLabel,
                 style: AppTextStyles.caption,
               ),

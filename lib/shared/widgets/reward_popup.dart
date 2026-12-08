@@ -2,13 +2,13 @@ import 'package:confetti/confetti.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
+import 'package:final_boss/core/utils/app_feedback.dart';
 import 'package:final_boss/features/checkin/domain/checkin_models.dart';
 import 'package:final_boss/features/profile/domain/level_titles.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 /// Celebration dialog shown after completing a study session.
@@ -53,11 +53,10 @@ class _RewardPopupState extends State<RewardPopup> {
     if (_playedEffects) return;
     _playedEffects = true;
 
-    if (widget.summary.levelUp) {
-      HapticFeedback.heavyImpact();
-    } else {
-      HapticFeedback.mediumImpact();
-    }
+    AppFeedback.celebrate(
+      levelUp: widget.summary.levelUp,
+      soundEnabled: AppFeedback.readSoundEnabled(context),
+    );
 
     final reduceMotion = MediaQuery.of(context).disableAnimations;
     if (!reduceMotion && widget.summary.xpGained > 0) {

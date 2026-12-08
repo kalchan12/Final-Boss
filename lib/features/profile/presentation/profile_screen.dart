@@ -1,6 +1,7 @@
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
+import 'package:final_boss/core/utils/app_feedback.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/home/presentation/home_providers.dart';
 import 'package:final_boss/features/profile/domain/level_titles.dart';
@@ -23,6 +24,7 @@ class ProfileScreen extends ConsumerWidget {
     final profile = ref.watch(authControllerProvider).profile;
     final questScoreAsync = ref.watch(questScoreProvider);
     final badgesAsync = ref.watch(studentBadgesProvider);
+    final soundEnabled = ref.watch(soundEnabledProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -117,6 +119,25 @@ class ProfileScreen extends ConsumerWidget {
               loading: () => const SizedBox.shrink(),
               error: (_, _) => const SizedBox.shrink(),
               data: (badges) => BadgesGrid(badges: badges),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            GameCard(
+              child: SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                value: soundEnabled,
+                onChanged: (value) {
+                  ref.read(soundEnabledProvider.notifier).setEnabled(value);
+                },
+                title: const Text(
+                  AppStrings.soundEffectsTitle,
+                  style: AppTextStyles.subtitle,
+                ),
+                subtitle: const Text(
+                  AppStrings.soundEffectsSubtitle,
+                  style: AppTextStyles.caption,
+                ),
+                activeTrackColor: AppColors.primary,
+              ),
             ),
           ],
         ),

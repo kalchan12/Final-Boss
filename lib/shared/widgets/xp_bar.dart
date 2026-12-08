@@ -3,7 +3,7 @@ import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Displays the student's level badge and XP progress toward the next level.
+/// Displays the student's level badge and animated XP progress toward the next level.
 class XpBar extends StatelessWidget {
   const XpBar({
     super.key,
@@ -18,9 +18,10 @@ class XpBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress = nextLevelXp > 0
+    final targetProgress = nextLevelXp > 0
         ? (currentXp / nextLevelXp).clamp(0.0, 1.0)
         : 0.0;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
 
     return Row(
       children: [
@@ -50,13 +51,22 @@ class XpBar extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadius.chip),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 10,
-                  backgroundColor: AppColors.surfaceHigh,
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    AppColors.xpGold,
-                  ),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: targetProgress),
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 500),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, animatedValue, _) {
+                    return LinearProgressIndicator(
+                      value: animatedValue,
+                      minHeight: 10,
+                      backgroundColor: AppColors.surfaceHigh,
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                        AppColors.xpGold,
+                      ),
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),

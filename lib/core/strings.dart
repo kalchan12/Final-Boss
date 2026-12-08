@@ -329,6 +329,11 @@ class AppStrings {
   static const String saveSettingsButton = 'Save Settings';
   static const String settingsSavedMessage = 'Student settings saved.';
 
+  // Feedback & Offline Queue (Phase 3)
+  static const String soundEffectsTitle = 'Sound Effects';
+  static const String soundEffectsSubtitle =
+      'Play subtle clicks and celebration sounds (off by default).';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';
