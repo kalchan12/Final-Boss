@@ -1,3 +1,4 @@
+import 'package:final_boss/core/router/app_router.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
@@ -7,6 +8,7 @@ import 'package:final_boss/features/home/presentation/home_providers.dart';
 import 'package:final_boss/features/profile/domain/level_titles.dart';
 import 'package:final_boss/features/profile/presentation/badges_grid.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
+import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/quest_score_card.dart';
@@ -15,6 +17,7 @@ import 'package:final_boss/shared/widgets/streak_flame.dart';
 import 'package:final_boss/shared/widgets/xp_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// Student Profile screen with Quest Score ring, stats, and upcoming badges.
 class ProfileScreen extends ConsumerWidget {
@@ -111,6 +114,30 @@ class ProfileScreen extends ConsumerWidget {
               loading: () => const SkeletonCard(lines: 2),
               error: (_, _) => const SizedBox.shrink(),
               data: (badges) => BadgesGrid(badges: badges),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            GameCard(
+              accentColor: AppColors.primary,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    AppStrings.practiceCardTitle,
+                    style: AppTextStyles.subtitle,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  const Text(
+                    AppStrings.practiceCardSubtitle,
+                    style: AppTextStyles.caption,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  BigButton(
+                    label: AppStrings.startPracticeButton,
+                    icon: Icons.quiz_rounded,
+                    onPressed: () => context.push(AppRoutes.studentPractice),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             GameCard(

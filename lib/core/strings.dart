@@ -338,6 +338,41 @@ class AppStrings {
       'No connection. Photo saved offline — tap Retry when online.';
   static const String retryAllButton = 'Retry All';
   static const String discardButton = 'Discard';
+  static const String cancelButton = 'Cancel';
+  static const String deleteButton = 'Delete';
+
+  // Question Bank & Practice Mode (Phase 3)
+  static const String practiceTitle = 'Practice Questions';
+  static const String practiceCardTitle = 'Mentor Practice Quiz';
+  static const String practiceCardSubtitle =
+      'Test yourself on mentor questions (+5 XP on first right answer).';
+  static const String startPracticeButton = 'Start Practice';
+  static const String practiceEmptyTitle = 'No practice questions yet';
+  static const String practiceEmptySubtitle =
+      'Ask your mentor to add multiple-choice questions for your subjects.';
+  static const String loadPracticeError =
+      'Could not load practice questions right now.';
+  static const String allSubjectsFilter = 'All';
+  static const String nextQuestionButton = 'Next Question';
+  static const String correctAnswerBanner = 'Correct!';
+  static const String wrongAnswerBanner = 'Not quite — check the answer below.';
+  static const String alreadyMasteredTag = 'Mastered';
+  static const String manageQuestionsButton = 'Manage Question Bank';
+  static const String mentorQuestionsTitle = 'Question Bank';
+  static const String addQuestionButton = 'Add Question';
+  static const String mentorQuestionsEmptyTitle = 'No questions yet';
+  static const String mentorQuestionsEmptySubtitle =
+      'Create multiple-choice questions to quiz your students.';
+  static const String questionPromptLabel = 'Question Prompt';
+  static const String questionPromptError =
+      'Write a question (at least 4 characters).';
+  static const String optionPrefix = 'Option';
+  static const String optionsRequiredError =
+      'Provide at least 2 answer choices.';
+  static const String correctOptionLabel = 'Correct Answer';
+  static const String explanationLabel = 'Explanation (optional)';
+  static const String saveQuestionButton = 'Save Question';
+  static const String deleteQuestionConfirm = 'Delete this question?';
 
   // Shared widget labels
   static const String levelPrefix = 'LVL';

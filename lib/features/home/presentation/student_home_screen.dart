@@ -59,6 +59,13 @@ class StudentHomeScreen extends ConsumerWidget {
         title: const Text(AppStrings.studentHomeTitle),
         actions: [
           IconButton(
+            tooltip: AppStrings.practiceTitle,
+            onPressed: hudState.isOffline
+                ? null
+                : () => context.push(AppRoutes.studentPractice),
+            icon: const Icon(Icons.quiz_rounded),
+          ),
+          IconButton(
             tooltip: AppStrings.signOut,
             onPressed: () =>
                 ref.read(authControllerProvider.notifier).signOut(),

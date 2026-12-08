@@ -9,12 +9,14 @@ import 'package:final_boss/features/checkin/presentation/study_session_screen.da
 import 'package:final_boss/features/home/presentation/student_home_screen.dart';
 import 'package:final_boss/features/mentor/presentation/add_student_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_dashboard_screen.dart';
+import 'package:final_boss/features/mentor/presentation/mentor_questions_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_review_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_settings_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_student_detail_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_students_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_subjects_screen.dart';
 import 'package:final_boss/features/plan/presentation/plan_screen.dart';
+import 'package:final_boss/features/practice/presentation/practice_screen.dart';
 import 'package:final_boss/features/profile/presentation/profile_screen.dart';
 import 'package:final_boss/features/submissions/presentation/upload_work_screen.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +36,7 @@ class AppRoutes {
   static const String studentProfile = '/student/profile';
   static const String studentSession = '/student/session';
   static const String studentUpload = '/student/upload';
+  static const String studentPractice = '/student/practice';
 
   static const String mentorDashboard = '/mentor/dashboard';
   static const String mentorReview = '/mentor/review';
@@ -41,6 +44,7 @@ class AppRoutes {
   static const String mentorSettings = '/mentor/settings';
   static const String mentorAddStudent = '/mentor/students/add';
   static const String mentorSubjects = '/mentor/students/subjects';
+  static const String mentorQuestions = '/mentor/questions';
   static const String mentorStudentDetail = '/mentor/student';
 }
 
@@ -105,6 +109,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.studentUpload,
         builder: (context, state) => const UploadWorkScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.studentPractice,
+        builder: (context, state) => const PracticeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.mentorQuestions,
+        builder: (context, state) => const MentorQuestionsScreen(),
       ),
       GoRoute(
         path: '${AppRoutes.mentorStudentDetail}/:id',

@@ -218,6 +218,12 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
             icon: const Icon(Icons.menu_book_rounded),
             label: const Text(AppStrings.manageSubjectsButton),
           ),
+          const SizedBox(height: AppSpacing.md),
+          OutlinedButton.icon(
+            onPressed: () => context.push(AppRoutes.mentorQuestions),
+            icon: const Icon(Icons.quiz_rounded),
+            label: const Text(AppStrings.manageQuestionsButton),
+          ),
         ],
       ),
     );

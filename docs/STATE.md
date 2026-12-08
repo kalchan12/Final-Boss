@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 3 (Polish and reliability) — Task 3 of 6 complete
+- **Phase:** 3 (Polish and reliability) — Task 4 of 6 complete
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 3, Task 4 — Mentor-written question bank (MCQ) + practice mode that gives XP
+- **Next action:** Phase 3, Task 5 — Performance check on a low-end Android phone
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -32,8 +32,9 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
   14. `supabase/migrations/0014_phase2_weekly_prizes.sql`
   15. `supabase/migrations/0015_phase2_double_xp.sql`
   16. `supabase/migrations/0016_phase2_student_detail.sql`
-  17. Deploy Edge Function `supabase/functions/create-student/index.ts` and turn **OFF** public email sign-ups in Supabase Auth settings.
-  18. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql` to verify RLS and RPG rules (rolls back automatically).
+  17. `supabase/migrations/0017_phase3_question_bank.sql`
+  18. Deploy Edge Function `supabase/functions/create-student/index.ts` and turn **OFF** public email sign-ups in Supabase Auth settings.
+  19. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql` to verify RLS and RPG rules (rolls back automatically).
 
 ## Done
 - Updated project docs (`AGENT.md`, `ARCHITECTURE.md`, `MASTER_PROMPT.md`, `PLAN.md`, `STATE.md`) to use the app name **Final Boss**
@@ -75,12 +76,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 
 - **Phase 3, Task 3 (Skeletons & Error States):** Added `SkeletonBox` / `SkeletonCard` / `SkeletonList` and `ErrorState` widgets, replaced raw spinners/inline errors across Student & Mentor screens, disabled silent auto-retry on `mentorStudentsProvider`, and added widget tests; 47 tests pass, `flutter analyze` clean
 
+- **Phase 3, Task 4 (Question Bank & Practice Mode):** Added `supabase/migrations/0017_phase3_question_bank.sql` (code-only `questions` + `question_attempts` tables, strict RLS hiding `correct_index` until submission, `get_practice_questions`, `submit_question_attempt` awarding +5 XP on first right answer), `PracticeRepository`, `MentorQuestionsScreen`, `PracticeScreen`, Home/Profile/Mentor Settings links, and 2 widget tests; 49 tests pass, `flutter analyze` clean
+
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 3, Task 4: Mentor-written question bank (MCQ) + practice mode that gives XP
-2. Phase 3, Task 5: Performance check on a low-end Android phone
+1. Phase 3, Task 5: Performance check on a low-end Android phone
+2. Phase 3, Task 6: Signed release APK, keystore backup instructions
 
 ## Decisions log
 | Date | Decision | Why |
