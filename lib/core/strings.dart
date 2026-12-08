@@ -374,6 +374,23 @@ class AppStrings {
   static const String saveQuestionButton = 'Save Question';
   static const String deleteQuestionConfirm = 'Delete this question?';
 
+  // Game Lock (Phase 4)
+  static const String gameLockTitle = 'Study Lock Active';
+  static const String gameLockSubtitle =
+      'Answer today\'s study question to unlock your apps until midnight.';
+  static const String gameLockStudyInstead = 'Study Inside Final Boss Instead';
+  static const String gameLockUnlockedBanner =
+      'Unlocked until midnight! You can open your apps now.';
+  static const String gameLockWrongAnswer =
+      'Not right yet — read the hint and try another option.';
+  static const String gameLockFallbackPrompt =
+      'Have a fallback code from your mentor?';
+  static const String gameLockFallbackHint = 'Enter mentor fallback code';
+  static const String gameLockFallbackSubmit = 'Unlock With Code';
+  static const String gameLockFallbackInvalid =
+      'That fallback code did not match.';
+  static const String gameLockTryAnother = 'Try Another Question';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';

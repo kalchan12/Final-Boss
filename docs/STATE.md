@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 4 (Game lock) — Task 1 of 6 complete
+- **Phase:** 4 (Game lock) — Task 2 of 6 complete
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 4, Task 2 — Lock overlay with daily question (answer validated in app; fallback code from mentor)
+- **Next action:** Phase 4, Task 3 — Local "unlocked until midnight" state + sync with Supabase
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -82,13 +82,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 
 - **Phase 3, Task 6 (Signed Release APK & Backup Docs):** Configured R8 minification/shrinking + conditional `android/key.properties` release signing in `android/app/build.gradle.kts`, added `android/app/proguard-rules.pro`, `android/key.properties.example`, and `docs/RELEASE.md` (with `keytool` + 2-copy keystore backup + Supabase apply steps); 51 tests pass, `flutter analyze` clean
 - **Phase 4, Task 1 (Kotlin Foreground Watcher & MethodChannel):** Added `AppBlockerAccessibilityService` (`canRetrieveWindowContent="false"`, `TYPE_WINDOW_STATE_CHANGED` package check only, ongoing notification), `GameLockStore`, `MainActivity` `com.finalboss.app/game_lock` MethodChannel, `GameLockBridge` in Flutter, and MethodChannel unit tests
+- **Phase 4, Task 2 (Game-Lock Overlay & Daily Question Gate):** Added `/student/game-lock` (`GameLockOverlayScreen`) triggered from `FinalBossApp` lifecycle/native events, `BuiltInLockQuestions` Grade 11 offline fallback, `GameLockController` unlocking until local midnight on right answer or mentor fallback code, and 2 widget tests; 55 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 4, Task 2: Lock overlay with the daily question (answer validated in app; fallback code from mentor)
-2. Phase 4, Task 3: Local "unlocked until midnight" state + sync with Supabase
+1. Phase 4, Task 3: Local "unlocked until midnight" state + sync with Supabase
+2. Phase 4, Task 4: Device admin for uninstall protection; parent PIN
 
 ## Decisions log
 | Date | Decision | Why |
