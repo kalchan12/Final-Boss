@@ -24,6 +24,11 @@ class MentorStudentsScreen extends ConsumerWidget {
         title: const Text(AppStrings.mentorStudentsTitle),
         actions: [
           IconButton(
+            tooltip: AppStrings.manageSubjectsButton,
+            onPressed: () => context.push(AppRoutes.mentorSubjects),
+            icon: const Icon(Icons.menu_book_rounded),
+          ),
+          IconButton(
             tooltip: AppStrings.addStudentButton,
             onPressed: () => context.push(AppRoutes.mentorAddStudent),
             icon: const Icon(Icons.person_add_rounded),
@@ -86,6 +91,12 @@ class MentorStudentsScreen extends ConsumerWidget {
                       icon: Icons.person_add_rounded,
                       onPressed: () => context.push(AppRoutes.mentorAddStudent),
                     ),
+                    const SizedBox(height: AppSpacing.md),
+                    OutlinedButton.icon(
+                      onPressed: () => context.push(AppRoutes.mentorSubjects),
+                      icon: const Icon(Icons.menu_book_rounded),
+                      label: const Text(AppStrings.manageSubjectsButton),
+                    ),
                   ],
                 ),
               ),
@@ -103,10 +114,22 @@ class MentorStudentsScreen extends ConsumerWidget {
                 if (index == students.length) {
                   return Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.sm),
-                    child: BigButton(
-                      label: AppStrings.addStudentButton,
-                      icon: Icons.person_add_rounded,
-                      onPressed: () => context.push(AppRoutes.mentorAddStudent),
+                    child: Column(
+                      children: [
+                        BigButton(
+                          label: AppStrings.addStudentButton,
+                          icon: Icons.person_add_rounded,
+                          onPressed: () =>
+                              context.push(AppRoutes.mentorAddStudent),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        OutlinedButton.icon(
+                          onPressed: () =>
+                              context.push(AppRoutes.mentorSubjects),
+                          icon: const Icon(Icons.menu_book_rounded),
+                          label: const Text(AppStrings.manageSubjectsButton),
+                        ),
+                      ],
                     ),
                   );
                 }

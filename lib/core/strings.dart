@@ -97,6 +97,30 @@ class AppStrings {
   static const String examCountdownNote =
       'Default exam countdown starts at 50 days (you can change it later).';
 
+  // Subjects
+  static const String subjectsTitle = 'Subjects';
+  static const String manageSubjectsButton = 'Manage Subjects';
+  static const String subjectsEmptyTitle = 'No subjects yet';
+  static const String subjectsEmptySubtitle =
+      'Add main subjects (English, Math, Physics, Chemistry, Biology, IT) or create custom ones.';
+  static const String seedStarterSubjectsButton = 'Add 6 Starter Subjects';
+  static const String addSubjectButton = 'Add Subject';
+  static const String subjectNameLabel = 'Subject Name';
+  static const String subjectNameHint = 'e.g. Physics';
+  static const String subjectNameError = 'Enter a subject name (2-40 chars).';
+  static const String subjectColorLabel = 'Color';
+  static const String subjectIconLabel = 'Icon';
+  static const String loadSubjectsError =
+      'Could not load subjects right now. Try again.';
+  static const String createSubjectError =
+      'Could not add that subject right now.';
+  static const String duplicateSubjectError =
+      'You already have a subject with that name.';
+  static const String deleteSubjectError = 'Could not delete that subject.';
+  static const String selectSubjectLabel = 'Subject';
+  static const String noSubjectsAvailable =
+      'Ask your mentor to add subjects first.';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';

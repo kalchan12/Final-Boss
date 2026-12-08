@@ -15,6 +15,25 @@ class AppColors {
   static const Color info = Color(0xFF38BDF8);
   static const Color textHigh = Color(0xFFF4F5FB);
   static const Color textMid = Color(0xFFA9AFCB);
+
+  /// Bright subject accent palette stored as hex in `public.subjects.color`.
+  static const List<String> subjectPaletteHex = [
+    '#7C5CFF',
+    '#38BDF8',
+    '#2ED573',
+    '#FFC845',
+    '#FF8A3D',
+    '#FF5C7A',
+  ];
+
+  static Color fromSubjectHex(String hex) {
+    final cleaned = hex.replaceFirst('#', '').trim();
+    if (cleaned.length == 6) {
+      final value = int.tryParse('FF$cleaned', radix: 16);
+      if (value != null) return Color(value);
+    }
+    return primary;
+  }
 }
 
 class AppSpacing {
