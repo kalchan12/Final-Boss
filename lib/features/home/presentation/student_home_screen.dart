@@ -1,20 +1,51 @@
+import 'package:final_boss/core/router/app_router.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
+import 'package:final_boss/features/checkin/presentation/study_session_screen.dart';
+import 'package:final_boss/features/home/domain/home_summary.dart';
+import 'package:final_boss/features/home/presentation/home_providers.dart';
+import 'package:final_boss/shared/widgets/big_button.dart';
+import 'package:final_boss/shared/widgets/countdown_pill.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/offline_banner.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
 import 'package:final_boss/shared/widgets/xp_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-/// Phase 0 student Home HUD placeholder showcasing reusable tokens and widgets.
+/// Student Home HUD: cache-first XP, streak, exam countdown, and today's blocks.
 class StudentHomeScreen extends ConsumerWidget {
   const StudentHomeScreen({super.key});
 
+  Future<void> _startBlock(
+    BuildContext context,
+    WidgetRef ref,
+    TodayStudyBlock block,
+  ) async {
+    final completed = await context.push<bool>(
+      AppRoutes.studentSession,
+      extra: StudySessionArgs(
+        blockId: block.id,
+        title: block.title,
+        durationMin: block.durationMin,
+        subjectName: block.subjectName,
+        accentColor: block.accentColor,
+      ),
+    );
+    if (completed == true && context.mounted) {
+      await ref.read(homeControllerProvider.notifier).refresh();
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final hudState = ref.watch(homeControllerProvider);
+    final summary = hudState.summary;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppStrings.studentHomeTitle),
@@ -27,28 +58,241 @@ class StudentHomeScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: ListView(
+      floatingActionButton: summary == null
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: hudState.isOffline
+                  ? null
+                  : () {
+                      // Wired to Upload Work screen in Task 9.
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(AppStrings.uploadWorkFab),
+                        ),
+                      );
+                    },
+              backgroundColor: hudState.isOffline
+                  ? AppColors.surfaceHigh
+                  : AppColors.primary,
+              foregroundColor: AppColors.textHigh,
+              icon: const Icon(Icons.camera_alt_rounded),
+              label: const Text(AppStrings.uploadWorkFab),
+            ),
+      body: _buildBody(context, ref, hudState),
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext context,
+    WidgetRef ref,
+    HomeHudState hudState,
+  ) {
+    final summary = hudState.summary;
+
+    if (summary == null && hudState.isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
+    }
+
+    if (summary == null) {
+      return Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
-        children: const [
+        child: Center(
+          child: GameCard(
+            accentColor: AppColors.danger,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  hudState.errorMessage ?? AppStrings.loadHomeError,
+                  style: AppTextStyles.body,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                BigButton(
+                  label: AppStrings.retryButton,
+                  onPressed: () =>
+                      ref.read(homeControllerProvider.notifier).refresh(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final syncNotice = summary.streakSync;
+
+    return RefreshIndicator(
+      onRefresh: () => ref.read(homeControllerProvider.notifier).refresh(),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.lg,
+          AppSpacing.lg,
+          96,
+        ),
+        children: [
+          if (hudState.isOffline) ...[
+            const OfflineBanner(),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          if (syncNotice != null &&
+              syncNotice.streakLost &&
+              syncNotice.conversionXp > 0) ...[
+            GameCard(
+              accentColor: AppColors.flame,
+              child: Text(
+                'Streak lost, but your ${syncNotice.oldStreak} days became '
+                '+${syncNotice.conversionXp} XP!',
+                style: AppTextStyles.body,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           GameCard(
             accentColor: AppColors.xpGold,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(AppStrings.appName, style: AppTextStyles.title),
-                SizedBox(height: AppSpacing.md),
-                XpBar(level: 1, currentXp: 0, nextLevelXp: 50),
-                SizedBox(height: AppSpacing.md),
-                StreakFlame(streakDays: 0, freezes: 0),
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.primary.withValues(
+                        alpha: 0.22,
+                      ),
+                      child: Text(
+                        summary.nickname.isNotEmpty
+                            ? summary.nickname[0].toUpperCase()
+                            : '?',
+                        style: AppTextStyles.title.copyWith(
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Text(
+                        summary.nickname,
+                        style: AppTextStyles.title,
+                      ),
+                    ),
+                    if (summary.daysUntilExam != null)
+                      CountdownPill(daysLeft: summary.daysUntilExam!),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                XpBar(
+                  level: summary.level,
+                  currentXp: summary.totalXp,
+                  nextLevelXp: summary.nextLevelXp,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                StreakFlame(
+                  streakDays: summary.streak,
+                  freezes: summary.freezes,
+                ),
               ],
             ),
           ),
-          SizedBox(height: AppSpacing.lg),
-          EmptyState(
-            icon: Icons.bolt_rounded,
-            title: AppStrings.studentHomeTitle,
-            subtitle: AppStrings.studentHomeSubtitle,
+          const SizedBox(height: AppSpacing.xl),
+          const Text(AppStrings.homeTodayTitle, style: AppTextStyles.title),
+          const SizedBox(height: AppSpacing.md),
+          if (summary.todayBlocks.isEmpty) ...[
+            const EmptyState(
+              icon: Icons.bolt_rounded,
+              title: AppStrings.homeNoBlocksTitle,
+              subtitle: AppStrings.homeNoBlocksSubtitle,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            BigButton(
+              label: AppStrings.goToPlanButton,
+              icon: Icons.calendar_today_rounded,
+              onPressed: () => context.go(AppRoutes.studentPlan),
+            ),
+          ] else ...[
+            for (final block in summary.todayBlocks) ...[
+              _TodayBlockCard(
+                block: block,
+                isOffline: hudState.isOffline,
+                onStart: () => _startBlock(context, ref, block),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _TodayBlockCard extends StatelessWidget {
+  const _TodayBlockCard({
+    required this.block,
+    required this.isOffline,
+    required this.onStart,
+  });
+
+  final TodayStudyBlock block;
+  final bool isOffline;
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = block.accentColor;
+
+    return GameCard(
+      accentColor: accent,
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: accent.withValues(alpha: 0.2),
+            child: Icon(block.iconData, color: accent),
           ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${block.subjectName ?? AppStrings.selectSubjectLabel} · '
+                  '${block.shortTime} · ${block.durationMin} min',
+                  style: AppTextStyles.caption.copyWith(color: accent),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(block.title, style: AppTextStyles.subtitle),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          if (block.isDone)
+            Chip(
+              avatar: const Icon(
+                Icons.check_circle_rounded,
+                size: 18,
+                color: AppColors.success,
+              ),
+              label: Text(
+                '+${block.xpAwarded} XP',
+                style: AppTextStyles.caption.copyWith(
+                  color: AppColors.success,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              backgroundColor: AppColors.success.withValues(alpha: 0.14),
+              side: BorderSide.none,
+            )
+          else
+            FilledButton(
+              onPressed: isOffline ? null : onStart,
+              child: Text(
+                block.isStarted
+                    ? AppStrings.resumeBlockButton
+                    : AppStrings.startBlockButton,
+              ),
+            ),
         ],
       ),
     );

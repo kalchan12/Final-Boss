@@ -28,7 +28,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 5. [x] RPCs: `start_check_in`, `complete_check_in`, `award_xp`, `sync_streak`, `level_for_xp`
 6. [x] Study session screen (timer, 80% rule) + `RewardPopup`
 7. [x] Streaks with freezes and conversion XP (see `GAMIFICATION.md`)
-8. [ ] Home HUD: level, XP bar, streak, today's blocks (cache first)
+8. [x] Home HUD: level, XP bar, streak, today's blocks (cache first)
 9. [ ] Submissions: compress, strip EXIF, upload to private bucket, `submit_work`
 10. [ ] Mentor review queue: view image, approve/reject, bonus XP, feedback; `review_submission`
 11. [ ] Arena: `get_leaderboard` (week + all-time), rivalry card

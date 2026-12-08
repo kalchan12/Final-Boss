@@ -160,6 +160,23 @@ class AppStrings {
   static const String startingSession = 'Starting check-in...';
   static const String backButton = 'Go Back';
 
+  // Home HUD
+  static const String homeTodayTitle = 'Today\'s Study Blocks';
+  static const String homeNoBlocksTitle = 'Nothing planned today';
+  static const String homeNoBlocksSubtitle =
+      'Head to the Plan tab to add your first study block.';
+  static const String goToPlanButton = 'Plan Today';
+  static const String startBlockButton = 'Start';
+  static const String resumeBlockButton = 'Resume';
+  static const String blockDoneLabel = 'Done';
+  static const String uploadWorkFab = 'Upload Work';
+  static const String offlineBannerText =
+      'Offline mode: showing saved info. Connect to start or upload.';
+  static const String loadHomeError =
+      'Could not refresh your Home HUD right now.';
+  static const String examCountdownPrefix = 'Exam in';
+  static const String examCountdownDays = 'days';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';
