@@ -39,7 +39,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 
 ## Phase 2 — Make it addictive (the good kind)
 1. [x] Quest Score (`get_quest_score`) with Effort and Readiness parts + tip line
-2. [ ] Exam countdown + "Final Sprint" mode
+2. [x] Exam countdown + "Final Sprint" mode
 3. [ ] Mock tests (mentor enters score) + boss bonus XP
 4. [ ] Daily quests (3) + mystery chest
 5. [ ] Levels and titles; level-up celebration

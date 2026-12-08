@@ -175,4 +175,45 @@ void main() {
     );
     expect(startButton.onPressed, isNull);
   });
+
+  testWidgets('Home HUD activates Final Sprint mode when <= 14 days to exam', (
+    tester,
+  ) async {
+    final authRepo = _FakeStudentAuthRepository();
+    final sprintSummary = HomeSummary(
+      nickname: 'FlashAbebe',
+      avatarKey: 'lion',
+      totalXp: 240,
+      level: 3,
+      levelStartXp: 200,
+      nextLevelXp: 450,
+      streak: 6,
+      longestStreak: 6,
+      freezes: 1,
+      daysUntilExam: 10,
+      isFinalSprint: true,
+      dailyTargetBlocks: 3,
+      todayDoneBlocks: 1,
+      todayBlocks: _sampleSummary.todayBlocks,
+    );
+    final homeRepo = _FakeHomeRepository(
+      remoteResult: Success(sprintSummary),
+    );
+    addTearDown(authRepo.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(authRepo),
+          homeRepositoryProvider.overrideWithValue(homeRepo),
+        ],
+        child: const FinalBossApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('${AppStrings.finalSprintBadge} · 10 days'), findsOneWidget);
+    expect(find.text(AppStrings.finalSprintTitle), findsOneWidget);
+    expect(find.text('Daily target: 1 / 3'), findsOneWidget);
+  });
 }

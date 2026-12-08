@@ -152,7 +152,9 @@ class StudentHomeScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.md),
           ],
           GameCard(
-            accentColor: AppColors.xpGold,
+            accentColor: summary.sprintActive
+                ? AppColors.flame
+                : AppColors.xpGold,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -197,6 +199,15 @@ class StudentHomeScreen extends ConsumerWidget {
               ],
             ),
           ),
+          if (summary.sprintActive) ...[
+            const SizedBox(height: AppSpacing.md),
+            _FinalSprintBanner(
+              doneBlocks: summary.todayDoneBlocks > 0
+                  ? summary.todayDoneBlocks
+                  : summary.todayBlocks.where((b) => b.isDone).length,
+              targetBlocks: summary.dailyTargetBlocks,
+            ),
+          ],
           const SizedBox(height: AppSpacing.xl),
           const Text(AppStrings.homeTodayTitle, style: AppTextStyles.title),
           const SizedBox(height: AppSpacing.md),
@@ -222,6 +233,66 @@ class StudentHomeScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.md),
             ],
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _FinalSprintBanner extends StatelessWidget {
+  const _FinalSprintBanner({
+    required this.doneBlocks,
+    required this.targetBlocks,
+  });
+
+  final int doneBlocks;
+  final int targetBlocks;
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = targetBlocks > 0
+        ? (doneBlocks / targetBlocks).clamp(0.0, 1.0)
+        : 0.0;
+
+    return GameCard(
+      accentColor: AppColors.flame,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.bolt_rounded,
+                size: 18,
+                color: AppColors.flame,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                AppStrings.finalSprintTitle,
+                style: AppTextStyles.subtitle.copyWith(color: AppColors.flame),
+              ),
+              const Spacer(),
+              Text(
+                '${AppStrings.finalSprintTargetLabel}: '
+                '$doneBlocks / $targetBlocks',
+                style: AppTextStyles.caption.copyWith(
+                  color: AppColors.textHigh,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.chip),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 8,
+              backgroundColor: AppColors.surfaceHigh,
+              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.flame),
+            ),
+          ),
         ],
       ),
     );

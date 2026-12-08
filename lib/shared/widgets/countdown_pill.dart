@@ -27,11 +27,18 @@ class CountdownPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.flag_rounded, size: 16, color: accent),
+          Icon(
+            isSprint ? Icons.local_fire_department_rounded : Icons.flag_rounded,
+            size: 16,
+            color: accent,
+          ),
           const SizedBox(width: AppSpacing.xs),
           Text(
-            '${AppStrings.examCountdownPrefix} $daysLeft '
-            '${AppStrings.examCountdownDays}',
+            isSprint
+                ? '${AppStrings.finalSprintBadge} · $daysLeft '
+                      '${AppStrings.examCountdownDays}'
+                : '${AppStrings.examCountdownPrefix} $daysLeft '
+                      '${AppStrings.examCountdownDays}',
             style: AppTextStyles.caption.copyWith(
               color: accent,
               fontWeight: FontWeight.w700,

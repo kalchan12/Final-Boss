@@ -250,6 +250,9 @@ class AppStrings {
   static const String questScoreLocked = 'Final record locked';
   static const String loadQuestScoreError =
       'Could not load Quest Score right now.';
+  static const String finalSprintBadge = 'FINAL SPRINT';
+  static const String finalSprintTitle = 'Final Sprint Mode';
+  static const String finalSprintTargetLabel = 'Daily target';
 
   // Shared widget labels
   static const String levelPrefix = 'LVL';

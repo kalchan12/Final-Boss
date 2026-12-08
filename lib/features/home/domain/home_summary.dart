@@ -116,6 +116,9 @@ class HomeSummary {
     required this.longestStreak,
     required this.freezes,
     this.daysUntilExam,
+    this.isFinalSprint = false,
+    this.dailyTargetBlocks = 3,
+    this.todayDoneBlocks = 0,
     this.streakSync,
     required this.todayBlocks,
   });
@@ -130,8 +133,14 @@ class HomeSummary {
   final int longestStreak;
   final int freezes;
   final int? daysUntilExam;
+  final bool isFinalSprint;
+  final int dailyTargetBlocks;
+  final int todayDoneBlocks;
   final StreakSyncNotice? streakSync;
   final List<TodayStudyBlock> todayBlocks;
+
+  bool get sprintActive =>
+      isFinalSprint || (daysUntilExam != null && daysUntilExam! <= 14);
 
   factory HomeSummary.fromJson(Map<String, dynamic> json) {
     final rawBlocks = (json['today_blocks'] as List<dynamic>? ?? const [])
@@ -149,6 +158,9 @@ class HomeSummary {
       longestStreak: (json['longest_streak'] as num?)?.toInt() ?? 0,
       freezes: (json['freezes'] as num?)?.toInt() ?? 0,
       daysUntilExam: (json['days_until_exam'] as num?)?.toInt(),
+      isFinalSprint: (json['is_final_sprint'] as bool?) ?? false,
+      dailyTargetBlocks: (json['daily_target_blocks'] as num?)?.toInt() ?? 3,
+      todayDoneBlocks: (json['today_done_blocks'] as num?)?.toInt() ?? 0,
       streakSync: rawSync is Map<String, dynamic>
           ? StreakSyncNotice.fromJson(rawSync)
           : null,
@@ -167,6 +179,9 @@ class HomeSummary {
     'longest_streak': longestStreak,
     'freezes': freezes,
     'days_until_exam': daysUntilExam,
+    'is_final_sprint': isFinalSprint,
+    'daily_target_blocks': dailyTargetBlocks,
+    'today_done_blocks': todayDoneBlocks,
     'streak_sync': streakSync?.toJson(),
     'today_blocks': [for (final b in todayBlocks) b.toJson()],
   };
