@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">
+        Final Boss checks only which app is currently on screen so parent-selected games stay locked until today\'s study question is answered. It never reads screen text, messages, or keystrokes.
+    </string>
+</resources>

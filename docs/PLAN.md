@@ -60,7 +60,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 6. [x] Signed release APK, keystore backup instructions
 
 ## Phase 4 — Game lock (Android native, one student, with parent present)
-1. [ ] Kotlin foreground-watcher service + MethodChannel
+1. [x] Kotlin foreground-watcher service + MethodChannel
 2. [ ] Lock overlay with the daily question (answer validated in app; fallback code from mentor)
 3. [ ] Local "unlocked until midnight" state + sync with Supabase
 4. [ ] Device admin for uninstall protection; parent PIN
