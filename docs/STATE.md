@@ -88,6 +88,7 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 4, Task 4 (Device Admin & Parent PIN):** Added `FinalBossDeviceAdminReceiver` + `device_admin_policies.xml` (uninstall protection only, removal guide added to `docs/RELEASE.md`), `ParentPinStore` (salted SHA-256 stored on device so sign-out cannot wipe it), `disableBlockerWithPin` removing Device Admin + disabling lock, and 2 tests; 59 tests pass, `flutter analyze` clean
 - **Phase 4, Task 5 (Battery Exemption & Tecno/Infinix/Itel Autostart Setup):** Added `GameLockSetupScreen` (`/student/game-lock-setup`, linked from `ProfileScreen`) with parent privacy notice, PIN configuration, installed-app checklist, Accessibility/Device Admin/Battery Optimization shortcuts, Tecno/Infinix/Itel Phone Master checklist, and widget test; 60 tests pass, `flutter analyze` clean
 - **Phase 4, Task 6 (Privacy Review & Phase 3/4 SQL Tests):** Verified `SECURITY.md` section 9 compliance (`canRetrieveWindowContent="false"`, empty `<device-admin />`, ongoing notification, hashed device-only PIN, no analytics/ads SDKs), added `supabase/tests/0002_phase3_and_phase4_rls_test.sql` and `test/features/game_lock/privacy_review_test.dart`; 61 tests pass, `flutter analyze` clean
+- **Design Audit & 3 Gen-Z Themes:** Updated `docs/DESIGN.md` with new anti-slop, radius (`12`/`999`), single-font (`Nunito`), and size (`22/18/16/13`) rules; built `AppPalette` `ThemeExtension` with **Navy Dark** (default), **Clean Light**, and **Pinkish** ("for the ladies") all verified >= 4.5:1 text contrast; migrated shared widgets and screens to `context.palette` + `Theme.of(context)`; added `ThemeSelectorCard` in Profile & Mentor Settings; 63 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
@@ -115,6 +116,7 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 | 2026-12-08 | Weekly prize is decided and announced by mentor | Matches owner's tutoring workflow |
 | 2026-12-08 | Keep `weekly_submission_target` default (`3`) for now; mentor decides fairness across different school paces | Owner gives custom questions too; revisit submission target rules at final stage |
 | 2026-12-08 | Write Supabase SQL and Edge Functions as code-only files first; deploy & integrate after client side is built and Supabase project is created | Matches owner's workflow preference |
+| 2026-12-08 | Adopted 3 Gen-Z themes (`Navy Dark`, `Light`, `Pinkish`) via `ThemeExtension<AppPalette>`, single font `Nunito`, radii `12`/`999`, and 4.5:1 contrast tests | Owner updated `DESIGN.md` rules and requested multi-theme support |
 
 ## Open questions (agent: add here instead of guessing)
 - [x] App display name -> **Final Boss**

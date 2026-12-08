@@ -59,7 +59,8 @@ class _BigButtonState extends State<BigButton> {
         scale: (_pressed && !reduceMotion) ? 0.97 : 1.0,
         duration: reduceMotion
             ? Duration.zero
-            : const Duration(milliseconds: 90),
+            : const Duration(milliseconds: 110),
+        curve: Curves.easeOut,
         child: SizedBox(width: double.infinity, child: buttonChild),
       ),
     );

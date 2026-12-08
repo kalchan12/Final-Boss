@@ -8,7 +8,7 @@ class SkeletonBox extends StatelessWidget {
     super.key,
     this.width,
     this.height = 14,
-    this.borderRadius = AppSpacing.sm,
+    this.borderRadius = AppRadius.card,
   });
 
   final double? width;
@@ -23,7 +23,7 @@ class SkeletonBox extends StatelessWidget {
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: AppColors.surfaceHigh,
+          color: context.palette.surfaceHigh,
           borderRadius: BorderRadius.circular(borderRadius),
         ),
       ),

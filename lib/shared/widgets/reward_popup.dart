@@ -72,6 +72,7 @@ class _RewardPopupState extends State<RewardPopup> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final s = widget.summary;
     final reduceMotion = MediaQuery.of(context).disableAnimations;
 
@@ -82,7 +83,7 @@ class _RewardPopupState extends State<RewardPopup> {
         alignment: Alignment.topCenter,
         children: [
           GameCard(
-            accentColor: s.levelUp ? AppColors.xpGold : AppColors.success,
+            accentColor: s.levelUp ? p.xpGold : p.success,
             padding: const EdgeInsets.all(AppSpacing.xl),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -92,7 +93,7 @@ class _RewardPopupState extends State<RewardPopup> {
                       ? Icons.workspace_premium_rounded
                       : Icons.bolt_rounded,
                   size: 56,
-                  color: AppColors.xpGold,
+                  color: p.xpGold,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
@@ -108,11 +109,11 @@ class _RewardPopupState extends State<RewardPopup> {
                     label: Text(
                       'Rank: ${LevelTitles.titleForLevel(s.level)}',
                       style: AppTextStyles.caption.copyWith(
-                        color: AppColors.xpGold,
+                        color: p.xpGold,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    backgroundColor: AppColors.xpGold.withValues(alpha: 0.18),
+                    backgroundColor: p.xpGold.withValues(alpha: 0.16),
                     side: BorderSide.none,
                   )
                       .animate(target: reduceMotion ? 0 : 1)
@@ -128,7 +129,7 @@ class _RewardPopupState extends State<RewardPopup> {
                     return Text(
                       '+$value XP',
                       style: AppTextStyles.display.copyWith(
-                        color: AppColors.xpGold,
+                        color: p.xpGold,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     );
@@ -141,7 +142,7 @@ class _RewardPopupState extends State<RewardPopup> {
                   Text(
                     AppStrings.freezeEarnedNotice,
                     style: AppTextStyles.caption.copyWith(
-                      color: AppColors.info,
+                      color: p.info,
                       fontWeight: FontWeight.w700,
                     ),
                     textAlign: TextAlign.center,
@@ -156,16 +157,13 @@ class _RewardPopupState extends State<RewardPopup> {
             ),
           ),
           IgnorePointer(
-            child: ConfettiWidget(
-              confettiController: _confettiController,
-              blastDirectionality: BlastDirectionality.explosive,
-              shouldLoop: false,
-              colors: const [
-                AppColors.xpGold,
-                AppColors.primary,
-                AppColors.success,
-                AppColors.flame,
-              ],
+            child: RepaintBoundary(
+              child: ConfettiWidget(
+                confettiController: _confettiController,
+                blastDirectionality: BlastDirectionality.explosive,
+                shouldLoop: false,
+                colors: [p.xpGold, p.primary, p.success, p.flame],
+              ),
             ),
           ),
         ],

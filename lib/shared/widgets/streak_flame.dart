@@ -69,8 +69,9 @@ class _StreakFlameState extends State<StreakFlame>
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final isActive = widget.streakDays > 0;
-    final flameColor = isActive ? AppColors.flame : AppColors.textMid;
+    final flameColor = isActive ? p.flame : p.textMid;
     final clampedFreezes = widget.freezes.clamp(0, 2);
 
     return Wrap(
@@ -84,21 +85,23 @@ class _StreakFlameState extends State<StreakFlame>
             vertical: AppSpacing.xs,
           ),
           decoration: BoxDecoration(
-            color: AppColors.surfaceHigh,
+            color: p.surfaceHigh,
             borderRadius: BorderRadius.circular(AppRadius.chip),
             border: Border.all(
-              color: flameColor.withValues(alpha: isActive ? 0.5 : 0.2),
+              color: flameColor.withValues(alpha: isActive ? 0.5 : 0.25),
             ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ScaleTransition(
-                scale: _scale,
-                child: Icon(
-                  Icons.local_fire_department_rounded,
-                  color: flameColor,
-                  size: 20,
+              RepaintBoundary(
+                child: ScaleTransition(
+                  scale: _scale,
+                  child: Icon(
+                    Icons.local_fire_department_rounded,
+                    color: flameColor,
+                    size: 20,
+                  ),
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
@@ -121,22 +124,18 @@ class _StreakFlameState extends State<StreakFlame>
               vertical: AppSpacing.xs,
             ),
             decoration: BoxDecoration(
-              color: AppColors.info.withValues(alpha: 0.16),
+              color: p.info.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(AppRadius.chip),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (var i = 0; i < clampedFreezes; i++)
-                  const Icon(
-                    Icons.ac_unit_rounded,
-                    size: 14,
-                    color: AppColors.info,
-                  ),
+                  Icon(Icons.ac_unit_rounded, size: 14, color: p.info),
                 const SizedBox(width: AppSpacing.xs),
                 Text(
                   '$clampedFreezes ${AppStrings.freezesLabel}',
-                  style: AppTextStyles.caption.copyWith(color: AppColors.info),
+                  style: AppTextStyles.caption.copyWith(color: p.info),
                 ),
               ],
             ),

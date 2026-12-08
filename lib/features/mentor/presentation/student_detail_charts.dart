@@ -14,8 +14,9 @@ class AdherenceHeatmapCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return GameCard(
-      accentColor: AppColors.success,
+      accentColor: p.success,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -36,14 +37,13 @@ class AdherenceHeatmapCard extends StatelessWidget {
                     height: 34,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: _colorFor(d),
-                      borderRadius: BorderRadius.circular(8),
+                      color: _colorFor(d, p),
+                      borderRadius: BorderRadius.circular(AppRadius.card),
                     ),
                     child: Text(
                       d.date.split('-').last,
                       style: AppTextStyles.caption.copyWith(
-                        fontSize: 11,
-                        color: AppColors.textHigh,
+                        color: p.textHigh,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -56,11 +56,11 @@ class AdherenceHeatmapCard extends StatelessWidget {
     );
   }
 
-  Color _colorFor(AdherenceDay d) {
-    if (d.planned == 0 && d.done == 0) return AppColors.surfaceHigh;
-    if (d.done == 0) return AppColors.danger.withValues(alpha: 0.55);
-    if (d.done >= d.planned) return AppColors.success.withValues(alpha: 0.75);
-    return AppColors.xpGold.withValues(alpha: 0.65);
+  Color _colorFor(AdherenceDay d, AppPalette p) {
+    if (d.planned == 0 && d.done == 0) return p.surfaceHigh;
+    if (d.done == 0) return p.danger.withValues(alpha: 0.45);
+    if (d.done >= d.planned) return p.success.withValues(alpha: 0.55);
+    return p.xpGold.withValues(alpha: 0.45);
   }
 }
 
@@ -72,10 +72,11 @@ class MockScoreChartCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final chronological = mocks.reversed.toList();
 
     return GameCard(
-      accentColor: AppColors.info,
+      accentColor: p.info,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -85,7 +86,14 @@ class MockScoreChartCard extends StatelessWidget {
             height: 110,
             width: double.infinity,
             child: RepaintBoundary(
-              child: CustomPaint(painter: _MockChartPainter(chronological)),
+              child: CustomPaint(
+                painter: _MockChartPainter(
+                  chronological,
+                  gridColor: p.surfaceHigh,
+                  lineColor: p.info,
+                  dotColor: p.xpGold,
+                ),
+              ),
             ),
           ),
         ],
@@ -95,14 +103,22 @@ class MockScoreChartCard extends StatelessWidget {
 }
 
 class _MockChartPainter extends CustomPainter {
-  _MockChartPainter(this.mocks);
+  _MockChartPainter(
+    this.mocks, {
+    required this.gridColor,
+    required this.lineColor,
+    required this.dotColor,
+  });
 
   final List<MockTest> mocks;
+  final Color gridColor;
+  final Color lineColor;
+  final Color dotColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     final gridPaint = Paint()
-      ..color = AppColors.surfaceHigh
+      ..color = gridColor
       ..strokeWidth = 1;
 
     for (final frac in [0.0, 0.5, 1.0]) {
@@ -113,12 +129,12 @@ class _MockChartPainter extends CustomPainter {
     if (mocks.isEmpty) return;
 
     final linePaint = Paint()
-      ..color = AppColors.info
+      ..color = lineColor
       ..strokeWidth = 3
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
-    final dotPaint = Paint()..color = AppColors.xpGold;
+    final dotPaint = Paint()..color = dotColor;
 
     final points = <Offset>[];
     for (var i = 0; i < mocks.length; i++) {
@@ -145,5 +161,8 @@ class _MockChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MockChartPainter oldDelegate) =>
-      oldDelegate.mocks != mocks;
+      oldDelegate.mocks != mocks ||
+      oldDelegate.gridColor != gridColor ||
+      oldDelegate.lineColor != lineColor ||
+      oldDelegate.dotColor != dotColor;
 }

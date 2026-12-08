@@ -154,6 +154,7 @@ class MentorQuestionsScreen extends ConsumerWidget {
                           else
                             const Spacer(),
                           IconButton(
+                            tooltip: AppStrings.deleteButton,
                             onPressed: () =>
                                 _deleteQuestion(context, ref, q.id),
                             icon: const Icon(

@@ -201,8 +201,12 @@ class _WeekHeaderStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Container(
-      color: AppColors.surface,
+      decoration: BoxDecoration(
+        color: p.surface,
+        border: Border(bottom: BorderSide(color: p.border)),
+      ),
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.sm,
         AppSpacing.xs,
@@ -270,37 +274,41 @@ class _DayPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return InkWell(
       borderRadius: BorderRadius.circular(AppRadius.button),
       onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 2),
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.surfaceHigh,
-          borderRadius: BorderRadius.circular(AppRadius.button),
-          border: isToday && !isSelected
-              ? Border.all(color: AppColors.xpGold, width: 1.5)
-              : null,
-        ),
-        child: Column(
-          children: [
-            Text(
-              DateHelpers.weekdayShort(day.weekday),
-              style: AppTextStyles.caption.copyWith(
-                fontSize: 11,
-                color: isSelected ? AppColors.textHigh : AppColors.textMid,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 2),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          decoration: BoxDecoration(
+            color: isSelected ? p.primary : p.surfaceHigh,
+            borderRadius: BorderRadius.circular(AppRadius.button),
+            border: isToday && !isSelected
+                ? Border.all(color: p.xpGold, width: 1.5)
+                : null,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                DateHelpers.weekdayShort(day.weekday),
+                style: AppTextStyles.caption.copyWith(
+                  color: isSelected ? p.onPrimary : p.textMid,
+                ),
               ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              '${day.day}',
-              style: AppTextStyles.subtitle.copyWith(
-                fontSize: 15,
-                color: isSelected ? AppColors.textHigh : AppColors.textHigh,
+              const SizedBox(height: 2),
+              Text(
+                '${day.day}',
+                style: AppTextStyles.body.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: isSelected ? p.onPrimary : p.textHigh,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

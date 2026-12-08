@@ -11,8 +11,9 @@ class CountdownPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final isSprint = daysLeft <= 14;
-    final accent = isSprint ? AppColors.flame : AppColors.info;
+    final accent = isSprint ? p.flame : p.info;
 
     return Container(
       padding: const EdgeInsets.symmetric(

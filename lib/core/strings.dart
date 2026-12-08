@@ -433,6 +433,14 @@ class AppStrings {
   static const String gameLockPinWrongError = 'Incorrect Parent PIN.';
   static const String gameLockConfirmPinButton = 'Confirm PIN';
 
+  // App Themes (DESIGN.md)
+  static const String themePickerTitle = 'App Theme';
+  static const String themePickerSubtitle =
+      'Switch between Gen-Z Navy Dark, Clean Light, and Pinkish.';
+  static const String themeNavyDarkLabel = 'Navy Dark';
+  static const String themeLightLabel = 'Light';
+  static const String themePinkishLabel = 'Pinkish';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';

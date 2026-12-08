@@ -14,6 +14,7 @@ import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/quest_score_card.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
+import 'package:final_boss/shared/widgets/theme_selector_card.dart';
 import 'package:final_boss/shared/widgets/xp_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -164,6 +165,8 @@ class ProfileScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            const SizedBox(height: AppSpacing.lg),
+            const ThemeSelectorCard(),
             const SizedBox(height: AppSpacing.lg),
             GameCard(
               child: SwitchListTile.adaptive(

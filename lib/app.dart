@@ -1,6 +1,7 @@
 import 'package:final_boss/core/router/app_router.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_theme.dart';
+import 'package:final_boss/core/theme/theme_provider.dart';
 import 'package:final_boss/features/auth/domain/user_profile.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/game_lock/presentation/game_lock_providers.dart';
@@ -59,11 +60,12 @@ class _FinalBossAppState extends ConsumerState<FinalBossApp>
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
+    final preset = ref.watch(themePresetProvider);
 
     return MaterialApp.router(
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
+      theme: AppTheme.forPreset(preset),
       routerConfig: router,
     );
   }

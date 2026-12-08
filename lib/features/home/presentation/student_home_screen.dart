@@ -82,8 +82,8 @@ class StudentHomeScreen extends ConsumerWidget {
                   await ref.read(homeControllerProvider.notifier).refresh();
                 }
               },
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.textHigh,
+              backgroundColor: context.palette.primary,
+              foregroundColor: context.palette.onPrimary,
               icon: const Icon(Icons.camera_alt_rounded),
               label: const Text(AppStrings.uploadWorkFab),
             ),
@@ -205,19 +205,19 @@ class StudentHomeScreen extends ConsumerWidget {
                     ),
                     if (summary.doubleXpActive)
                       Chip(
-                        avatar: const Icon(
+                        avatar: Icon(
                           Icons.flash_on_rounded,
                           size: 16,
-                          color: AppColors.bg,
+                          color: context.palette.onXpGold,
                         ),
                         label: Text(
                           AppStrings.doubleXpActiveBadge,
                           style: AppTextStyles.caption.copyWith(
-                            color: AppColors.bg,
+                            color: context.palette.onXpGold,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        backgroundColor: AppColors.xpGold,
+                        backgroundColor: context.palette.xpGold,
                         side: BorderSide.none,
                       ),
                   ],
@@ -363,7 +363,7 @@ class _FinalSprintBanner extends StatelessWidget {
                   '${AppStrings.finalSprintTargetLabel}: '
                   '$doneBlocks / $targetBlocks',
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.textHigh,
+                    color: context.palette.textHigh,
                     fontWeight: FontWeight.w700,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
@@ -377,8 +377,8 @@ class _FinalSprintBanner extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 8,
-              backgroundColor: AppColors.surfaceHigh,
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.flame),
+              backgroundColor: context.palette.surfaceHigh,
+              valueColor: AlwaysStoppedAnimation<Color>(context.palette.flame),
             ),
           ),
         ],

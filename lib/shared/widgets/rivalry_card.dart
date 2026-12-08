@@ -27,6 +27,7 @@ class RivalryCard extends StatelessWidget {
       orElse: () => entries[1],
     );
 
+    final p = context.palette;
     final diff = rival.xp - me.xp;
     final String hintLine;
     final Color accent;
@@ -37,15 +38,15 @@ class RivalryCard extends StatelessWidget {
       hintLine =
           'You are $diff XP behind ${rival.nickname}. '
           '$blocksNeeded $blockWord would take the lead.';
-      accent = AppColors.flame;
+      accent = p.flame;
     } else if (diff < 0) {
       final lead = -diff;
       hintLine = 'You lead ${rival.nickname} by $lead XP. Keep the pressure on!';
-      accent = AppColors.success;
+      accent = p.success;
     } else {
       hintLine =
           'Tied with ${rival.nickname} at ${me.xp} XP! Next block breaks the tie.';
-      accent = AppColors.xpGold;
+      accent = p.xpGold;
     }
 
     return GameCard(
@@ -55,7 +56,7 @@ class RivalryCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.bolt_rounded, color: AppColors.xpGold, size: 18),
+              Icon(Icons.bolt_rounded, color: p.xpGold, size: 18),
               const SizedBox(width: AppSpacing.xs),
               const Flexible(
                 child: Text(
@@ -73,7 +74,7 @@ class RivalryCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 child: Text(
                   'VS',
-                  style: AppTextStyles.title.copyWith(color: AppColors.xpGold),
+                  style: AppTextStyles.title.copyWith(color: p.xpGold),
                 ),
               ),
               Expanded(child: _FighterBadge(entry: rival, isRight: true)),
@@ -99,10 +100,11 @@ class _FighterBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.surfaceHigh,
+        color: p.surfaceHigh,
         borderRadius: BorderRadius.circular(AppRadius.button),
       ),
       child: Column(
@@ -118,7 +120,7 @@ class _FighterBadge extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             '${entry.xp} XP',
-            style: AppTextStyles.statNumber.copyWith(color: AppColors.xpGold),
+            style: AppTextStyles.statNumber.copyWith(color: p.xpGold),
           ),
         ],
       ),

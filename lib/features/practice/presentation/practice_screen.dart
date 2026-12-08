@@ -350,18 +350,23 @@ class _OptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var borderColor = AppColors.surfaceHigh;
-    var bgColor = AppColors.bg;
+    final p = context.palette;
+    var borderColor = p.border;
+    var bgColor = p.surfaceHigh;
+    var badgeTextColor = p.textHigh;
 
     if (isCorrect == true) {
-      borderColor = AppColors.success;
-      bgColor = AppColors.success.withValues(alpha: 0.14);
+      borderColor = p.success;
+      bgColor = p.success.withValues(alpha: 0.14);
+      badgeTextColor = Colors.white;
     } else if (isWrongSelected) {
-      borderColor = AppColors.danger;
-      bgColor = AppColors.danger.withValues(alpha: 0.14);
+      borderColor = p.danger;
+      bgColor = p.danger.withValues(alpha: 0.14);
+      badgeTextColor = Colors.white;
     } else if (isSelected) {
-      borderColor = AppColors.primary;
-      bgColor = AppColors.primary.withValues(alpha: 0.14);
+      borderColor = p.primary;
+      bgColor = p.primary.withValues(alpha: 0.14);
+      badgeTextColor = p.onPrimary;
     }
 
     return InkWell(
@@ -382,7 +387,7 @@ class _OptionTile extends StatelessWidget {
               child: Text(
                 label,
                 style: AppTextStyles.caption.copyWith(
-                  color: AppColors.textHigh,
+                  color: badgeTextColor,
                   fontWeight: FontWeight.w800,
                 ),
               ),

@@ -10,22 +10,23 @@ class EmptyState extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
-    this.accentColor = AppColors.primary,
+    this.accentColor,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
-  final Color accentColor;
+  final Color? accentColor;
 
   @override
   Widget build(BuildContext context) {
+    final accent = accentColor ?? context.palette.primary;
     return GameCard(
-      accentColor: accentColor,
+      accentColor: accent,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 40, color: accentColor),
+          Icon(icon, size: 40, color: accent),
           const SizedBox(height: AppSpacing.md),
           Text(
             title,

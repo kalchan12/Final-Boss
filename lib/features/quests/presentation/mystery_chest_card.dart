@@ -21,9 +21,8 @@ class MysteryChestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = opened
-        ? AppColors.success
-        : (ready ? AppColors.xpGold : AppColors.textMid);
+    final p = context.palette;
+    final accent = opened ? p.success : (ready ? p.xpGold : p.textMid);
 
     return GameCard(
       accentColor: accent,
@@ -58,8 +57,8 @@ class MysteryChestCard extends StatelessWidget {
             FilledButton(
               onPressed: isOpening ? null : onOpen,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.xpGold,
-                foregroundColor: AppColors.bg,
+                backgroundColor: p.xpGold,
+                foregroundColor: p.onXpGold,
               ),
               child: const Text(AppStrings.chestOpenButton),
             ),

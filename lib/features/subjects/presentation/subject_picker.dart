@@ -55,16 +55,22 @@ class SubjectPicker extends ConsumerWidget {
                       subject.iconData,
                       size: 18,
                       color: subject.id == selectedSubjectId
-                          ? AppColors.bg
+                          ? (ThemeData.estimateBrightnessForColor(subject.color) ==
+                                    Brightness.dark
+                                ? Colors.white
+                                : context.palette.textHigh)
                           : subject.color,
                     ),
                     label: Text(subject.name),
                     selectedColor: subject.color,
-                    backgroundColor: AppColors.surfaceHigh,
+                    backgroundColor: context.palette.surfaceHigh,
                     labelStyle: AppTextStyles.caption.copyWith(
                       color: subject.id == selectedSubjectId
-                          ? AppColors.bg
-                          : AppColors.textHigh,
+                          ? (ThemeData.estimateBrightnessForColor(subject.color) ==
+                                    Brightness.dark
+                                ? Colors.white
+                                : context.palette.textHigh)
+                          : context.palette.textHigh,
                       fontWeight: FontWeight.w700,
                     ),
                     shape: RoundedRectangleBorder(

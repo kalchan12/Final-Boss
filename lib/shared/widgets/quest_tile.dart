@@ -30,7 +30,8 @@ class QuestTile extends StatelessWidget {
       ),
     };
 
-    final accent = quest.completed ? AppColors.success : AppColors.primary;
+    final p = context.palette;
+    final accent = quest.completed ? p.success : p.primary;
 
     return GameCard(
       accentColor: accent,
@@ -56,6 +57,7 @@ class QuestTile extends StatelessWidget {
                 Text(
                   '${quest.progress} / ${quest.target}',
                   style: AppTextStyles.caption.copyWith(
+                    color: p.textMid,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -66,11 +68,11 @@ class QuestTile extends StatelessWidget {
             label: Text(
               '+${quest.xp} XP',
               style: AppTextStyles.caption.copyWith(
-                color: AppColors.xpGold,
+                color: p.xpGold,
                 fontWeight: FontWeight.w800,
               ),
             ),
-            backgroundColor: AppColors.xpGold.withValues(alpha: 0.14),
+            backgroundColor: p.xpGold.withValues(alpha: 0.14),
             side: BorderSide.none,
           ),
         ],

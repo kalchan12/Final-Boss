@@ -51,7 +51,6 @@ class _MentorSubjectsScreenState extends ConsumerState<MentorSubjectsScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: AppColors.surface,
               title: const Text(
                 AppStrings.addSubjectButton,
                 style: AppTextStyles.title,
@@ -98,7 +97,7 @@ class _MentorSubjectsScreenState extends ConsumerState<MentorSubjectsScreen> {
                                     ? const Icon(
                                         Icons.check_rounded,
                                         size: 16,
-                                        color: AppColors.bg,
+                                        color: Colors.white,
                                       )
                                     : null,
                               ),

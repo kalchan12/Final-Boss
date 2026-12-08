@@ -54,7 +54,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.drag(find.byType(ListView), const Offset(0, -300));
+      await tester.drag(find.byType(ListView), const Offset(0, -450));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(Switch));
       await tester.pumpAndSettle();
 
       final toggle = tester.widget<Switch>(find.byType(Switch));

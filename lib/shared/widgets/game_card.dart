@@ -16,20 +16,13 @@ class GameCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: p.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        boxShadow: accentColor == null
-            ? null
-            : [
-                BoxShadow(
-                  color: accentColor!.withValues(alpha: 0.14),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+        border: Border.all(color: p.border, width: 1),
       ),
       child: Material(
         type: MaterialType.transparency,

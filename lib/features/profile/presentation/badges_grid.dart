@@ -30,17 +30,18 @@ class BadgesGrid extends StatelessWidget {
             crossAxisCount: 2,
             crossAxisSpacing: AppSpacing.md,
             mainAxisSpacing: AppSpacing.md,
-            childAspectRatio: 1.45,
+            childAspectRatio: 1.25,
           ),
           itemBuilder: (context, index) {
+            final p = context.palette;
             final badge = badges[index];
-            final color = badge.earned ? AppColors.xpGold : AppColors.textMid;
+            final color = badge.earned ? p.xpGold : p.textMid;
 
             return GameCard(
-              accentColor: badge.earned ? AppColors.xpGold : null,
+              accentColor: badge.earned ? p.xpGold : null,
               padding: const EdgeInsets.all(AppSpacing.md),
               child: Opacity(
-                opacity: badge.earned ? 1.0 : 0.45,
+                opacity: badge.earned ? 1.0 : 0.5,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -50,23 +51,25 @@ class BadgesGrid extends StatelessWidget {
                         Icon(badge.iconData, color: color, size: 22),
                         const Spacer(),
                         if (!badge.earned)
-                          const Icon(
+                          Icon(
                             Icons.lock_outline_rounded,
                             size: 16,
-                            color: AppColors.textMid,
+                            color: p.textMid,
                           ),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       badge.title,
-                      style: AppTextStyles.subtitle.copyWith(fontSize: 15),
+                      style: AppTextStyles.body.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
                       badge.description,
-                      style: AppTextStyles.caption.copyWith(fontSize: 11),
+                      style: AppTextStyles.caption,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),

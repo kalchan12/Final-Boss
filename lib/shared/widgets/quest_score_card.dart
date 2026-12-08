@@ -18,8 +18,9 @@ class QuestScoreCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return GameCard(
-      accentColor: score.isLocked ? AppColors.xpGold : AppColors.primary,
+      accentColor: score.isLocked ? p.xpGold : p.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -33,19 +34,19 @@ class QuestScoreCard extends StatelessWidget {
               ),
               if (score.isLocked)
                 Chip(
-                  avatar: const Icon(
+                  avatar: Icon(
                     Icons.lock_rounded,
                     size: 16,
-                    color: AppColors.xpGold,
+                    color: p.xpGold,
                   ),
                   label: Text(
                     AppStrings.questScoreLocked,
                     style: AppTextStyles.caption.copyWith(
-                      color: AppColors.xpGold,
+                      color: p.xpGold,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  backgroundColor: AppColors.xpGold.withValues(alpha: 0.16),
+                  backgroundColor: p.xpGold.withValues(alpha: 0.16),
                   side: BorderSide.none,
                 ),
             ],
@@ -64,6 +65,9 @@ class QuestScoreCard extends StatelessWidget {
                         0.0,
                         0.5,
                       ),
+                      trackColor: p.surfaceHigh,
+                      effortColor: p.primary,
+                      readinessColor: p.success,
                     ),
                     child: Center(
                     child: Column(
@@ -88,7 +92,7 @@ class QuestScoreCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _SegmentRow(
-                      color: AppColors.primary,
+                      color: p.primary,
                       label: AppStrings.effortLabel,
                       value: '${score.effort.toStringAsFixed(1)} / 50',
                     ),
@@ -97,11 +101,11 @@ class QuestScoreCard extends StatelessWidget {
                       '${AppStrings.consistencyLabel}: ${score.consistencyPts.toStringAsFixed(0)}/20 · '
                       '${AppStrings.streakPtsLabel}: ${score.streakPts.toStringAsFixed(0)}/10 · '
                       '${AppStrings.workPtsLabel}: ${score.workPts.toStringAsFixed(0)}/20',
-                      style: AppTextStyles.caption,
+                      style: AppTextStyles.caption.copyWith(color: p.textMid),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     _SegmentRow(
-                      color: AppColors.success,
+                      color: p.success,
                       label: AppStrings.readinessLabel,
                       value: '${score.readiness.toStringAsFixed(1)} / 50',
                     ),
@@ -115,23 +119,21 @@ class QuestScoreCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
-                color: AppColors.surfaceHigh,
+                color: p.surfaceHigh,
                 borderRadius: BorderRadius.circular(AppRadius.button),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.lightbulb_outline_rounded,
                     size: 18,
-                    color: AppColors.info,
+                    color: p.info,
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       score.tip,
-                      style: AppTextStyles.caption.copyWith(
-                        color: AppColors.textHigh,
-                      ),
+                      style: AppTextStyles.caption.copyWith(color: p.textHigh),
                     ),
                   ),
                 ],
@@ -180,7 +182,7 @@ class _SegmentRow extends StatelessWidget {
           Text(
             value,
             style: AppTextStyles.caption.copyWith(
-              color: AppColors.textHigh,
+              color: context.palette.textHigh,
               fontWeight: FontWeight.w700,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
@@ -195,10 +197,16 @@ class _QuestScoreRingPainter extends CustomPainter {
   _QuestScoreRingPainter({
     required this.effortFraction,
     required this.readinessFraction,
+    required this.trackColor,
+    required this.effortColor,
+    required this.readinessColor,
   });
 
   final double effortFraction;
   final double readinessFraction;
+  final Color trackColor;
+  final Color effortColor;
+  final Color readinessColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -207,7 +215,7 @@ class _QuestScoreRingPainter extends CustomPainter {
     final arcRect = rect.deflate(strokeWidth / 2);
 
     final trackPaint = Paint()
-      ..color = AppColors.surfaceHigh
+      ..color = trackColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth;
     canvas.drawArc(arcRect, 0, math.pi * 2, false, trackPaint);
@@ -218,7 +226,7 @@ class _QuestScoreRingPainter extends CustomPainter {
 
     if (effortSweep > 0) {
       final effortPaint = Paint()
-        ..color = AppColors.primary
+        ..color = effortColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round;
@@ -227,7 +235,7 @@ class _QuestScoreRingPainter extends CustomPainter {
 
     if (readinessSweep > 0) {
       final readinessPaint = Paint()
-        ..color = AppColors.success
+        ..color = readinessColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round;
@@ -244,5 +252,8 @@ class _QuestScoreRingPainter extends CustomPainter {
   @override
   bool shouldRepaint(_QuestScoreRingPainter oldDelegate) =>
       oldDelegate.effortFraction != effortFraction ||
-      oldDelegate.readinessFraction != readinessFraction;
+      oldDelegate.readinessFraction != readinessFraction ||
+      oldDelegate.trackColor != trackColor ||
+      oldDelegate.effortColor != effortColor ||
+      oldDelegate.readinessColor != readinessColor;
 }

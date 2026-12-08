@@ -235,9 +235,9 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen> {
                   child: CircularProgressIndicator(
                     value: progress,
                     strokeWidth: 14,
-                    backgroundColor: AppColors.surfaceHigh,
+                    backgroundColor: context.palette.surfaceHigh,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      canComplete ? AppColors.success : accent,
+                      canComplete ? context.palette.success : accent,
                     ),
                   ),
                 ),

@@ -9,6 +9,7 @@ class OfflineBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
@@ -16,18 +17,18 @@ class OfflineBanner extends StatelessWidget {
         vertical: AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: AppColors.flame.withValues(alpha: 0.16),
+        color: p.flame.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(AppRadius.button),
-        border: Border.all(color: AppColors.flame.withValues(alpha: 0.4)),
+        border: Border.all(color: p.flame.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.wifi_off_rounded, size: 18, color: AppColors.flame),
+          Icon(Icons.wifi_off_rounded, size: 18, color: p.flame),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               AppStrings.offlineBannerText,
-              style: AppTextStyles.caption.copyWith(color: AppColors.textHigh),
+              style: AppTextStyles.caption.copyWith(color: p.textHigh),
             ),
           ),
         ],

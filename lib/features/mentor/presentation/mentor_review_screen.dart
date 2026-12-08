@@ -157,7 +157,7 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                         if (current.subjectName != null)
                           Chip(
                             label: Text(current.subjectName!),
-                            backgroundColor: AppColors.surfaceHigh,
+                            backgroundColor: context.palette.surfaceHigh,
                             side: BorderSide.none,
                           ),
                       ],
@@ -214,7 +214,7 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                         for (final chip in AppStrings.quickFeedbackChips)
                           ActionChip(
                             label: Text(chip),
-                            backgroundColor: AppColors.surfaceHigh,
+                            backgroundColor: context.palette.surfaceHigh,
                             side: BorderSide.none,
                             onPressed: _isSubmitting
                                 ? null
@@ -256,8 +256,8 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                                 ? null
                                 : () => _submitReview(current, true),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.success,
-                              foregroundColor: AppColors.bg,
+                              backgroundColor: context.palette.success,
+                              foregroundColor: Colors.white,
                             ),
                             icon: const Icon(Icons.check_rounded),
                             label: const Text(AppStrings.approveButton),
@@ -281,13 +281,14 @@ class _PhotoFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Container(
-      color: AppColors.surfaceHigh,
+      color: p.surfaceHigh,
       alignment: Alignment.center,
-      child: const Icon(
+      child: Icon(
         Icons.image_outlined,
         size: 56,
-        color: AppColors.textMid,
+        color: p.textMid,
       ),
     );
   }

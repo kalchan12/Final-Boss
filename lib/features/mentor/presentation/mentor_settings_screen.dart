@@ -7,6 +7,7 @@ import 'package:final_boss/features/mentor/data/mentor_settings_repository.dart'
 import 'package:final_boss/features/mentor/presentation/mentor_student_providers.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/theme_selector_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -212,6 +213,8 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
               activeTrackColor: AppColors.xpGold,
             ),
           ),
+          const SizedBox(height: AppSpacing.lg),
+          const ThemeSelectorCard(),
           const SizedBox(height: AppSpacing.lg),
           OutlinedButton.icon(
             onPressed: () => context.push(AppRoutes.mentorSubjects),

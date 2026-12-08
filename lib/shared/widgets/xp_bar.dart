@@ -18,6 +18,7 @@ class XpBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final targetProgress = nextLevelXp > 0
         ? (currentXp / nextLevelXp).clamp(0.0, 1.0)
         : 0.0;
@@ -31,13 +32,13 @@ class XpBar extends StatelessWidget {
             vertical: AppSpacing.xs,
           ),
           decoration: BoxDecoration(
-            color: AppColors.xpGold,
+            color: p.xpGold,
             borderRadius: BorderRadius.circular(AppRadius.chip),
           ),
           child: Text(
             '${AppStrings.levelPrefix} $level',
             style: AppTextStyles.caption.copyWith(
-              color: AppColors.bg,
+              color: p.onXpGold,
               fontWeight: FontWeight.w800,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
@@ -61,10 +62,8 @@ class XpBar extends StatelessWidget {
                     return LinearProgressIndicator(
                       value: animatedValue,
                       minHeight: 10,
-                      backgroundColor: AppColors.surfaceHigh,
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        AppColors.xpGold,
-                      ),
+                      backgroundColor: p.surfaceHigh,
+                      valueColor: AlwaysStoppedAnimation<Color>(p.xpGold),
                     );
                   },
                 ),

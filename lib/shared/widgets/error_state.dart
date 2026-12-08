@@ -14,7 +14,7 @@ class ErrorState extends StatelessWidget {
     this.icon = Icons.cloud_off_rounded,
     this.onRetry,
     this.retryLabel = AppStrings.retryButton,
-    this.accentColor = AppColors.danger,
+    this.accentColor,
   });
 
   final String message;
@@ -22,16 +22,17 @@ class ErrorState extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onRetry;
   final String retryLabel;
-  final Color accentColor;
+  final Color? accentColor;
 
   @override
   Widget build(BuildContext context) {
+    final accent = accentColor ?? context.palette.danger;
     return GameCard(
-      accentColor: accentColor,
+      accentColor: accent,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 40, color: accentColor),
+          Icon(icon, size: 40, color: accent),
           const SizedBox(height: AppSpacing.md),
           if (title != null) ...[
             Text(

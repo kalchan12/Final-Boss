@@ -224,12 +224,12 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
                           cacheWidth: 800,
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) => Container(
-                            color: AppColors.surfaceHigh,
+                            color: context.palette.surfaceHigh,
                             alignment: Alignment.center,
-                            child: const Icon(
+                            child: Icon(
                               Icons.image_rounded,
                               size: 48,
-                              color: AppColors.primary,
+                              color: context.palette.primary,
                             ),
                           ),
                         ),
@@ -323,9 +323,9 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
                             : () => ref
                                   .read(uploadQueueProvider.notifier)
                                   .discard(item.id),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.delete_outline_rounded,
-                          color: AppColors.textMid,
+                          color: context.palette.textMid,
                         ),
                       ),
                     ],
