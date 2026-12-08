@@ -271,6 +271,20 @@ class AppStrings {
   static const String bossBonusLabel = 'BOSS BONUS +25 XP!';
   static const String studentDetailTitle = 'Student Detail';
 
+  // Daily Quests & Chest (Phase 2)
+  static const String dailyQuestsTitle = 'Daily Quests';
+  static const String questWarmUpTitle = 'Warm-up: finish your first block';
+  static const String questProofTitle = 'Proof of work: upload 1 worksheet';
+  static const String questFullHouseTitle = 'Full house: finish today\'s blocks';
+  static const String questPlanTomorrowTitle =
+      'Plan ahead: schedule 1 block for tomorrow';
+  static const String chestTitle = 'Mystery Chest';
+  static const String chestLockedHint =
+      'Finish all 3 quests to unlock 5-25 bonus XP.';
+  static const String chestOpenButton = 'Open Chest';
+  static const String chestOpenedLabel = 'Opened today! Come back tomorrow.';
+  static const String openChestError = 'Could not open the chest right now.';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';

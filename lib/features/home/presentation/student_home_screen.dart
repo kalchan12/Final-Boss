@@ -2,15 +2,21 @@ import 'package:final_boss/core/router/app_router.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
+import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
+import 'package:final_boss/features/checkin/domain/checkin_models.dart';
 import 'package:final_boss/features/checkin/presentation/study_session_screen.dart';
 import 'package:final_boss/features/home/domain/home_summary.dart';
 import 'package:final_boss/features/home/presentation/home_providers.dart';
+import 'package:final_boss/features/quests/data/quests_repository.dart';
+import 'package:final_boss/features/quests/presentation/mystery_chest_card.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/countdown_pill.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/offline_banner.dart';
+import 'package:final_boss/shared/widgets/quest_tile.dart';
+import 'package:final_boss/shared/widgets/reward_popup.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
 import 'package:final_boss/shared/widgets/xp_bar.dart';
 import 'package:flutter/material.dart';
@@ -232,6 +238,53 @@ class StudentHomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.md),
             ],
+          ],
+          if (summary.dailyQuests.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.lg),
+            const Text(AppStrings.dailyQuestsTitle, style: AppTextStyles.title),
+            const SizedBox(height: AppSpacing.md),
+            for (final quest in summary.dailyQuests) ...[
+              QuestTile(quest: quest),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+            const SizedBox(height: AppSpacing.xs),
+            MysteryChestCard(
+              ready: summary.chestReady,
+              opened: summary.chestOpened,
+              isOpening: false,
+              onOpen: hudState.isOffline
+                  ? null
+                  : () async {
+                      final res = await ref
+                          .read(questsRepositoryProvider)
+                          .openDailyChest();
+                      if (!context.mounted) return;
+                      switch (res) {
+                        case Success(:final data):
+                          await RewardPopup.show(
+                            context,
+                            CheckInCompletionSummary(
+                              xpGained: data.xpGained,
+                              blockXp: data.xpGained,
+                              streakXp: 0,
+                              totalXp: data.totalXp,
+                              level: data.level,
+                              levelUp: data.levelUp,
+                              streak: summary.streak,
+                              freezes: summary.freezes,
+                              freezeEarned: false,
+                            ),
+                          );
+                          await ref
+                              .read(homeControllerProvider.notifier)
+                              .refresh();
+                        case Failure(:final message):
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(message)),
+                          );
+                      }
+                    },
+            ),
           ],
         ],
       ),

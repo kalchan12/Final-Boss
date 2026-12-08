@@ -1,5 +1,6 @@
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/utils/date_helpers.dart';
+import 'package:final_boss/features/quests/domain/daily_quest.dart';
 import 'package:final_boss/features/subjects/domain/subject.dart';
 import 'package:flutter/material.dart';
 
@@ -121,6 +122,9 @@ class HomeSummary {
     this.todayDoneBlocks = 0,
     this.streakSync,
     required this.todayBlocks,
+    this.dailyQuests = const [],
+    this.chestReady = false,
+    this.chestOpened = false,
   });
 
   final String nickname;
@@ -138,12 +142,17 @@ class HomeSummary {
   final int todayDoneBlocks;
   final StreakSyncNotice? streakSync;
   final List<TodayStudyBlock> todayBlocks;
+  final List<DailyQuest> dailyQuests;
+  final bool chestReady;
+  final bool chestOpened;
 
   bool get sprintActive =>
       isFinalSprint || (daysUntilExam != null && daysUntilExam! <= 14);
 
   factory HomeSummary.fromJson(Map<String, dynamic> json) {
     final rawBlocks = (json['today_blocks'] as List<dynamic>? ?? const [])
+        .cast<Map<String, dynamic>>();
+    final rawQuests = (json['daily_quests'] as List<dynamic>? ?? const [])
         .cast<Map<String, dynamic>>();
     final rawSync = json['streak_sync'];
 
@@ -165,6 +174,9 @@ class HomeSummary {
           ? StreakSyncNotice.fromJson(rawSync)
           : null,
       todayBlocks: rawBlocks.map(TodayStudyBlock.fromJson).toList(),
+      dailyQuests: rawQuests.map(DailyQuest.fromJson).toList(),
+      chestReady: (json['chest_ready'] as bool?) ?? false,
+      chestOpened: (json['chest_opened'] as bool?) ?? false,
     );
   }
 
@@ -184,5 +196,8 @@ class HomeSummary {
     'today_done_blocks': todayDoneBlocks,
     'streak_sync': streakSync?.toJson(),
     'today_blocks': [for (final b in todayBlocks) b.toJson()],
+    'daily_quests': [for (final q in dailyQuests) q.toJson()],
+    'chest_ready': chestReady,
+    'chest_opened': chestOpened,
   };
 }

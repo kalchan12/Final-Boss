@@ -41,7 +41,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 1. [x] Quest Score (`get_quest_score`) with Effort and Readiness parts + tip line
 2. [x] Exam countdown + "Final Sprint" mode
 3. [x] Mock tests (mentor enters score) + boss bonus XP
-4. [ ] Daily quests (3) + mystery chest
+4. [x] Daily quests (3) + mystery chest
 5. [ ] Levels and titles; level-up celebration
 6. [ ] Badges (small starter set)
 7. [ ] Weekly prizes table + mentor prize setting + winner banner

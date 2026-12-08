@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 2 (Make it addictive) — Task 3 of 10 complete
+- **Phase:** 2 (Make it addictive) — Task 4 of 10 complete
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 2, Task 4 — Daily quests (3) + mystery chest
+- **Next action:** Phase 2, Task 5 — Levels and titles; level-up celebration
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -53,13 +53,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 2, Task 1 (Quest Score):** Added `supabase/migrations/0008_phase2_quest_score.sql` (`get_quest_score` RPC with Effort/Readiness/tip), `QuestScore` model, `ProfileRepository`, `QuestScoreCard` two-segment ring widget, and wired into `ProfileScreen`; 28 tests pass, `flutter analyze` clean
 - **Phase 2, Task 2 (Exam Countdown & Final Sprint):** Added `supabase/migrations/0009_phase2_final_sprint.sql` (adds `is_final_sprint`, `daily_target_blocks`, `today_done_blocks` to `get_home_summary`), updated `CountdownPill` and `StudentHomeScreen` Final Sprint HUD banner; 29 tests pass, `flutter analyze` clean
 - **Phase 2, Task 3 (Mock Tests & Boss Bonus):** Added `supabase/migrations/0010_phase2_mock_tests.sql` (`add_mock_test` RPC with +25 Boss Bonus when beating previous score, and updated `get_mentor_overview` to reuse `get_quest_score`), `MockTestRepository`, `AddMockTestSheet`, and `MentorStudentDetailScreen`; 30 tests pass, `flutter analyze` clean
+- **Phase 2, Task 4 (Daily Quests & Mystery Chest):** Added `supabase/migrations/0011_phase2_daily_quests.sql` (`sync_daily_quests` + `open_daily_chest` RPCs + updated `get_home_summary`), `DailyQuest`, `QuestsRepository`, `QuestTile`, and `MysteryChestCard`; 31 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 2, Task 4: Daily quests (3) + mystery chest
-2. Phase 2, Task 5: Levels and titles; level-up celebration
+1. Phase 2, Task 5: Levels and titles; level-up celebration
+2. Phase 2, Task 6: Badges (small starter set)
 
 ## Decisions log
 | Date | Decision | Why |
