@@ -221,6 +221,7 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
                         height: 180,
                         child: Image.memory(
                           _photo!.bytes,
+                          cacheWidth: 800,
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) => Container(
                             color: AppColors.surfaceHigh,

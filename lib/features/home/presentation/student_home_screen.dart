@@ -150,28 +150,38 @@ class StudentHomeScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundColor: AppColors.primary.withValues(
-                        alpha: 0.22,
-                      ),
-                      child: Text(
-                        summary.nickname.isNotEmpty
-                            ? summary.nickname[0].toUpperCase()
-                            : '?',
-                        style: AppTextStyles.title.copyWith(
-                          color: AppColors.primary,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircleAvatar(
+                          radius: 20,
+                          backgroundColor: AppColors.primary.withValues(
+                            alpha: 0.22,
+                          ),
+                          child: Text(
+                            summary.nickname.isNotEmpty
+                                ? summary.nickname[0].toUpperCase()
+                                : '?',
+                            style: AppTextStyles.title.copyWith(
+                              color: AppColors.primary,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Text(
-                        summary.nickname,
-                        style: AppTextStyles.title,
-                      ),
+                        const SizedBox(width: AppSpacing.md),
+                        Flexible(
+                          child: Text(
+                            summary.nickname,
+                            style: AppTextStyles.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
                     ),
                     if (summary.daysUntilExam != null)
                       CountdownPill(daysLeft: summary.daysUntilExam!),
@@ -322,29 +332,44 @@ class _FinalSprintBanner extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.bolt_rounded,
-                size: 18,
-                color: AppColors.flame,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Text(
-                AppStrings.finalSprintTitle,
-                style: AppTextStyles.subtitle.copyWith(color: AppColors.flame),
-              ),
-              const Spacer(),
-              Text(
-                '${AppStrings.finalSprintTargetLabel}: '
-                '$doneBlocks / $targetBlocks',
-                style: AppTextStyles.caption.copyWith(
-                  color: AppColors.textHigh,
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.bolt_rounded,
+                      size: 18,
+                      color: AppColors.flame,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Flexible(
+                      child: Text(
+                        AppStrings.finalSprintTitle,
+                        style: AppTextStyles.subtitle.copyWith(
+                          color: AppColors.flame,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
+                Text(
+                  '${AppStrings.finalSprintTargetLabel}: '
+                  '$doneBlocks / $targetBlocks',
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.textHigh,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
           ClipRRect(

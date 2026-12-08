@@ -73,8 +73,10 @@ class _StreakFlameState extends State<StreakFlame>
     final flameColor = isActive ? AppColors.flame : AppColors.textMid;
     final clampedFreezes = widget.freezes.clamp(0, 2);
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Container(
           padding: const EdgeInsets.symmetric(
@@ -112,8 +114,7 @@ class _StreakFlameState extends State<StreakFlame>
             ],
           ),
         ),
-        if (clampedFreezes > 0) ...[
-          const SizedBox(width: AppSpacing.sm),
+        if (clampedFreezes > 0)
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.sm,
@@ -140,7 +141,6 @@ class _StreakFlameState extends State<StreakFlame>
               ],
             ),
           ),
-        ],
       ],
     );
   }

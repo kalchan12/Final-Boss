@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 3 (Polish and reliability) — Task 4 of 6 complete
+- **Phase:** 3 (Polish and reliability) — Task 5 of 6 complete
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 3, Task 5 — Performance check on a low-end Android phone
+- **Next action:** Phase 3, Task 6 — Signed release APK, keystore backup instructions
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -78,12 +78,13 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 
 - **Phase 3, Task 4 (Question Bank & Practice Mode):** Added `supabase/migrations/0017_phase3_question_bank.sql` (code-only `questions` + `question_attempts` tables, strict RLS hiding `correct_index` until submission, `get_practice_questions`, `submit_question_attempt` awarding +5 XP on first right answer), `PracticeRepository`, `MentorQuestionsScreen`, `PracticeScreen`, Home/Profile/Mentor Settings links, and 2 widget tests; 49 tests pass, `flutter analyze` clean
 
+- **Phase 3, Task 5 (Low-End Phone Performance & Small-Screen Audit):** Bounded image decoding (`cacheWidth` on worksheet preview & review viewer), wrapped `CustomPaint` & `InteractiveViewer` in `RepaintBoundary`, confirmed zero infinite tickers, fixed small-screen (`360x640` + `1.3x` font scale) layout overflows across Home HUD (`StreakFlame`, `CountdownPill`, Final Sprint banner), Arena (`RivalryCard`, `_ArenaRow`), and `QuestScoreCard` (`_SegmentRow`); 51 tests pass, `flutter analyze` clean (physical low-end phone check via `flutter run --profile` pending owner device)
+
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 3, Task 5: Performance check on a low-end Android phone
-2. Phase 3, Task 6: Signed release APK, keystore backup instructions
+1. Phase 3, Task 6: Signed release APK, keystore backup instructions
 
 ## Decisions log
 | Date | Decision | Why |

@@ -56,12 +56,16 @@ class QuestScoreCard extends StatelessWidget {
               SizedBox(
                 width: 112,
                 height: 112,
-                child: CustomPaint(
-                  painter: _QuestScoreRingPainter(
-                    effortFraction: (score.effort / 100).clamp(0.0, 0.5),
-                    readinessFraction: (score.readiness / 100).clamp(0.0, 0.5),
-                  ),
-                  child: Center(
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    painter: _QuestScoreRingPainter(
+                      effortFraction: (score.effort / 100).clamp(0.0, 0.5),
+                      readinessFraction: (score.readiness / 100).clamp(
+                        0.0,
+                        0.5,
+                      ),
+                    ),
+                    child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -75,6 +79,7 @@ class QuestScoreCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                ),
                 ),
               ),
               const SizedBox(width: AppSpacing.lg),
@@ -152,24 +157,36 @@ class _SegmentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(child: Text(label, style: AppTextStyles.subtitle)),
-        Text(
-          value,
-          style: AppTextStyles.caption.copyWith(
-            color: AppColors.textHigh,
-            fontWeight: FontWeight.w700,
-            fontFeatures: const [FontFeature.tabularFigures()],
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        spacing: AppSpacing.xs,
+        runSpacing: 2,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(child: Text(label, style: AppTextStyles.subtitle)),
+            ],
           ),
-        ),
-      ],
+          Text(
+            value,
+            style: AppTextStyles.caption.copyWith(
+              color: AppColors.textHigh,
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

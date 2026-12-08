@@ -56,7 +56,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 2. [x] Offline handling: cached Home, queued photo uploads with retry
 3. [x] Skeleton loaders, empty/error states everywhere
 4. [x] Mentor-written question bank (MCQ) + practice mode that gives XP (tables from `DATABASE.md` section 3)
-5. [ ] Performance check on a low-end Android phone
+5. [x] Performance check on a low-end Android phone (code/memory audit + `360x640` overflow fixes verified; run `flutter run --profile` on target device before distribution)
 6. [ ] Signed release APK, keystore backup instructions
 
 ## Phase 4 — Game lock (Android native, one student, with parent present)

@@ -124,16 +124,19 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                 padding: EdgeInsets.zero,
                 child: SizedBox(
                   height: 260,
-                  child: InteractiveViewer(
-                    minScale: 1.0,
-                    maxScale: 4.0,
-                    child: current.signedImageUrl != null
-                        ? Image.network(
-                            current.signedImageUrl!,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, _, _) => const _PhotoFallback(),
-                          )
-                        : const _PhotoFallback(),
+                  child: RepaintBoundary(
+                    child: InteractiveViewer(
+                      minScale: 1.0,
+                      maxScale: 4.0,
+                      child: current.signedImageUrl != null
+                          ? Image.network(
+                              current.signedImageUrl!,
+                              cacheWidth: 1400,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, _, _) => const _PhotoFallback(),
+                            )
+                          : const _PhotoFallback(),
+                    ),
                   ),
                 ),
               ),

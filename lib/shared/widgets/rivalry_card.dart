@@ -57,9 +57,11 @@ class RivalryCard extends StatelessWidget {
             children: [
               const Icon(Icons.bolt_rounded, color: AppColors.xpGold, size: 18),
               const SizedBox(width: AppSpacing.xs),
-              const Text(
-                AppStrings.rivalryTitle,
-                style: AppTextStyles.subtitle,
+              const Flexible(
+                child: Text(
+                  AppStrings.rivalryTitle,
+                  style: AppTextStyles.subtitle,
+                ),
               ),
             ],
           ),

@@ -84,8 +84,8 @@ class MockScoreChartCard extends StatelessWidget {
           SizedBox(
             height: 110,
             width: double.infinity,
-            child: CustomPaint(
-              painter: _MockChartPainter(chronological),
+            child: RepaintBoundary(
+              child: CustomPaint(painter: _MockChartPainter(chronological)),
             ),
           ),
         ],

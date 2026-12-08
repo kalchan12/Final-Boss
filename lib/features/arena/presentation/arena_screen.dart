@@ -204,11 +204,18 @@ class _LeaderboardRowCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(entry.nickname, style: AppTextStyles.subtitle),
-                    if (entry.isMe) ...[
-                      const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      entry.nickname,
+                      style: AppTextStyles.subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (entry.isMe)
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.sm,
@@ -227,7 +234,6 @@ class _LeaderboardRowCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                    ],
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xs),

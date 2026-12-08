@@ -33,16 +33,18 @@ class CountdownPill extends StatelessWidget {
             color: accent,
           ),
           const SizedBox(width: AppSpacing.xs),
-          Text(
-            isSprint
-                ? '${AppStrings.finalSprintBadge} · $daysLeft '
-                      '${AppStrings.examCountdownDays}'
-                : '${AppStrings.examCountdownPrefix} $daysLeft '
-                      '${AppStrings.examCountdownDays}',
-            style: AppTextStyles.caption.copyWith(
-              color: accent,
-              fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          Flexible(
+            child: Text(
+              isSprint
+                  ? '${AppStrings.finalSprintBadge} · $daysLeft '
+                        '${AppStrings.examCountdownDays}'
+                  : '${AppStrings.examCountdownPrefix} $daysLeft '
+                        '${AppStrings.examCountdownDays}',
+              style: AppTextStyles.caption.copyWith(
+                color: accent,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ],
