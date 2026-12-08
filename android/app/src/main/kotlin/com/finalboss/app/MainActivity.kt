@@ -1,6 +1,8 @@
 package com.finalboss.app
 
+import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -54,6 +56,47 @@ class MainActivity : FlutterActivity() {
                     startActivity(intent)
                     result.success(null)
                 }
+                "requestDeviceAdmin" -> {
+                    val adminComponent = ComponentName(this, FinalBossDeviceAdminReceiver::class.java)
+                    val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
+                        putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, adminComponent)
+                        putExtra(
+                            DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                            getString(R.string.device_admin_description),
+                        )
+                    }
+                    startActivity(intent)
+                    result.success(null)
+                }
+                "removeDeviceAdmin" -> {
+                    val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+                    val adminComponent = ComponentName(this, FinalBossDeviceAdminReceiver::class.java)
+                    if (dpm.isAdminActive(adminComponent)) {
+                        dpm.removeActiveAdmin(adminComponent)
+                    }
+                    result.success(buildStatusMap())
+                }
+                "openBatteryOptimizationSettings" -> {
+                    val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    startActivity(intent)
+                    result.success(null)
+                }
+                "getParentPinRecord" -> {
+                    result.success(
+                        mapOf(
+                            "hash" to GameLockStore.getParentPinHash(this),
+                            "salt" to GameLockStore.getParentPinSalt(this),
+                        ),
+                    )
+                }
+                "setParentPinRecord" -> {
+                    val hash = call.argument<String>("hash")
+                    val salt = call.argument<String>("salt")
+                    GameLockStore.setParentPin(this, hash, salt)
+                    result.success(null)
+                }
                 "listInstalledApps" -> {
                     result.success(queryLaunchableApps())
                 }
@@ -90,12 +133,19 @@ class MainActivity : FlutterActivity() {
         return mapOf(
             "enabled" to GameLockStore.isEnabled(this),
             "accessibilityEnabled" to isAccessibilityServiceEnabled(),
+            "deviceAdminEnabled" to isDeviceAdminEnabled(),
             "blockedPackages" to GameLockStore.getBlockedPackages(this).sorted(),
             "unlockedUntilMs" to GameLockStore.getUnlockedUntilMs(this),
             "blockedCount" to GameLockStore.getBlockedCount(this),
             "launchRequested" to GameLockStore.isLaunchRequested(this),
             "lastBlockedPackage" to GameLockStore.getLastBlockedPackage(this),
         )
+    }
+
+    private fun isDeviceAdminEnabled(): Boolean {
+        val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+        val adminComponent = ComponentName(this, FinalBossDeviceAdminReceiver::class.java)
+        return dpm.isAdminActive(adminComponent)
     }
 
     private fun isAccessibilityServiceEnabled(): Boolean {

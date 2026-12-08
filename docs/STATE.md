@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 4 (Game lock) — Task 3 of 6 complete
+- **Phase:** 4 (Game lock) — Task 4 of 6 complete
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 4, Task 4 — Device admin for uninstall protection; parent PIN
+- **Next action:** Phase 4, Task 5 — Battery-optimization exemption and autostart guide for Tecno/Infinix/Itel
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -85,13 +85,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 4, Task 1 (Kotlin Foreground Watcher & MethodChannel):** Added `AppBlockerAccessibilityService` (`canRetrieveWindowContent="false"`, `TYPE_WINDOW_STATE_CHANGED` package check only, ongoing notification), `GameLockStore`, `MainActivity` `com.finalboss.app/game_lock` MethodChannel, `GameLockBridge` in Flutter, and MethodChannel unit tests
 - **Phase 4, Task 2 (Game-Lock Overlay & Daily Question Gate):** Added `/student/game-lock` (`GameLockOverlayScreen`) triggered from `FinalBossApp` lifecycle/native events, `BuiltInLockQuestions` Grade 11 offline fallback, `GameLockController` unlocking until local midnight on right answer or mentor fallback code, and 2 widget tests; 55 tests pass, `flutter analyze` clean
 - **Phase 4, Task 3 (Midnight Unlock & Supabase Sync):** Added `supabase/migrations/0018_phase4_game_lock.sql` (code-only `game_lock_settings` with RLS, `get_game_lock_settings`, `sync_game_lock_settings` capping `unlocked_until` at student end-of-day, and 24h fallback code RPCs), `GameLockRepository`, bidirectional sync in `GameLockController`, mentor read-only status + fallback-code card in `MentorStudentDetailScreen`, and 2 unit tests; 57 tests pass, `flutter analyze` clean
+- **Phase 4, Task 4 (Device Admin & Parent PIN):** Added `FinalBossDeviceAdminReceiver` + `device_admin_policies.xml` (uninstall protection only, removal guide added to `docs/RELEASE.md`), `ParentPinStore` (salted SHA-256 stored on device so sign-out cannot wipe it), `disableBlockerWithPin` removing Device Admin + disabling lock, and 2 tests; 59 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 4, Task 4: Device admin for uninstall protection; parent PIN
-2. Phase 4, Task 5: Battery-optimization exemption and autostart guide for Tecno/Infinix/Itel
+1. Phase 4, Task 5: Battery-optimization exemption and autostart guide for Tecno/Infinix/Itel
+2. Phase 4, Task 6: Privacy review against `SECURITY.md` section 9
 
 ## Decisions log
 | Date | Decision | Why |

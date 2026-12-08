@@ -3,6 +3,7 @@ import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/game_lock/data/game_lock_channel.dart';
 import 'package:final_boss/features/game_lock/data/game_lock_repository.dart';
+import 'package:final_boss/features/game_lock/data/parent_pin_store.dart';
 import 'package:final_boss/features/game_lock/domain/daily_lock_question.dart';
 import 'package:final_boss/features/game_lock/domain/game_lock_models.dart';
 import 'package:final_boss/features/practice/domain/practice_models.dart';
@@ -12,6 +13,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 final gameLockBridgeProvider = Provider<GameLockBridge>(
   (ref) => GameLockBridge(),
+);
+
+final parentPinStoreProvider = Provider<ParentPinStore>(
+  (ref) => ParentPinStore(bridge: ref.watch(gameLockBridgeProvider)),
 );
 
 final gameLockRepositoryProvider = Provider<GameLockRepository>((ref) {
@@ -259,6 +264,36 @@ class GameLockController extends Notifier<GameLockState> {
         state = state.copyWith(isSubmitting: false, errorMessage: message);
         return false;
     }
+  }
+
+  Future<bool> disableBlockerWithPin(String pin) async {
+    final pinValid = await ref.read(parentPinStoreProvider).verifyPin(pin);
+    if (!pinValid) {
+      return false;
+    }
+
+    final bridge = ref.read(gameLockBridgeProvider);
+    final updated = await bridge.updateConfig(
+      enabled: false,
+      blockedPackages: state.status.blockedPackages,
+      unlockedUntilMs: 0,
+    );
+    await bridge.removeDeviceAdmin();
+    await bridge.clearLaunchRequest();
+
+    await ref
+        .read(gameLockRepositoryProvider)
+        .syncStudentSettings(
+          enabled: false,
+          blockedPackages: updated.blockedPackages,
+          blockedEventCount: updated.blockedCount,
+          unlockedUntilMs: null,
+        );
+
+    final refreshed = await bridge.getStatus();
+    if (!ref.mounted) return true;
+    state = state.copyWith(status: refreshed, clearError: true);
+    return true;
   }
 
   Future<void> dismissToStudy() async {

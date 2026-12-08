@@ -90,6 +90,63 @@ class GameLockBridge {
     }
   }
 
+  Future<void> requestDeviceAdmin() async {
+    try {
+      await _channel.invokeMethod<void>('requestDeviceAdmin');
+    } on MissingPluginException {
+      // No-op in non-Android test environments.
+    }
+  }
+
+  Future<GameLockStatus> removeDeviceAdmin() async {
+    try {
+      final raw = await _channel.invokeMapMethod<Object?, Object?>(
+        'removeDeviceAdmin',
+      );
+      if (raw == null) return const GameLockStatus();
+      return GameLockStatus.fromMap(raw);
+    } on MissingPluginException {
+      return const GameLockStatus();
+    } on PlatformException {
+      return const GameLockStatus();
+    }
+  }
+
+  Future<void> openBatteryOptimizationSettings() async {
+    try {
+      await _channel.invokeMethod<void>('openBatteryOptimizationSettings');
+    } on MissingPluginException {
+      // No-op in non-Android test environments.
+    }
+  }
+
+  Future<({String? hash, String? salt})> getParentPinRecord() async {
+    try {
+      final raw = await _channel.invokeMapMethod<Object?, Object?>(
+        'getParentPinRecord',
+      );
+      return (
+        hash: raw?['hash'] as String?,
+        salt: raw?['salt'] as String?,
+      );
+    } on MissingPluginException {
+      return (hash: null, salt: null);
+    } on PlatformException {
+      return (hash: null, salt: null);
+    }
+  }
+
+  Future<void> setParentPinRecord({String? hash, String? salt}) async {
+    try {
+      await _channel.invokeMethod<void>('setParentPinRecord', {
+        'hash': hash,
+        'salt': salt,
+      });
+    } on MissingPluginException {
+      // No-op in non-Android test environments.
+    }
+  }
+
   Future<List<InstalledAppInfo>> listInstalledApps() async {
     try {
       final raw = await _channel.invokeListMethod<Object?>('listInstalledApps');

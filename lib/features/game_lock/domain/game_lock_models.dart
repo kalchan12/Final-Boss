@@ -3,6 +3,7 @@ class GameLockStatus {
   const GameLockStatus({
     this.enabled = false,
     this.accessibilityEnabled = false,
+    this.deviceAdminEnabled = false,
     this.blockedPackages = const <String>[],
     this.unlockedUntilMs = 0,
     this.blockedCount = 0,
@@ -12,6 +13,7 @@ class GameLockStatus {
 
   final bool enabled;
   final bool accessibilityEnabled;
+  final bool deviceAdminEnabled;
   final List<String> blockedPackages;
   final int unlockedUntilMs;
   final int blockedCount;
@@ -24,6 +26,7 @@ class GameLockStatus {
   GameLockStatus copyWith({
     bool? enabled,
     bool? accessibilityEnabled,
+    bool? deviceAdminEnabled,
     List<String>? blockedPackages,
     int? unlockedUntilMs,
     int? blockedCount,
@@ -33,6 +36,7 @@ class GameLockStatus {
     return GameLockStatus(
       enabled: enabled ?? this.enabled,
       accessibilityEnabled: accessibilityEnabled ?? this.accessibilityEnabled,
+      deviceAdminEnabled: deviceAdminEnabled ?? this.deviceAdminEnabled,
       blockedPackages: blockedPackages ?? this.blockedPackages,
       unlockedUntilMs: unlockedUntilMs ?? this.unlockedUntilMs,
       blockedCount: blockedCount ?? this.blockedCount,
@@ -46,6 +50,7 @@ class GameLockStatus {
     return GameLockStatus(
       enabled: map['enabled'] as bool? ?? false,
       accessibilityEnabled: map['accessibilityEnabled'] as bool? ?? false,
+      deviceAdminEnabled: map['deviceAdminEnabled'] as bool? ?? false,
       blockedPackages: rawPackages.whereType<String>().toList(),
       unlockedUntilMs: (map['unlockedUntilMs'] as num?)?.toInt() ?? 0,
       blockedCount: (map['blockedCount'] as num?)?.toInt() ?? 0,

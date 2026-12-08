@@ -3,4 +3,11 @@
     <string name="accessibility_service_description">
         Final Boss checks only which app is currently on screen so parent-selected games stay locked until today\'s study question is answered. It never reads screen text, messages, or keystrokes.
     </string>
+    <string name="device_admin_label">Final Boss Study Lock Protection</string>
+    <string name="device_admin_description">
+        Prevents accidental uninstall while Final Boss Study Lock is turned on. Ask a parent to enter the Parent PIN in Final Boss (or remove it in Android Device Admin apps) before uninstalling.
+    </string>
+    <string name="device_admin_disable_warning">
+        Final Boss Study Lock is active. Enter your Parent PIN inside Final Boss or confirm with a parent present before turning off uninstall protection.
+    </string>
 </resources>

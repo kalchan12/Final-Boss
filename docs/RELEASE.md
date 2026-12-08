@@ -70,3 +70,10 @@ flutter run --profile \
   --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
   --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLISHABLE_OR_ANON_KEY
 ```
+
+## 6. How to Remove Device Admin Uninstall Protection (Parent Instructions)
+
+While Study Lock is active, Android prevents accidental uninstallation if **Device Admin** was turned on during parent setup (`SECURITY.md` section 9):
+1. **Recommended:** Open **Final Boss -> Profile -> Game Lock Setup**, enter the **Parent PIN**, and turn off Study Lock (this automatically turns off Device Admin protection).
+2. **Android Settings fallback:** Open **Android Settings -> Security (or Apps -> Special app access) -> Device admin apps -> Final Boss Study Lock Protection -> Deactivate**, then uninstall normally.
+

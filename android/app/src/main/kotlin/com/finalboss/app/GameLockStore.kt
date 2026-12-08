@@ -15,6 +15,8 @@ object GameLockStore {
     private const val KEY_BLOCKED_COUNT = "blocked_count"
     private const val KEY_LAUNCH_REQUESTED = "launch_requested"
     private const val KEY_LAST_BLOCKED_PKG = "last_blocked_pkg"
+    private const val KEY_PARENT_PIN_HASH = "parent_pin_hash"
+    private const val KEY_PARENT_PIN_SALT = "parent_pin_salt"
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -70,6 +72,19 @@ object GameLockStore {
     fun clearLaunchRequest(context: Context) {
         prefs(context).edit()
             .putBoolean(KEY_LAUNCH_REQUESTED, false)
+            .apply()
+    }
+
+    fun getParentPinHash(context: Context): String? =
+        prefs(context).getString(KEY_PARENT_PIN_HASH, null)
+
+    fun getParentPinSalt(context: Context): String? =
+        prefs(context).getString(KEY_PARENT_PIN_SALT, null)
+
+    fun setParentPin(context: Context, hashHex: String?, saltHex: String?) {
+        prefs(context).edit()
+            .putString(KEY_PARENT_PIN_HASH, hashHex)
+            .putString(KEY_PARENT_PIN_SALT, saltHex)
             .apply()
     }
 }
