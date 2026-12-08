@@ -1,0 +1,290 @@
+import 'dart:async';
+
+import 'package:final_boss/core/strings.dart';
+import 'package:final_boss/core/theme/app_text_styles.dart';
+import 'package:final_boss/core/theme/app_tokens.dart';
+import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/checkin/domain/checkin_models.dart';
+import 'package:final_boss/features/checkin/presentation/checkin_providers.dart';
+import 'package:final_boss/shared/widgets/big_button.dart';
+import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/reward_popup.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+/// Navigation payload for opening [StudySessionScreen].
+class StudySessionArgs {
+  const StudySessionArgs({
+    required this.blockId,
+    required this.title,
+    required this.durationMin,
+    this.subjectName,
+    this.accentColor = AppColors.primary,
+  });
+
+  final String blockId;
+  final String title;
+  final int durationMin;
+  final String? subjectName;
+  final Color accentColor;
+}
+
+/// Full-screen study timer enforcing the server-synced 80% completion rule.
+class StudySessionScreen extends ConsumerStatefulWidget {
+  const StudySessionScreen({
+    super.key,
+    required this.args,
+  });
+
+  final StudySessionArgs args;
+
+  @override
+  ConsumerState<StudySessionScreen> createState() => _StudySessionScreenState();
+}
+
+class _StudySessionScreenState extends ConsumerState<StudySessionScreen> {
+  CheckInSession? _session;
+  Duration _serverOffset = Duration.zero;
+  Timer? _ticker;
+  bool _isStarting = true;
+  bool _isCompleting = false;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(_startSession);
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _startSession() async {
+    setState(() {
+      _isStarting = true;
+      _errorMessage = null;
+    });
+
+    final repo = ref.read(checkInRepositoryProvider);
+    final result = await repo.startCheckIn(widget.args.blockId);
+    if (!mounted) return;
+
+    switch (result) {
+      case Success(:final data):
+        _serverOffset = data.serverNow.difference(DateTime.now().toUtc());
+        _session = data;
+        _isStarting = false;
+        _ticker?.cancel();
+        _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+          if (mounted) setState(() {});
+        });
+        setState(() {});
+      case Failure(:final message):
+        setState(() {
+          _isStarting = false;
+          _errorMessage = message;
+        });
+    }
+  }
+
+  Future<void> _completeSession() async {
+    setState(() {
+      _isCompleting = true;
+      _errorMessage = null;
+    });
+
+    final repo = ref.read(checkInRepositoryProvider);
+    final result = await repo.completeCheckIn(widget.args.blockId);
+    if (!mounted) return;
+
+    switch (result) {
+      case Success(:final data):
+        _ticker?.cancel();
+        await RewardPopup.show(context, data);
+        if (mounted) {
+          context.pop(true);
+        }
+      case Failure(:final message):
+        setState(() {
+          _isCompleting = false;
+          _errorMessage = message;
+        });
+    }
+  }
+
+  int _elapsedSeconds(CheckInSession session) {
+    final syncedNow = DateTime.now().toUtc().add(_serverOffset);
+    final diff = syncedNow.difference(session.startedAt).inSeconds;
+    return diff < 0 ? 0 : diff;
+  }
+
+  String _formatClock(int totalSeconds) {
+    final safe = totalSeconds < 0 ? 0 : totalSeconds;
+    final mins = (safe ~/ 60).toString().padLeft(2, '0');
+    final secs = (safe % 60).toString().padLeft(2, '0');
+    return '$mins:$secs';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = widget.args.accentColor;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text(AppStrings.sessionTitle)),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: _buildBody(accent),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBody(Color accent) {
+    if (_isStarting) {
+      return const Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(color: AppColors.primary),
+            SizedBox(height: AppSpacing.lg),
+            Text(AppStrings.startingSession, style: AppTextStyles.caption),
+          ],
+        ),
+      );
+    }
+
+    final session = _session;
+    if (session == null) {
+      return Center(
+        child: GameCard(
+          accentColor: AppColors.danger,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.timer_off_rounded,
+                size: 44,
+                color: AppColors.danger,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                _errorMessage ?? AppStrings.startSessionError,
+                style: AppTextStyles.body,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              BigButton(
+                label: AppStrings.retryButton,
+                onPressed: _startSession,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              OutlinedButton(
+                onPressed: () => context.pop(false),
+                child: const Text(AppStrings.backButton),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final totalSec = session.durationMin * 60;
+    final requiredSec = (totalSec * 0.80).ceil();
+    final elapsedSec = _elapsedSeconds(session);
+    final canComplete = elapsedSec >= requiredSec;
+    final remainingToUnlock = requiredSec - elapsedSec;
+    final progress = totalSec > 0
+        ? (elapsedSec / totalSec).clamp(0.0, 1.0)
+        : 0.0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.args.subjectName != null)
+          Text(
+            widget.args.subjectName!,
+            style: AppTextStyles.subtitle.copyWith(color: accent),
+            textAlign: TextAlign.center,
+          ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          widget.args.title,
+          style: AppTextStyles.display,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        const Text(
+          AppStrings.sessionMotivation,
+          style: AppTextStyles.caption,
+          textAlign: TextAlign.center,
+        ),
+        const Spacer(),
+        Center(
+          child: SizedBox(
+            width: 220,
+            height: 220,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox.expand(
+                  child: CircularProgressIndicator(
+                    value: progress,
+                    strokeWidth: 14,
+                    backgroundColor: AppColors.surfaceHigh,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      canComplete ? AppColors.success : accent,
+                    ),
+                  ),
+                ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _formatClock(elapsedSec),
+                      style: AppTextStyles.display.copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    Text(
+                      '/ ${session.durationMin} min',
+                      style: AppTextStyles.caption,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const Spacer(),
+        if (_errorMessage != null) ...[
+          Text(
+            _errorMessage!,
+            style: AppTextStyles.caption.copyWith(color: AppColors.danger),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        if (!canComplete) ...[
+          Text(
+            'Done unlocks in ${_formatClock(remainingToUnlock)} (80% rule)',
+            style: AppTextStyles.caption,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        BigButton(
+          label: _isCompleting
+              ? AppStrings.sessionCompleting
+              : AppStrings.sessionDoneButton,
+          icon: Icons.check_circle_rounded,
+          onPressed: (!canComplete || _isCompleting) ? null : _completeSession,
+        ),
+      ],
+    );
+  }
+}

@@ -5,6 +5,7 @@ import 'package:final_boss/features/arena/presentation/arena_screen.dart';
 import 'package:final_boss/features/auth/domain/user_profile.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/auth/presentation/login_screen.dart';
+import 'package:final_boss/features/checkin/presentation/study_session_screen.dart';
 import 'package:final_boss/features/home/presentation/student_home_screen.dart';
 import 'package:final_boss/features/mentor/presentation/add_student_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_dashboard_screen.dart';
@@ -28,6 +29,7 @@ class AppRoutes {
   static const String studentPlan = '/student/plan';
   static const String studentArena = '/student/arena';
   static const String studentProfile = '/student/profile';
+  static const String studentSession = '/student/session';
 
   static const String mentorDashboard = '/mentor/dashboard';
   static const String mentorReview = '/mentor/review';
@@ -86,6 +88,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.login,
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.studentSession,
+        builder: (context, state) {
+          final args = state.extra as StudySessionArgs;
+          return StudySessionScreen(args: args);
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

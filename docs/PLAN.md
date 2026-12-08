@@ -26,7 +26,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 3. [x] Subjects (mentor creates; students pick)
 4. [x] Plan: create/edit/delete study blocks, weekly repeat (4 weeks), week view
 5. [x] RPCs: `start_check_in`, `complete_check_in`, `award_xp`, `sync_streak`, `level_for_xp`
-6. [ ] Study session screen (timer, 80% rule) + `RewardPopup`
+6. [x] Study session screen (timer, 80% rule) + `RewardPopup`
 7. [x] Streaks with freezes and conversion XP (see `GAMIFICATION.md`)
 8. [ ] Home HUD: level, XP bar, streak, today's blocks (cache first)
 9. [ ] Submissions: compress, strip EXIF, upload to private bucket, `submit_work`

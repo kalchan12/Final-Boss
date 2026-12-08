@@ -144,6 +144,22 @@ class AppStrings {
   static const String pastBlockReadOnlyError =
       'Past study blocks cannot be changed.';
 
+  // Study Session & Check-in
+  static const String sessionTitle = 'Study Session';
+  static const String sessionMotivation = 'Stay locked in. Finish strong!';
+  static const String sessionDoneButton = 'Done';
+  static const String sessionCompleting = 'Finishing...';
+  static const String sessionCompleteTitle = 'Block Complete!';
+  static const String levelUpBanner = 'Level Up!';
+  static const String freezeEarnedNotice = 'Milestone reached: +1 Streak Freeze!';
+  static const String awesomeButton = 'Awesome!';
+  static const String startSessionError =
+      'Could not start this study block right now.';
+  static const String completeSessionError =
+      'Could not complete this study block right now.';
+  static const String startingSession = 'Starting check-in...';
+  static const String backButton = 'Go Back';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';
