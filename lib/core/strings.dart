@@ -316,6 +316,19 @@ class AppStrings {
   static const String notifBlockTitle = 'Time to study!';
   static const String notifStreakTitle = 'Keep your streak alive!';
 
+  // Mentor Student Detail (Phase 2)
+  static const String adherence14Title = '14-Day Adherence';
+  static const String mockTrendTitle = 'Mock Score Trend';
+  static const String upcomingBlocksTitle = 'Upcoming Schedule';
+  static const String xpHistoryTitle = 'Recent XP History';
+  static const String noXpHistory = 'No XP earned yet.';
+  static const String noUpcomingBlocks = 'No upcoming blocks scheduled.';
+  static const String studentSettingsTitle = 'Exam & Target Settings';
+  static const String baselineReadinessLabel = 'Baseline Readiness (%)';
+  static const String examDateLabel = 'Exam Date';
+  static const String saveSettingsButton = 'Save Settings';
+  static const String settingsSavedMessage = 'Student settings saved.';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';

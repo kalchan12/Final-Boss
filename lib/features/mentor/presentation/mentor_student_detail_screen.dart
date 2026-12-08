@@ -1,10 +1,15 @@
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
+import 'package:final_boss/core/utils/date_helpers.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/mentor/data/student_detail_repository.dart';
 import 'package:final_boss/features/mentor/domain/mock_test_models.dart';
+import 'package:final_boss/features/mentor/domain/student_detail_models.dart';
 import 'package:final_boss/features/mentor/presentation/add_mock_test_sheet.dart';
+import 'package:final_boss/features/mentor/presentation/mentor_dashboard_providers.dart';
 import 'package:final_boss/features/mentor/presentation/mock_test_providers.dart';
+import 'package:final_boss/features/mentor/presentation/student_detail_charts.dart';
 import 'package:final_boss/features/profile/domain/quest_score.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
@@ -25,7 +30,8 @@ final studentQuestScoreProvider =
       }
     });
 
-/// Mentor view of a single student's Quest Score and Mock Tests (expanded in Task 10).
+/// Mentor student detail: Quest Score, 14-day adherence heatmap, mock chart,
+/// upcoming schedule, XP history, and exam/baseline settings.
 class MentorStudentDetailScreen extends ConsumerWidget {
   const MentorStudentDetailScreen({
     super.key,
@@ -51,6 +57,7 @@ class MentorStudentDetailScreen extends ConsumerWidget {
 
     if (outcome != null && context.mounted) {
       ref.invalidate(studentQuestScoreProvider(studentId));
+      ref.invalidate(studentDetailProvider(studentId));
       final msg = outcome.bossBonus
           ? '${AppStrings.bossBonusLabel} (+${outcome.xpAwarded} XP)'
           : 'Saved! Awarded +${outcome.xpAwarded} XP.';
@@ -62,109 +69,346 @@ class MentorStudentDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scoreAsync = ref.watch(studentQuestScoreProvider(studentId));
     final mocksAsync = ref.watch(studentMockTestsProvider(studentId));
+    final detailAsync = ref.watch(studentDetailProvider(studentId));
 
     return Scaffold(
       appBar: AppBar(
         title: Text(studentName ?? AppStrings.studentDetailTitle),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        children: [
-          scoreAsync.when(
-            loading: () => const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            ),
-            error: (_, _) => GameCard(
-              accentColor: AppColors.danger,
-              child: const Text(
-                AppStrings.loadQuestScoreError,
-                style: AppTextStyles.caption,
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(studentQuestScoreProvider(studentId));
+          ref.invalidate(studentMockTestsProvider(studentId));
+          ref.invalidate(studentDetailProvider(studentId));
+        },
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          children: [
+            scoreAsync.when(
+              loading: () => const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
               ),
-            ),
-            data: (score) => QuestScoreCard(score: score),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  AppStrings.mockTestsTitle,
-                  style: AppTextStyles.title,
+              error: (_, _) => GameCard(
+                accentColor: AppColors.danger,
+                child: const Text(
+                  AppStrings.loadQuestScoreError,
+                  style: AppTextStyles.caption,
                 ),
               ),
-              FilledButton.icon(
-                onPressed: () => _openAddMock(context, ref),
-                icon: const Icon(Icons.add_rounded),
-                label: const Text(AppStrings.addMockTestButton),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          mocksAsync.when(
-            loading: () => const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
+              data: (score) => QuestScoreCard(score: score),
             ),
-            error: (_, _) => GameCard(
-              accentColor: AppColors.danger,
-              child: Column(
+            const SizedBox(height: AppSpacing.lg),
+            detailAsync.when(
+              loading: () => const SizedBox.shrink(),
+              error: (_, _) => const SizedBox.shrink(),
+              data: (detail) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    AppStrings.loadMockTestsError,
-                    style: AppTextStyles.caption,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  BigButton(
-                    label: AppStrings.retryButton,
-                    onPressed: () =>
-                        ref.invalidate(studentMockTestsProvider(studentId)),
-                  ),
-                ],
-              ),
-            ),
-            data: (mocks) {
-              if (mocks.isEmpty) {
-                return const GameCard(
-                  child: Text(
-                    AppStrings.noMockTestsYet,
-                    style: AppTextStyles.caption,
-                  ),
-                );
-              }
-
-              return Column(
-                children: [
-                  for (final m in mocks) ...[
-                    GameCard(
-                      accentColor: AppColors.info,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(m.title, style: AppTextStyles.subtitle),
-                                Text(
-                                  '${m.takenOn}'
-                                  '${m.subjectName != null ? ' · ${m.subjectName}' : ''}',
-                                  style: AppTextStyles.caption,
-                                ),
-                              ],
-                            ),
-                          ),
-                          Text(
-                            '${m.scorePct.toStringAsFixed(0)}%',
-                            style: AppTextStyles.statNumber.copyWith(
-                              color: AppColors.xpGold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
+                  if (detail.adherence14d.isNotEmpty) ...[
+                    AdherenceHeatmapCard(days: detail.adherence14d),
+                    const SizedBox(height: AppSpacing.lg),
                   ],
                 ],
-              );
-            },
+              ),
+            ),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    AppStrings.mockTestsTitle,
+                    style: AppTextStyles.title,
+                  ),
+                ),
+                FilledButton.icon(
+                  onPressed: () => _openAddMock(context, ref),
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text(AppStrings.addMockTestButton),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            mocksAsync.when(
+              loading: () => const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              ),
+              error: (_, _) => GameCard(
+                accentColor: AppColors.danger,
+                child: Column(
+                  children: [
+                    const Text(
+                      AppStrings.loadMockTestsError,
+                      style: AppTextStyles.caption,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    BigButton(
+                      label: AppStrings.retryButton,
+                      onPressed: () =>
+                          ref.invalidate(studentMockTestsProvider(studentId)),
+                    ),
+                  ],
+                ),
+              ),
+              data: (mocks) {
+                if (mocks.isEmpty) {
+                  return const GameCard(
+                    child: Text(
+                      AppStrings.noMockTestsYet,
+                      style: AppTextStyles.caption,
+                    ),
+                  );
+                }
+
+                return Column(
+                  children: [
+                    MockScoreChartCard(mocks: mocks),
+                    const SizedBox(height: AppSpacing.md),
+                    for (final m in mocks) ...[
+                      GameCard(
+                        accentColor: AppColors.info,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(m.title, style: AppTextStyles.subtitle),
+                                  Text(
+                                    '${m.takenOn}'
+                                    '${m.subjectName != null ? ' · ${m.subjectName}' : ''}',
+                                    style: AppTextStyles.caption,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              '${m.scorePct.toStringAsFixed(0)}%',
+                              style: AppTextStyles.statNumber.copyWith(
+                                color: AppColors.xpGold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                  ],
+                );
+              },
+            ),
+            if (detailAsync.asData?.value case final detail?) ...[
+              const SizedBox(height: AppSpacing.lg),
+              _UpcomingScheduleCard(blocks: detail.upcomingBlocks),
+              const SizedBox(height: AppSpacing.lg),
+              _XpHistoryCard(entries: detail.xpHistory),
+              const SizedBox(height: AppSpacing.lg),
+              _StudentSettingsCard(
+                studentId: studentId,
+                initial: detail.settings,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _UpcomingScheduleCard extends StatelessWidget {
+  const _UpcomingScheduleCard({required this.blocks});
+
+  final List<UpcomingBlock> blocks;
+
+  @override
+  Widget build(BuildContext context) {
+    return GameCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            AppStrings.upcomingBlocksTitle,
+            style: AppTextStyles.subtitle,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (blocks.isEmpty)
+            const Text(AppStrings.noUpcomingBlocks, style: AppTextStyles.caption)
+          else
+            for (final b in blocks)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(b.title, style: AppTextStyles.body)),
+                    Text(
+                      '${b.plannedDate} · ${b.shortTime}',
+                      style: AppTextStyles.caption,
+                    ),
+                  ],
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _XpHistoryCard extends StatelessWidget {
+  const _XpHistoryCard({required this.entries});
+
+  final List<XpHistoryEntry> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    return GameCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(AppStrings.xpHistoryTitle, style: AppTextStyles.subtitle),
+          const SizedBox(height: AppSpacing.sm),
+          if (entries.isEmpty)
+            const Text(AppStrings.noXpHistory, style: AppTextStyles.caption)
+          else
+            for (final e in entries)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${e.reason} · ${e.localDay}',
+                        style: AppTextStyles.caption,
+                      ),
+                    ),
+                    Text(
+                      '+${e.amount} XP',
+                      style: AppTextStyles.statNumber.copyWith(
+                        fontSize: 15,
+                        color: AppColors.xpGold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StudentSettingsCard extends ConsumerStatefulWidget {
+  const _StudentSettingsCard({
+    required this.studentId,
+    required this.initial,
+  });
+
+  final String studentId;
+  final StudentDetailSettings initial;
+
+  @override
+  ConsumerState<_StudentSettingsCard> createState() =>
+      _StudentSettingsCardState();
+}
+
+class _StudentSettingsCardState extends ConsumerState<_StudentSettingsCard> {
+  late final TextEditingController _baselineController;
+  String? _examDate;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _examDate = widget.initial.examDate;
+    _baselineController = TextEditingController(
+      text: widget.initial.baselineReadiness.toStringAsFixed(0),
+    );
+  }
+
+  @override
+  void dispose() {
+    _baselineController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickExamDate() async {
+    final now = DateHelpers.addisToday();
+    final initial = _examDate != null
+        ? DateHelpers.parseIsoDate(_examDate!)
+        : now.add(const Duration(days: 50));
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 365)),
+    );
+    if (picked != null && mounted) {
+      setState(() => _examDate = DateHelpers.toIsoDate(picked));
+    }
+  }
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    final baseline =
+        double.tryParse(_baselineController.text.trim()) ??
+        widget.initial.baselineReadiness;
+
+    final res = await ref
+        .read(studentDetailRepositoryProvider)
+        .updateSettings(
+          studentId: widget.studentId,
+          examDate: _examDate,
+          weeklySubmissionTarget: widget.initial.weeklySubmissionTarget,
+          baselineReadiness: baseline.clamp(0, 100),
+        );
+
+    if (!mounted) return;
+    setState(() => _saving = false);
+
+    switch (res) {
+      case Success():
+        ref.invalidate(studentDetailProvider(widget.studentId));
+        ref.invalidate(studentQuestScoreProvider(widget.studentId));
+        ref.invalidate(mentorDashboardProvider);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text(AppStrings.settingsSavedMessage)),
+        );
+      case Failure(:final message):
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GameCard(
+      accentColor: AppColors.primary,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            AppStrings.studentSettingsTitle,
+            style: AppTextStyles.subtitle,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          OutlinedButton.icon(
+            onPressed: _saving ? null : _pickExamDate,
+            icon: const Icon(Icons.event_rounded),
+            label: Text(
+              '${AppStrings.examDateLabel}: ${_examDate ?? '50-day default'}',
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            controller: _baselineController,
+            enabled: !_saving,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: AppStrings.baselineReadinessLabel,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          BigButton(
+            label: AppStrings.saveSettingsButton,
+            onPressed: _saving ? null : _save,
           ),
         ],
       ),

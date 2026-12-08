@@ -47,7 +47,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 7. [x] Weekly prizes table + mentor prize setting + winner banner
 8. [x] Double-XP window (mentor toggle)
 9. [x] Local notifications: study reminders per block, streak-at-risk reminder (quiet hours 21:30-06:30, max 2 per day)
-10. [ ] Mentor student-detail: adherence heatmap, XP history, mock chart
+10. [x] Mentor student-detail: adherence heatmap, XP history, mock chart
 
 **Done when:** students can see how to raise their Quest Score, quests and chest work, and notifications respect quiet hours.
 

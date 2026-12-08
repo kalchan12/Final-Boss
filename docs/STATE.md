@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 2 (Make it addictive) — Task 9 of 10 complete
+- **Phase:** 2 (Make it addictive) — complete (10 of 10 tasks done; Supabase code-only until project is created)
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 2, Task 10 — Mentor student-detail: adherence heatmap, XP history, mock chart
+- **Next action:** Owner reviews Phase 2 summary and says `"start Phase 3"` (or creates Supabase project to integrate & test live)
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -23,8 +23,17 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
   5. `supabase/migrations/0005_phase1_review_submission.sql`
   6. `supabase/migrations/0006_phase1_leaderboard.sql`
   7. `supabase/migrations/0007_phase1_mentor_overview.sql`
-  8. Deploy Edge Function `supabase/functions/create-student/index.ts` and turn **OFF** public email sign-ups in Supabase Auth settings.
-  9. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql` to verify RLS and RPG rules (rolls back automatically).
+  8. `supabase/migrations/0008_phase2_quest_score.sql`
+  9. `supabase/migrations/0009_phase2_final_sprint.sql`
+  10. `supabase/migrations/0010_phase2_mock_tests.sql`
+  11. `supabase/migrations/0011_phase2_daily_quests.sql`
+  12. `supabase/migrations/0012_phase2_level_titles.sql`
+  13. `supabase/migrations/0013_phase2_badges.sql`
+  14. `supabase/migrations/0014_phase2_weekly_prizes.sql`
+  15. `supabase/migrations/0015_phase2_double_xp.sql`
+  16. `supabase/migrations/0016_phase2_student_detail.sql`
+  17. Deploy Edge Function `supabase/functions/create-student/index.ts` and turn **OFF** public email sign-ups in Supabase Auth settings.
+  18. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql` to verify RLS and RPG rules (rolls back automatically).
 
 ## Done
 - Updated project docs (`AGENT.md`, `ARCHITECTURE.md`, `MASTER_PROMPT.md`, `PLAN.md`, `STATE.md`) to use the app name **Final Boss**
@@ -59,12 +68,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 2, Task 7 (Weekly Prizes):** Added `supabase/migrations/0014_phase2_weekly_prizes.sql` (`set_weekly_prize`, `award_weekly_prize`, updated `get_leaderboard`), `WeeklyPrize` banner in `ArenaScreen`, and `MentorSettingsScreen` tab; 37 tests pass, `flutter analyze` clean
 - **Phase 2, Task 8 (Double-XP Window):** Added `supabase/migrations/0015_phase2_double_xp.sql` (`set_double_xp`, `get_double_xp_status`, `double_xp_active` in `get_home_summary`), Double-XP switch in `MentorSettingsScreen`, `2X XP ACTIVE` badge on Home, and transparent `Material` in `GameCard`; 37 tests pass, `flutter analyze` clean
 - **Phase 2, Task 9 (Local Notifications):** Added `NotificationPlanner` (quiet hours 21:30–06:30, max 2/day, streak-at-risk at 19:30), `LocalStudyNotificationService` (`flutter_local_notifications` v23 + `timezone`), `POST_NOTIFICATIONS` permission, and unit tests; 40 tests pass, `flutter analyze` clean
+- **Phase 2, Task 10 (Mentor Student Detail):** Added `supabase/migrations/0016_phase2_student_detail.sql` (`get_student_detail`, `update_student_settings`), `AdherenceHeatmapCard`, `MockScoreChartCard`, upcoming schedule, XP history, and exam/baseline settings in `MentorStudentDetailScreen`; 41 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 2, Task 10: Mentor student-detail: adherence heatmap, XP history, mock chart
+1. Phase 3 — Polish and reliability (animations, haptics, optional sounds, reduce-motion, offline queued uploads, skeleton loaders, mentor MCQ question bank + practice mode, performance check, release APK guide) — wait for owner `"start Phase 3"`
+2. Supabase project creation & live integration test when owner is ready
 
 ## Decisions log
 | Date | Decision | Why |
