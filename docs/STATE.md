@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 1 (Core loop MVP) — Task 10 complete (10 of 13 done)
+- **Phase:** 1 (Core loop MVP) — Task 11 complete (11 of 13 done)
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 1, Task 11 — Arena (`get_leaderboard` week + all-time, rivalry card)
+- **Next action:** Phase 1, Task 12 — Mentor dashboard (`get_mentor_overview`)
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -42,13 +42,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 1, Task 8 (Home HUD):** Added `supabase/migrations/0003_phase1_home_rpc.sql` (`get_home_summary` calling `sync_streak`), cache-first `SupabaseHomeRepository` (`SharedPreferences`), `CountdownPill`, `OfflineBanner`, and full `StudentHomeScreen`; 20 tests pass, `flutter analyze` clean
 - **Phase 1, Task 9 (Submissions):** Added `supabase/migrations/0004_phase1_submit_work.sql` (`submit_work` RPC with 20/day cap & duplicate `image_hash` check), `ImageProcessor` (max 1600px, quality 85, EXIF stripped, SHA-256), private bucket upload, and `UploadWorkScreen` + history; 22 tests pass, `flutter analyze` clean
 - **Phase 1, Task 10 (Mentor Review Queue):** Added `supabase/migrations/0005_phase1_review_submission.sql` (`review_submission` RPC awarding 20 + 0–30 bonus XP), `MentorReviewRepository` (60s signed URLs), and `MentorReviewScreen` (pinch-zoom, bonus slider, quick chips, auto-advance); 23 tests pass, `flutter analyze` clean
+- **Phase 1, Task 11 (Arena):** Added `supabase/migrations/0006_phase1_leaderboard.sql` (`get_leaderboard` RPC with Monday–Sunday week in `Africa/Addis_Ababa`, privacy-safe nicknames/avatars, tie-breaks), `ArenaRepository`, `RivalryCard`, and `ArenaScreen`; 24 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 1, Task 11: Arena (`get_leaderboard` week + all-time, rivalry card)
-2. Phase 1, Task 12: Mentor dashboard (per-student overview via `get_mentor_overview`)
+1. Phase 1, Task 12: Mentor dashboard (per-student overview via `get_mentor_overview`)
+2. Phase 1, Task 13: SQL tests for streaks, freezes, conversion, dedupe, RLS isolation, check-in rules
 
 ## Decisions log
 | Date | Decision | Why |

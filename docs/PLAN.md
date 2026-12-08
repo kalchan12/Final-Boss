@@ -31,7 +31,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 8. [x] Home HUD: level, XP bar, streak, today's blocks (cache first)
 9. [x] Submissions: compress, strip EXIF, upload to private bucket, `submit_work`
 10. [x] Mentor review queue: view image, approve/reject, bonus XP, feedback; `review_submission`
-11. [ ] Arena: `get_leaderboard` (week + all-time), rivalry card
+11. [x] Arena: `get_leaderboard` (week + all-time), rivalry card
 12. [ ] Mentor dashboard: per-student overview via `get_mentor_overview`
 13. [ ] SQL tests for streaks, freezes, conversion, dedupe, RLS isolation, check-in rules
 

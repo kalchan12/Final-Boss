@@ -219,6 +219,17 @@ class AppStrings {
   static const String reviewActionError =
       'Could not save review right now. Try again.';
 
+  // Arena Leaderboard
+  static const String arenaThisWeek = 'This week';
+  static const String arenaAllTime = 'All time';
+  static const String arenaEmptyTitle = 'No challengers yet';
+  static const String arenaEmptySubtitle =
+      'Once students join, the head-to-head ranking appears here.';
+  static const String loadArenaError =
+      'Could not load the Arena leaderboard right now.';
+  static const String rivalryTitle = 'Head-to-Head';
+  static const String arenaYouBadge = 'YOU';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';
