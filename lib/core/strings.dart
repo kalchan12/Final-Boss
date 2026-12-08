@@ -333,6 +333,11 @@ class AppStrings {
   static const String soundEffectsTitle = 'Sound Effects';
   static const String soundEffectsSubtitle =
       'Play subtle clicks and celebration sounds (off by default).';
+  static const String queuedOfflineTitle = 'Queued Offline';
+  static const String queuedOfflineMessage =
+      'No connection. Photo saved offline — tap Retry when online.';
+  static const String retryAllButton = 'Retry All';
+  static const String discardButton = 'Discard';
 
   // Shared widget labels
   static const String levelPrefix = 'LVL';

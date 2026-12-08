@@ -67,19 +67,13 @@ class StudentHomeScreen extends ConsumerWidget {
       floatingActionButton: summary == null
           ? null
           : FloatingActionButton.extended(
-              onPressed: hudState.isOffline
-                  ? null
-                  : () async {
-                      await context.push<void>(AppRoutes.studentUpload);
-                      if (context.mounted) {
-                        await ref
-                            .read(homeControllerProvider.notifier)
-                            .refresh();
-                      }
-                    },
-              backgroundColor: hudState.isOffline
-                  ? AppColors.surfaceHigh
-                  : AppColors.primary,
+              onPressed: () async {
+                await context.push<void>(AppRoutes.studentUpload);
+                if (context.mounted) {
+                  await ref.read(homeControllerProvider.notifier).refresh();
+                }
+              },
+              backgroundColor: AppColors.primary,
               foregroundColor: AppColors.textHigh,
               icon: const Icon(Icons.camera_alt_rounded),
               label: const Text(AppStrings.uploadWorkFab),

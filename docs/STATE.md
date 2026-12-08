@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 3 (Polish and reliability) — Task 1 of 6 complete
+- **Phase:** 3 (Polish and reliability) — Task 2 of 6 complete
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 3, Task 2 — Offline handling: cached Home, queued photo uploads with retry
+- **Next action:** Phase 3, Task 3 — Skeleton loaders, empty/error states everywhere
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -71,12 +71,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 2, Task 10 (Mentor Student Detail):** Added `supabase/migrations/0016_phase2_student_detail.sql` (`get_student_detail`, `update_student_settings`), `AdherenceHeatmapCard`, `MockScoreChartCard`, upcoming schedule, XP history, and exam/baseline settings in `MentorStudentDetailScreen`; 41 tests pass, `flutter analyze` clean
 - **Phase 3, Task 1 (Animations, Haptics, Sounds, Reduce Motion):** Added `AppFeedback` + `soundEnabledProvider` (default off, toggle in `ProfileScreen`), animated `XpBar` fill, finite `StreakFlame` pulse, press-down `BigButton` scale, and `disableAnimations` checks across widgets; 43 tests pass, `flutter analyze` clean
 
+- **Phase 3, Task 2 (Offline queued uploads):** Added `LocalUploadQueueStore` (`path_provider` + `SharedPreferences`), `UploadQueueController`, auto-queueing on offline error in `UploadWorkScreen` with Retry / Retry All / Discard actions, and enabled offline Upload Work FAB on Home; 44 tests pass, `flutter analyze` clean
+
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 3, Task 2: Offline handling (cached Home, queued photo uploads with retry)
-2. Phase 3, Task 3: Skeleton loaders, empty/error states everywhere
+1. Phase 3, Task 3: Skeleton loaders, empty/error states everywhere
+2. Phase 3, Task 4: Mentor-written question bank (MCQ) + practice mode that gives XP
 
 ## Decisions log
 | Date | Decision | Why |

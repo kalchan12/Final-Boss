@@ -4,6 +4,7 @@ import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/subjects/presentation/subject_picker.dart';
 import 'package:final_boss/features/submissions/data/image_processor.dart';
+import 'package:final_boss/features/submissions/data/upload_queue.dart';
 import 'package:final_boss/features/submissions/domain/submission.dart';
 import 'package:final_boss/features/submissions/presentation/submissions_providers.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
@@ -26,6 +27,7 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
   final _noteController = TextEditingController();
   ProcessedPhoto? _photo;
   String? _selectedSubjectId;
+  String? _selectedSubjectName;
   bool _isBusy = false;
   String? _errorMessage;
 
@@ -99,6 +101,27 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
           const SnackBar(content: Text(AppStrings.uploadSuccess)),
         );
       case Failure(:final message):
+        if (message == AppStrings.networkOfflineError) {
+          await ref
+              .read(uploadQueueProvider.notifier)
+              .enqueue(
+                photo: photo,
+                subjectId: _selectedSubjectId,
+                subjectName: _selectedSubjectName,
+                note: _noteController.text.trim(),
+                lastError: message,
+              );
+          if (!mounted) return;
+          setState(() {
+            _isBusy = false;
+            _photo = null;
+            _noteController.clear();
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text(AppStrings.queuedOfflineMessage)),
+          );
+          return;
+        }
         setState(() {
           _isBusy = false;
           _errorMessage = message;
@@ -106,9 +129,24 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
     }
   }
 
+  Future<void> _retryAll() async {
+    setState(() => _isBusy = true);
+    final sent = await ref.read(uploadQueueProvider.notifier).retryAll();
+    if (!mounted) return;
+    setState(() => _isBusy = false);
+    if (sent > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Uploaded $sent queued photo(s).')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final submissionsAsync = ref.watch(mySubmissionsProvider);
+    final queuedItems =
+        ref.watch(uploadQueueProvider).asData?.value ??
+        const <QueuedSubmission>[];
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.uploadTitle)),
@@ -198,7 +236,10 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
                   SubjectPicker(
                     selectedSubjectId: _selectedSubjectId,
                     onSelected: (subject) {
-                      setState(() => _selectedSubjectId = subject.id);
+                      setState(() {
+                        _selectedSubjectId = subject.id;
+                        _selectedSubjectName = subject.name;
+                      });
                     },
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -222,6 +263,73 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
                 ],
               ),
             ),
+            if (queuedItems.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xl),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${AppStrings.queuedOfflineTitle} (${queuedItems.length})',
+                      style: AppTextStyles.title,
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _isBusy ? null : _retryAll,
+                    icon: const Icon(Icons.sync_rounded),
+                    label: const Text(AppStrings.retryAllButton),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              for (final item in queuedItems) ...[
+                GameCard(
+                  accentColor: AppColors.flame,
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.cloud_off_rounded,
+                        color: AppColors.flame,
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.subjectName ?? AppStrings.selectSubjectLabel,
+                              style: AppTextStyles.subtitle,
+                            ),
+                            if (item.note != null && item.note!.isNotEmpty)
+                              Text(item.note!, style: AppTextStyles.caption),
+                          ],
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _isBusy
+                            ? null
+                            : () => ref
+                                  .read(uploadQueueProvider.notifier)
+                                  .retryItem(item),
+                        child: const Text(AppStrings.retryButton),
+                      ),
+                      IconButton(
+                        tooltip: AppStrings.discardButton,
+                        onPressed: _isBusy
+                            ? null
+                            : () => ref
+                                  .read(uploadQueueProvider.notifier)
+                                  .discard(item.id),
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          color: AppColors.textMid,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+            ],
             const SizedBox(height: AppSpacing.xl),
             const Text(
               AppStrings.recentSubmissionsTitle,

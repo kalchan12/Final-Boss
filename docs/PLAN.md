@@ -53,7 +53,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 
 ## Phase 3 — Polish and reliability
 1. [x] Animations, haptics, optional sounds, reduce-motion support
-2. [ ] Offline handling: cached Home, queued photo uploads with retry
+2. [x] Offline handling: cached Home, queued photo uploads with retry
 3. [ ] Skeleton loaders, empty/error states everywhere
 4. [ ] Mentor-written question bank (MCQ) + practice mode that gives XP (tables from `DATABASE.md` section 3)
 5. [ ] Performance check on a low-end Android phone

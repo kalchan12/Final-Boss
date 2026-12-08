@@ -1,7 +1,9 @@
+import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/submissions/data/image_processor.dart';
 import 'package:final_boss/features/submissions/data/submissions_repository.dart';
+import 'package:final_boss/features/submissions/data/upload_queue.dart';
 import 'package:final_boss/features/submissions/domain/submission.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -10,12 +12,101 @@ final imageProcessorProvider = Provider<ImageProcessor>(
   (ref) => DefaultImageProcessor(),
 );
 
+final uploadQueueStoreProvider = Provider<UploadQueueStore>(
+  (ref) => LocalUploadQueueStore(),
+);
+
 final submissionsRepositoryProvider = Provider<SubmissionsRepository>((ref) {
   if (!SupabaseBootstrap.isInitialized) {
     return const UnconfiguredSubmissionsRepository();
   }
   return SupabaseSubmissionsRepository(Supabase.instance.client);
 });
+
+class UploadQueueController extends AsyncNotifier<List<QueuedSubmission>> {
+  @override
+  Future<List<QueuedSubmission>> build() {
+    return ref.read(uploadQueueStoreProvider).loadQueue();
+  }
+
+  Future<QueuedSubmission> enqueue({
+    required ProcessedPhoto photo,
+    String? subjectId,
+    String? subjectName,
+    String? note,
+    String? lastError,
+  }) async {
+    final store = ref.read(uploadQueueStoreProvider);
+    final entry = await store.enqueue(
+      photo: photo,
+      subjectId: subjectId,
+      subjectName: subjectName,
+      note: note,
+      lastError: lastError,
+    );
+    if (ref.mounted) {
+      final current = state.asData?.value ?? const <QueuedSubmission>[];
+      state = AsyncData([...current, entry]);
+    }
+    return entry;
+  }
+
+  Future<Result<Submission>> retryItem(QueuedSubmission item) async {
+    final store = ref.read(uploadQueueStoreProvider);
+    final bytes = await store.readPhotoBytes(item.id);
+    if (bytes == null) {
+      await store.remove(item.id);
+      if (ref.mounted) {
+        final current = state.asData?.value ?? const <QueuedSubmission>[];
+        state = AsyncData(current.where((e) => e.id != item.id).toList());
+      }
+      return const Failure(AppStrings.uploadError);
+    }
+
+    final result = await ref
+        .read(mySubmissionsProvider.notifier)
+        .submitWork(
+          photo: ProcessedPhoto(bytes: bytes, sha256Hex: item.imageHash),
+          subjectId: item.subjectId,
+          note: item.note,
+        );
+
+    if (!ref.mounted) return result;
+
+    if (result is Success<Submission>) {
+      await store.remove(item.id);
+      final current = state.asData?.value ?? const <QueuedSubmission>[];
+      state = AsyncData(current.where((e) => e.id != item.id).toList());
+    }
+    return result;
+  }
+
+  Future<int> retryAll() async {
+    final items = List<QueuedSubmission>.from(
+      state.asData?.value ?? const <QueuedSubmission>[],
+    );
+    var succeeded = 0;
+    for (final item in items) {
+      final res = await retryItem(item);
+      if (res is Success<Submission>) {
+        succeeded++;
+      }
+    }
+    return succeeded;
+  }
+
+  Future<void> discard(String queueId) async {
+    await ref.read(uploadQueueStoreProvider).remove(queueId);
+    if (!ref.mounted) return;
+    final current = state.asData?.value ?? const <QueuedSubmission>[];
+    state = AsyncData(current.where((e) => e.id != queueId).toList());
+  }
+}
+
+final uploadQueueProvider =
+    AsyncNotifierProvider<UploadQueueController, List<QueuedSubmission>>(
+      UploadQueueController.new,
+    );
 
 class MySubmissionsController extends AsyncNotifier<List<Submission>> {
   @override
