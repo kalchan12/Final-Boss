@@ -3,6 +3,7 @@ import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/home/presentation/home_providers.dart';
+import 'package:final_boss/features/profile/domain/level_titles.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/quest_score_card.dart';
@@ -44,7 +45,27 @@ class ProfileScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(summary.nickname, style: AppTextStyles.display),
+                    Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          summary.nickname,
+                          style: AppTextStyles.display,
+                        ),
+                      ),
+                      Chip(
+                        label: Text(
+                          LevelTitles.titleForLevel(summary.level),
+                          style: AppTextStyles.caption.copyWith(
+                            color: AppColors.xpGold,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        backgroundColor: AppColors.xpGold.withValues(alpha: 0.16),
+                        side: BorderSide.none,
+                      ),
+                    ],
+                  ),
                     if (profile != null) ...[
                       const SizedBox(height: AppSpacing.xs),
                       Text(profile.displayName, style: AppTextStyles.caption),

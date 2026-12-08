@@ -3,11 +3,13 @@ import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/features/checkin/domain/checkin_models.dart';
+import 'package:final_boss/features/profile/domain/level_titles.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 /// Celebration dialog shown after completing a study session.
 class RewardPopup extends StatefulWidget {
@@ -96,11 +98,27 @@ class _RewardPopupState extends State<RewardPopup> {
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   s.levelUp
-                      ? '${AppStrings.levelUpBanner} ${AppStrings.levelPrefix} ${s.level}!'
+                      ? '${AppStrings.levelUpBanner} ${AppStrings.levelPrefix} ${s.level}'
                       : AppStrings.sessionCompleteTitle,
                   style: AppTextStyles.title,
                   textAlign: TextAlign.center,
                 ),
+                if (s.levelUp) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Chip(
+                    label: Text(
+                      'Rank: ${LevelTitles.titleForLevel(s.level)}',
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppColors.xpGold,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    backgroundColor: AppColors.xpGold.withValues(alpha: 0.18),
+                    side: BorderSide.none,
+                  )
+                      .animate(target: reduceMotion ? 0 : 1)
+                      .scale(duration: 350.ms, curve: Curves.easeOutBack),
+                ],
                 const SizedBox(height: AppSpacing.md),
                 TweenAnimationBuilder<int>(
                   tween: IntTween(begin: 0, end: s.xpGained),
