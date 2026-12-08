@@ -7,6 +7,7 @@ import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/auth/presentation/login_screen.dart';
 import 'package:final_boss/features/checkin/presentation/study_session_screen.dart';
 import 'package:final_boss/features/game_lock/presentation/game_lock_overlay_screen.dart';
+import 'package:final_boss/features/game_lock/presentation/game_lock_setup_screen.dart';
 import 'package:final_boss/features/home/presentation/student_home_screen.dart';
 import 'package:final_boss/features/mentor/presentation/add_student_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_dashboard_screen.dart';
@@ -39,6 +40,7 @@ class AppRoutes {
   static const String studentUpload = '/student/upload';
   static const String studentPractice = '/student/practice';
   static const String studentGameLock = '/student/game-lock';
+  static const String studentGameLockSetup = '/student/game-lock-setup';
 
   static const String mentorDashboard = '/mentor/dashboard';
   static const String mentorReview = '/mentor/review';
@@ -119,6 +121,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.studentGameLock,
         builder: (context, state) => const GameLockOverlayScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.studentGameLockSetup,
+        builder: (context, state) => const GameLockSetupScreen(),
       ),
       GoRoute(
         path: AppRoutes.mentorQuestions,

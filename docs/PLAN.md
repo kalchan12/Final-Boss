@@ -64,7 +64,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 2. [x] Lock overlay with the daily question (answer validated in app; fallback code from mentor)
 3. [x] Local "unlocked until midnight" state + sync with Supabase
 4. [x] Device admin for uninstall protection; parent PIN
-5. [ ] Battery-optimization exemption and autostart guide for Tecno/Infinix/Itel
+5. [x] Battery-optimization exemption and autostart guide for Tecno/Infinix/Itel
 6. [ ] Privacy review against `SECURITY.md` section 9
 
 ## Later (do not build now)

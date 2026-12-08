@@ -141,6 +141,31 @@ class ProfileScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             GameCard(
+              accentColor: AppColors.info,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    AppStrings.gameLockSetupTitle,
+                    style: AppTextStyles.subtitle,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  const Text(
+                    AppStrings.gameLockSetupProfileSubtitle,
+                    style: AppTextStyles.caption,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  OutlinedButton.icon(
+                    onPressed: () =>
+                        context.push(AppRoutes.studentGameLockSetup),
+                    icon: const Icon(Icons.shield_rounded),
+                    label: const Text(AppStrings.gameLockOpenSetupButton),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            GameCard(
               child: SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
                 value: soundEnabled,

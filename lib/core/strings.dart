@@ -397,6 +397,41 @@ class AppStrings {
   static const String gameLockIssueFallbackButton = 'Issue 24h Fallback Code';
   static const String gameLockFallbackCodeDialogTitle =
       'One-Time Fallback Unlock Code';
+  static const String gameLockSetupTitle = 'Study Lock (Parent Setup)';
+  static const String gameLockSetupProfileSubtitle =
+      'Optional parent-approved app lock with daily study question.';
+  static const String gameLockOpenSetupButton = 'Open Parent Setup';
+  static const String gameLockPrivacyNotice =
+      'For parent-owned phones only, with a parent/guardian present. '
+      'Study Lock reads ONLY the active app package name and never reads text, messages, or keystrokes.';
+  static const String gameLockPinTitle = 'Parent PIN (Saved Only On Phone)';
+  static const String gameLockPinSetHint = 'Enter 4-8 digits';
+  static const String gameLockPinSaveButton = 'Save Parent PIN';
+  static const String gameLockPinInvalidError =
+      'PIN must be 4 to 8 numbers (digits only).';
+  static const String gameLockPinSavedMessage = 'Parent PIN saved on device.';
+  static const String gameLockEnableSwitchTitle = 'Enable Study Lock';
+  static const String gameLockSelectAppsTitle = 'Select Games & Apps to Lock';
+  static const String gameLockNoAppsFound =
+      'Open on an Android phone to pick installed apps.';
+  static const String gameLockPermissionsTitle = 'Android Protection Steps';
+  static const String gameLockAccessibilityStep =
+      '1. Turn on Final Boss Accessibility Service';
+  static const String gameLockDeviceAdminStep =
+      '2. Turn on Device Admin (uninstall protection)';
+  static const String gameLockBatteryStep =
+      '3. Disable Battery Optimization ("Don\'t optimize")';
+  static const String gameLockTecnoGuideTitle =
+      'Tecno / Infinix / Itel Autostart Guide';
+  static const String gameLockTecnoGuideBody =
+      'On HiOS / XOS / itel OS phones:\n'
+      '• Open Phone Master -> Toolbox -> Auto-start management -> Enable Final Boss.\n'
+      '• Phone Master -> Battery Lab -> Power-saving management -> Set Final Boss to "Don\'t restrict".\n'
+      '• In Recent Apps, pull down (or tap lock icon) on Final Boss so Android keeps it running.';
+  static const String gameLockEnterPinToTurnOff =
+      'Enter Parent PIN to turn off Study Lock';
+  static const String gameLockPinWrongError = 'Incorrect Parent PIN.';
+  static const String gameLockConfirmPinButton = 'Confirm PIN';
 
   // Shared widget labels
   static const String levelPrefix = 'LVL';
