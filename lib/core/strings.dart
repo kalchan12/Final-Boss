@@ -51,6 +51,7 @@ class AppStrings {
   static const String navDashboard = 'Dashboard';
   static const String navReview = 'Review';
   static const String navStudents = 'Students';
+  static const String navSettings = 'Settings';
 
   // Placeholder screen copy
   static const String studentHomeTitle = 'Student HUD';
@@ -289,6 +290,18 @@ class AppStrings {
   static const String badgesTitle = 'Badges';
   static const String badgeLockedLabel = 'Locked';
   static const String loadBadgesError = 'Could not load badges right now.';
+
+  // Weekly Prizes & Mentor Settings (Phase 2)
+  static const String mentorSettingsTitle = 'Mentor Settings';
+  static const String weeklyPrizeTitle = 'This Week\'s Prize';
+  static const String prizeTitleLabel = 'Prize title';
+  static const String prizeTitleHint = 'e.g. Weekend Treat or Book';
+  static const String savePrizeButton = 'Save Weekly Prize';
+  static const String prizeSavedMessage = 'Weekly prize saved!';
+  static const String announceWinnerTitle = 'Announce Weekly Winner';
+  static const String winnerBannerPrefix = 'Winner gets:';
+  static const String winnerAnnouncedPrefix = 'Weekly Winner:';
+  static const String savePrizeError = 'Could not save prize right now.';
 
   // Shared widget labels
   static const String levelPrefix = 'LVL';

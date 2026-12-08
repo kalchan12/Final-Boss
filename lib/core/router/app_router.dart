@@ -10,6 +10,7 @@ import 'package:final_boss/features/home/presentation/student_home_screen.dart';
 import 'package:final_boss/features/mentor/presentation/add_student_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_dashboard_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_review_screen.dart';
+import 'package:final_boss/features/mentor/presentation/mentor_settings_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_student_detail_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_students_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_subjects_screen.dart';
@@ -37,6 +38,7 @@ class AppRoutes {
   static const String mentorDashboard = '/mentor/dashboard';
   static const String mentorReview = '/mentor/review';
   static const String mentorStudents = '/mentor/students';
+  static const String mentorSettings = '/mentor/settings';
   static const String mentorAddStudent = '/mentor/students/add';
   static const String mentorSubjects = '/mentor/students/subjects';
   static const String mentorStudentDetail = '/mentor/student';
@@ -190,6 +192,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.mentorSettings,
+                builder: (context, state) => const MentorSettingsScreen(),
+              ),
+            ],
+          ),
         ],
       ),
     ],
@@ -292,6 +302,11 @@ class _MentorShell extends StatelessWidget {
             icon: Icon(Icons.groups_outlined),
             selectedIcon: Icon(Icons.groups_rounded),
             label: AppStrings.navStudents,
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings_rounded),
+            label: AppStrings.navSettings,
           ),
         ],
       ),

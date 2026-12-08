@@ -103,6 +103,13 @@ class ArenaScreen extends ConsumerWidget {
                   child: ListView(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     children: [
+                      if (data.prize != null) ...[
+                        _WeeklyPrizeBanner(
+                          prize: data.prize!,
+                          weekEnd: data.weekEnd,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
                       if (data.entries.length >= 2) ...[
                         RivalryCard(entries: data.entries),
                         const SizedBox(height: AppSpacing.lg),
@@ -115,6 +122,61 @@ class ArenaScreen extends ConsumerWidget {
                   ),
                 );
               },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WeeklyPrizeBanner extends StatelessWidget {
+  const _WeeklyPrizeBanner({
+    required this.prize,
+    this.weekEnd,
+  });
+
+  final WeeklyPrize prize;
+  final String? weekEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasWinner = prize.winnerNickname != null;
+    final accent = hasWinner ? AppColors.success : AppColors.xpGold;
+
+    return GameCard(
+      accentColor: accent,
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: accent.withValues(alpha: 0.18),
+            child: Icon(
+              hasWinner ? Icons.celebration_rounded : Icons.card_giftcard_rounded,
+              color: accent,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  hasWinner
+                      ? '${AppStrings.winnerAnnouncedPrefix} @${prize.winnerNickname}'
+                      : '${AppStrings.winnerBannerPrefix} ${prize.title}',
+                  style: AppTextStyles.subtitle,
+                ),
+                if (hasWinner)
+                  Text(
+                    'Prize: ${prize.title}',
+                    style: AppTextStyles.caption,
+                  )
+                else if (weekEnd != null)
+                  Text(
+                    'Ends $weekEnd',
+                    style: AppTextStyles.caption,
+                  ),
+              ],
             ),
           ),
         ],

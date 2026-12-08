@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 2 (Make it addictive) — Task 6 of 10 complete
+- **Phase:** 2 (Make it addictive) — Task 7 of 10 complete
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 2, Task 7 — Weekly prizes table + mentor prize setting + winner banner
+- **Next action:** Phase 2, Task 8 — Double-XP window (mentor toggle)
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -56,13 +56,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 2, Task 4 (Daily Quests & Mystery Chest):** Added `supabase/migrations/0011_phase2_daily_quests.sql` (`sync_daily_quests` + `open_daily_chest` RPCs + updated `get_home_summary`), `DailyQuest`, `QuestsRepository`, `QuestTile`, and `MysteryChestCard`; 31 tests pass, `flutter analyze` clean
 - **Phase 2, Task 5 (Levels & Titles):** Added `supabase/migrations/0012_phase2_level_titles.sql` (`level_title`), `LevelTitles`, rank chip on `ProfileScreen`, and rank celebration in `RewardPopup`; 33 tests pass, `flutter analyze` clean
 - **Phase 2, Task 6 (Starter Badges):** Added `supabase/migrations/0013_phase2_badges.sql` (seeded 8 starter badges excluding Night Owl, `evaluate_badges` hooked into `award_xp`, `get_badges` RPC), `BadgeItem`, `BadgesGrid` on `ProfileScreen`; 34 tests pass, `flutter analyze` clean
+- **Phase 2, Task 7 (Weekly Prizes):** Added `supabase/migrations/0014_phase2_weekly_prizes.sql` (`set_weekly_prize`, `award_weekly_prize`, updated `get_leaderboard`), `WeeklyPrize` banner in `ArenaScreen`, and `MentorSettingsScreen` tab; 37 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 2, Task 7: Weekly prizes table + mentor prize setting + winner banner
-2. Phase 2, Task 8: Double-XP window (mentor toggle)
+1. Phase 2, Task 8: Double-XP window (mentor toggle)
+2. Phase 2, Task 9: Local notifications (study reminders, streak-at-risk, quiet hours 21:30–06:30, max 2/day)
 
 ## Decisions log
 | Date | Decision | Why |
