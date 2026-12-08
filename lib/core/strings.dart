@@ -177,6 +177,29 @@ class AppStrings {
   static const String examCountdownPrefix = 'Exam in';
   static const String examCountdownDays = 'days';
 
+  // Submissions
+  static const String uploadTitle = 'Upload Worksheet';
+  static const String uploadPrivacyNote =
+      'Only photograph your solved worksheet. Do not include faces or personal info.';
+  static const String takePhotoButton = 'Camera';
+  static const String pickGalleryButton = 'Gallery';
+  static const String noteLabel = 'Note (optional)';
+  static const String noteHint = 'e.g. Solved exercises 1-10';
+  static const String submitWorkButton = 'Send to Mentor';
+  static const String submittingWork = 'Uploading...';
+  static const String uploadSuccess = 'Sent! Waiting for mentor approval.';
+  static const String photoRequiredError = 'Pick or take a worksheet photo first.';
+  static const String photoTooLargeError = 'Photo is over 5 MB. Try a clearer crop.';
+  static const String uploadError = 'Could not upload photo. Try again.';
+  static const String loadSubmissionsError =
+      'Could not load your submissions. Try again.';
+  static const String recentSubmissionsTitle = 'Your Submissions';
+  static const String noSubmissionsYet = 'No uploads yet.';
+  static const String statusPending = 'Pending';
+  static const String statusApproved = 'Approved';
+  static const String statusRejected = 'Rejected';
+  static const String tryAgainButton = 'Try Again';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';

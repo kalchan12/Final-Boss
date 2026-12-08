@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 1 (Core loop MVP) — Task 8 complete (8 of 13 done)
+- **Phase:** 1 (Core loop MVP) — Task 9 complete (9 of 13 done)
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 1, Task 9 — Submissions (compress, strip EXIF, upload, `submit_work`)
+- **Next action:** Phase 1, Task 10 — Mentor review queue (`review_submission`)
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -40,13 +40,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 1, Tasks 5 & 7 (XP, Check-in & Streak RPCs):** Added `supabase/migrations/0002_phase1_rpcs.sql` (code-only) implementing `cfg_num`, `level_for_xp`, `xp_for_level`, internal `award_xp` (dedupe, double-XP window, 100 auto-XP cap), `sync_streak` (auto-freezes, conversion XP), `start_check_in` (-10/+30 min window), and `complete_check_in` (80% server-elapsed check, max 3 XP blocks/day, +5 first-block bonus, milestone freezes)
 - **Phase 1, Task 6 (Study Session & RewardPopup):** Added `CheckInRepository`, `StudySessionScreen` (server-synced countdown ring, Done disabled until 80% time passes), and `RewardPopup` (confetti, XP count-up, level-up & freeze banners); 17 tests pass, `flutter analyze` clean
 - **Phase 1, Task 8 (Home HUD):** Added `supabase/migrations/0003_phase1_home_rpc.sql` (`get_home_summary` calling `sync_streak`), cache-first `SupabaseHomeRepository` (`SharedPreferences`), `CountdownPill`, `OfflineBanner`, and full `StudentHomeScreen`; 20 tests pass, `flutter analyze` clean
+- **Phase 1, Task 9 (Submissions):** Added `supabase/migrations/0004_phase1_submit_work.sql` (`submit_work` RPC with 20/day cap & duplicate `image_hash` check), `ImageProcessor` (max 1600px, quality 85, EXIF stripped, SHA-256), private bucket upload, and `UploadWorkScreen` + history; 22 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 1, Task 9: Submissions (compress, strip EXIF, upload to private bucket, `submit_work`)
-2. Phase 1, Task 10: Mentor review queue (`review_submission`)
+1. Phase 1, Task 10: Mentor review queue (view image, approve/reject, bonus XP, feedback; `review_submission`)
+2. Phase 1, Task 11: Arena (`get_leaderboard` week + all-time, rivalry card)
 
 ## Decisions log
 | Date | Decision | Why |

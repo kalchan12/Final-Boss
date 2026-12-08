@@ -14,6 +14,7 @@ import 'package:final_boss/features/mentor/presentation/mentor_students_screen.d
 import 'package:final_boss/features/mentor/presentation/mentor_subjects_screen.dart';
 import 'package:final_boss/features/plan/presentation/plan_screen.dart';
 import 'package:final_boss/features/profile/presentation/profile_screen.dart';
+import 'package:final_boss/features/submissions/presentation/upload_work_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -30,6 +31,7 @@ class AppRoutes {
   static const String studentArena = '/student/arena';
   static const String studentProfile = '/student/profile';
   static const String studentSession = '/student/session';
+  static const String studentUpload = '/student/upload';
 
   static const String mentorDashboard = '/mentor/dashboard';
   static const String mentorReview = '/mentor/review';
@@ -95,6 +97,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final args = state.extra as StudySessionArgs;
           return StudySessionScreen(args: args);
         },
+      ),
+      GoRoute(
+        path: AppRoutes.studentUpload,
+        builder: (context, state) => const UploadWorkScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

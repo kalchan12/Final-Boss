@@ -29,7 +29,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 6. [x] Study session screen (timer, 80% rule) + `RewardPopup`
 7. [x] Streaks with freezes and conversion XP (see `GAMIFICATION.md`)
 8. [x] Home HUD: level, XP bar, streak, today's blocks (cache first)
-9. [ ] Submissions: compress, strip EXIF, upload to private bucket, `submit_work`
+9. [x] Submissions: compress, strip EXIF, upload to private bucket, `submit_work`
 10. [ ] Mentor review queue: view image, approve/reject, bonus XP, feedback; `review_submission`
 11. [ ] Arena: `get_leaderboard` (week + all-time), rivalry card
 12. [ ] Mentor dashboard: per-student overview via `get_mentor_overview`

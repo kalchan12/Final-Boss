@@ -63,13 +63,13 @@ class StudentHomeScreen extends ConsumerWidget {
           : FloatingActionButton.extended(
               onPressed: hudState.isOffline
                   ? null
-                  : () {
-                      // Wired to Upload Work screen in Task 9.
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(AppStrings.uploadWorkFab),
-                        ),
-                      );
+                  : () async {
+                      await context.push<void>(AppRoutes.studentUpload);
+                      if (context.mounted) {
+                        await ref
+                            .read(homeControllerProvider.notifier)
+                            .refresh();
+                      }
                     },
               backgroundColor: hudState.isOffline
                   ? AppColors.surfaceHigh
