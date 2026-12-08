@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 3 (Polish and reliability) — Task 2 of 6 complete
+- **Phase:** 3 (Polish and reliability) — Task 3 of 6 complete
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 3, Task 3 — Skeleton loaders, empty/error states everywhere
+- **Next action:** Phase 3, Task 4 — Mentor-written question bank (MCQ) + practice mode that gives XP
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -73,12 +73,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 
 - **Phase 3, Task 2 (Offline queued uploads):** Added `LocalUploadQueueStore` (`path_provider` + `SharedPreferences`), `UploadQueueController`, auto-queueing on offline error in `UploadWorkScreen` with Retry / Retry All / Discard actions, and enabled offline Upload Work FAB on Home; 44 tests pass, `flutter analyze` clean
 
+- **Phase 3, Task 3 (Skeletons & Error States):** Added `SkeletonBox` / `SkeletonCard` / `SkeletonList` and `ErrorState` widgets, replaced raw spinners/inline errors across Student & Mentor screens, disabled silent auto-retry on `mentorStudentsProvider`, and added widget tests; 47 tests pass, `flutter analyze` clean
+
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 3, Task 3: Skeleton loaders, empty/error states everywhere
-2. Phase 3, Task 4: Mentor-written question bank (MCQ) + practice mode that gives XP
+1. Phase 3, Task 4: Mentor-written question bank (MCQ) + practice mode that gives XP
+2. Phase 3, Task 5: Performance check on a low-end Android phone
 
 ## Decisions log
 | Date | Decision | Why |

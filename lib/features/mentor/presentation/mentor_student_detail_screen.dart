@@ -13,8 +13,11 @@ import 'package:final_boss/features/mentor/presentation/student_detail_charts.da
 import 'package:final_boss/features/profile/domain/quest_score.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
+import 'package:final_boss/shared/widgets/empty_state.dart';
+import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/quest_score_card.dart';
+import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -85,21 +88,17 @@ class MentorStudentDetailScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
             scoreAsync.when(
-              loading: () => const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              ),
-              error: (_, _) => GameCard(
-                accentColor: AppColors.danger,
-                child: const Text(
-                  AppStrings.loadQuestScoreError,
-                  style: AppTextStyles.caption,
-                ),
+              loading: () => const SkeletonCard(lines: 4),
+              error: (_, _) => ErrorState(
+                message: AppStrings.loadQuestScoreError,
+                onRetry: () =>
+                    ref.invalidate(studentQuestScoreProvider(studentId)),
               ),
               data: (score) => QuestScoreCard(score: score),
             ),
             const SizedBox(height: AppSpacing.lg),
             detailAsync.when(
-              loading: () => const SizedBox.shrink(),
+              loading: () => const SkeletonCard(lines: 3),
               error: (_, _) => const SizedBox.shrink(),
               data: (detail) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -128,33 +127,19 @@ class MentorStudentDetailScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             mocksAsync.when(
-              loading: () => const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              ),
-              error: (_, _) => GameCard(
-                accentColor: AppColors.danger,
-                child: Column(
-                  children: [
-                    const Text(
-                      AppStrings.loadMockTestsError,
-                      style: AppTextStyles.caption,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    BigButton(
-                      label: AppStrings.retryButton,
-                      onPressed: () =>
-                          ref.invalidate(studentMockTestsProvider(studentId)),
-                    ),
-                  ],
-                ),
+              loading: () => const SkeletonCard(lines: 2),
+              error: (_, _) => ErrorState(
+                message: AppStrings.loadMockTestsError,
+                onRetry: () =>
+                    ref.invalidate(studentMockTestsProvider(studentId)),
               ),
               data: (mocks) {
                 if (mocks.isEmpty) {
-                  return const GameCard(
-                    child: Text(
-                      AppStrings.noMockTestsYet,
-                      style: AppTextStyles.caption,
-                    ),
+                  return const EmptyState(
+                    icon: Icons.assessment_rounded,
+                    title: AppStrings.mockTestsTitle,
+                    subtitle: AppStrings.noMockTestsYet,
+                    accentColor: AppColors.info,
                   );
                 }
 

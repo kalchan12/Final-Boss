@@ -6,7 +6,9 @@ import 'package:final_boss/features/mentor/domain/mentor_student_models.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_student_providers.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
+import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -36,38 +38,14 @@ class MentorStudentsScreen extends ConsumerWidget {
         ],
       ),
       body: studentsAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
-        ),
+        loading: () => const SkeletonList(itemCount: 3, linesPerCard: 2),
         error: (_, _) => Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Center(
-            child: GameCard(
-              accentColor: AppColors.danger,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.cloud_off_rounded,
-                    size: 40,
-                    color: AppColors.danger,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  const Text(
-                    AppStrings.loadStudentsError,
-                    style: AppTextStyles.body,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  BigButton(
-                    label: AppStrings.retryButton,
-                    icon: Icons.refresh_rounded,
-                    onPressed: () {
-                      ref.read(mentorStudentsProvider.notifier).refresh();
-                    },
-                  ),
-                ],
-              ),
+            child: ErrorState(
+              message: AppStrings.loadStudentsError,
+              onRetry: () =>
+                  ref.read(mentorStudentsProvider.notifier).refresh(),
             ),
           ),
         ),

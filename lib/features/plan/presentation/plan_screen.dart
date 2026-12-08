@@ -8,9 +8,10 @@ import 'package:final_boss/features/plan/presentation/plan_providers.dart';
 import 'package:final_boss/features/plan/presentation/study_block_editor_sheet.dart';
 import 'package:final_boss/features/subjects/domain/subject.dart';
 import 'package:final_boss/features/subjects/presentation/subject_providers.dart';
-import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
+import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -99,30 +100,14 @@ class PlanScreen extends ConsumerWidget {
             ),
           Expanded(
             child: blocksAsync.when(
-              loading: () => const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              ),
+              loading: () => const SkeletonList(itemCount: 3, linesPerCard: 2),
               error: (_, _) => Padding(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Center(
-                  child: GameCard(
-                    accentColor: AppColors.danger,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          AppStrings.loadPlanError,
-                          style: AppTextStyles.body,
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        BigButton(
-                          label: AppStrings.retryButton,
-                          onPressed: () =>
-                              ref.read(planWeekProvider.notifier).refresh(),
-                        ),
-                      ],
-                    ),
+                  child: ErrorState(
+                    message: AppStrings.loadPlanError,
+                    onRetry: () =>
+                        ref.read(planWeekProvider.notifier).refresh(),
                   ),
                 ),
               ),

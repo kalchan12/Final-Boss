@@ -8,7 +8,10 @@ import 'package:final_boss/features/submissions/data/upload_queue.dart';
 import 'package:final_boss/features/submissions/domain/submission.dart';
 import 'package:final_boss/features/submissions/presentation/submissions_providers.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
+import 'package:final_boss/shared/widgets/empty_state.dart';
+import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -337,18 +340,19 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
             ),
             const SizedBox(height: AppSpacing.md),
             submissionsAsync.when(
-              loading: () => const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              ),
-              error: (_, _) => Text(
-                AppStrings.loadSubmissionsError,
-                style: AppTextStyles.caption.copyWith(color: AppColors.danger),
+              loading: () => const SkeletonCard(lines: 3),
+              error: (_, _) => ErrorState(
+                message: AppStrings.loadSubmissionsError,
+                onRetry: () =>
+                    ref.read(mySubmissionsProvider.notifier).refresh(),
               ),
               data: (items) {
                 if (items.isEmpty) {
-                  return const Text(
-                    AppStrings.noSubmissionsYet,
-                    style: AppTextStyles.caption,
+                  return const EmptyState(
+                    icon: Icons.photo_library_rounded,
+                    title: AppStrings.recentSubmissionsTitle,
+                    subtitle: AppStrings.noSubmissionsYet,
+                    accentColor: AppColors.info,
                   );
                 }
 

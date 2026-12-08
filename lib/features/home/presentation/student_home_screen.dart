@@ -13,10 +13,12 @@ import 'package:final_boss/features/quests/presentation/mystery_chest_card.dart'
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/countdown_pill.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
+import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/offline_banner.dart';
 import 'package:final_boss/shared/widgets/quest_tile.dart';
 import 'package:final_boss/shared/widgets/reward_popup.dart';
+import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
 import 'package:final_boss/shared/widgets/xp_bar.dart';
 import 'package:flutter/material.dart';
@@ -90,33 +92,16 @@ class StudentHomeScreen extends ConsumerWidget {
     final summary = hudState.summary;
 
     if (summary == null && hudState.isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
-      );
+      return const SkeletonList(itemCount: 4, linesPerCard: 3);
     }
 
     if (summary == null) {
       return Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Center(
-          child: GameCard(
-            accentColor: AppColors.danger,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  hudState.errorMessage ?? AppStrings.loadHomeError,
-                  style: AppTextStyles.body,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                BigButton(
-                  label: AppStrings.retryButton,
-                  onPressed: () =>
-                      ref.read(homeControllerProvider.notifier).refresh(),
-                ),
-              ],
-            ),
+          child: ErrorState(
+            message: hudState.errorMessage ?? AppStrings.loadHomeError,
+            onRetry: () => ref.read(homeControllerProvider.notifier).refresh(),
           ),
         ),
       );

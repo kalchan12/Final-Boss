@@ -52,4 +52,5 @@ class MentorStudentsController extends AsyncNotifier<List<StudentSummary>> {
 final mentorStudentsProvider =
     AsyncNotifierProvider<MentorStudentsController, List<StudentSummary>>(
       MentorStudentsController.new,
+      retry: (_, _) => null,
     );

@@ -7,8 +7,10 @@ import 'package:final_boss/features/home/presentation/home_providers.dart';
 import 'package:final_boss/features/profile/domain/level_titles.dart';
 import 'package:final_boss/features/profile/presentation/badges_grid.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
+import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/quest_score_card.dart';
+import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
 import 'package:final_boss/shared/widgets/xp_bar.dart';
 import 'package:flutter/material.dart';
@@ -97,26 +99,16 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.lg),
             ],
             questScoreAsync.when(
-              loading: () => const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(AppSpacing.lg),
-                  child: CircularProgressIndicator(color: AppColors.primary),
-                ),
-              ),
-              error: (_, _) => GameCard(
-                accentColor: AppColors.danger,
-                child: Text(
-                  AppStrings.loadQuestScoreError,
-                  style: AppTextStyles.caption.copyWith(
-                    color: AppColors.danger,
-                  ),
-                ),
+              loading: () => const SkeletonCard(lines: 4),
+              error: (_, _) => ErrorState(
+                message: AppStrings.loadQuestScoreError,
+                onRetry: () => ref.invalidate(questScoreProvider),
               ),
               data: (score) => QuestScoreCard(score: score),
             ),
             const SizedBox(height: AppSpacing.lg),
             badgesAsync.when(
-              loading: () => const SizedBox.shrink(),
+              loading: () => const SkeletonCard(lines: 2),
               error: (_, _) => const SizedBox.shrink(),
               data: (badges) => BadgesGrid(badges: badges),
             ),

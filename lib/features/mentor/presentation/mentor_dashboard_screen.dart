@@ -7,7 +7,9 @@ import 'package:final_boss/features/mentor/domain/mentor_overview_models.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_dashboard_providers.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
+import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,30 +36,14 @@ class MentorDashboardScreen extends ConsumerWidget {
         ],
       ),
       body: overviewAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
-        ),
+        loading: () => const SkeletonList(itemCount: 3, linesPerCard: 3),
         error: (_, _) => Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Center(
-            child: GameCard(
-              accentColor: AppColors.danger,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    AppStrings.loadDashboardError,
-                    style: AppTextStyles.body,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  BigButton(
-                    label: AppStrings.retryButton,
-                    onPressed: () =>
-                        ref.read(mentorDashboardProvider.notifier).refresh(),
-                  ),
-                ],
-              ),
+            child: ErrorState(
+              message: AppStrings.loadDashboardError,
+              onRetry: () =>
+                  ref.read(mentorDashboardProvider.notifier).refresh(),
             ),
           ),
         ),
