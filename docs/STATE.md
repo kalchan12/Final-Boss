@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 4 (Game lock) — Task 5 of 6 complete
+- **Phase:** 4 (Game lock) — COMPLETE (All Phases 0–4 built)
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 4, Task 6 — Privacy review against `SECURITY.md` section 9
+- **Next action:** Connect live Supabase project (`supabase/migrations/0001`–`0018`), verify on Android device (`flutter run --profile`), and revisit open final-stage rules with owner (per-student weekly submission target across different schools + exact exam date)
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -35,7 +35,7 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
   17. `supabase/migrations/0017_phase3_question_bank.sql`
   18. `supabase/migrations/0018_phase4_game_lock.sql`
   19. Deploy Edge Function `supabase/functions/create-student/index.ts` and turn **OFF** public email sign-ups in Supabase Auth settings.
-  20. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql` to verify RLS and RPG rules (rolls back automatically).
+  20. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql` and `supabase/tests/0002_phase3_and_phase4_rls_test.sql` to verify RLS and RPG rules (roll back automatically).
 
 ## Done
 - Updated project docs (`AGENT.md`, `ARCHITECTURE.md`, `MASTER_PROMPT.md`, `PLAN.md`, `STATE.md`) to use the app name **Final Boss**
@@ -87,12 +87,13 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 4, Task 3 (Midnight Unlock & Supabase Sync):** Added `supabase/migrations/0018_phase4_game_lock.sql` (code-only `game_lock_settings` with RLS, `get_game_lock_settings`, `sync_game_lock_settings` capping `unlocked_until` at student end-of-day, and 24h fallback code RPCs), `GameLockRepository`, bidirectional sync in `GameLockController`, mentor read-only status + fallback-code card in `MentorStudentDetailScreen`, and 2 unit tests; 57 tests pass, `flutter analyze` clean
 - **Phase 4, Task 4 (Device Admin & Parent PIN):** Added `FinalBossDeviceAdminReceiver` + `device_admin_policies.xml` (uninstall protection only, removal guide added to `docs/RELEASE.md`), `ParentPinStore` (salted SHA-256 stored on device so sign-out cannot wipe it), `disableBlockerWithPin` removing Device Admin + disabling lock, and 2 tests; 59 tests pass, `flutter analyze` clean
 - **Phase 4, Task 5 (Battery Exemption & Tecno/Infinix/Itel Autostart Setup):** Added `GameLockSetupScreen` (`/student/game-lock-setup`, linked from `ProfileScreen`) with parent privacy notice, PIN configuration, installed-app checklist, Accessibility/Device Admin/Battery Optimization shortcuts, Tecno/Infinix/Itel Phone Master checklist, and widget test; 60 tests pass, `flutter analyze` clean
+- **Phase 4, Task 6 (Privacy Review & Phase 3/4 SQL Tests):** Verified `SECURITY.md` section 9 compliance (`canRetrieveWindowContent="false"`, empty `<device-admin />`, ongoing notification, hashed device-only PIN, no analytics/ads SDKs), added `supabase/tests/0002_phase3_and_phase4_rls_test.sql` and `test/features/game_lock/privacy_review_test.dart`; 61 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 4, Task 6: Privacy review against `SECURITY.md` section 9
+1. **Final-stage owner sync:** Create/link Supabase project, apply migrations `0001`–`0018` + `create-student` Edge Function, run SQL test scripts, test on Android phone, and finalize open decisions (weekly submission target per student across two schools & exact exam countdown date).
 
 ## Decisions log
 | Date | Decision | Why |
@@ -134,3 +135,4 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 
 ## Security log
 - 2026-12-08: Created `0001_init.sql` with RLS enabled on every table, private `submissions` bucket (5 MB, JPEG/PNG), and `image_hash` deduplication. No secrets committed.
+- 2026-12-08: Verified Phase 4 Game Lock against `SECURITY.md` section 9 (`canRetrieveWindowContent="false"`, `TYPE_WINDOW_STATE_CHANGED` only, empty `<device-admin />` uninstall guard, ongoing notification, salted SHA-256 device-only Parent PIN, `allowBackup="false"`, `usesCleartextTraffic="false"`, zero analytics/ads SDKs); automated via `privacy_review_test.dart`.
