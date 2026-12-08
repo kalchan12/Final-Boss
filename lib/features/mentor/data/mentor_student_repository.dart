@@ -1,0 +1,100 @@
+import 'dart:io';
+
+import 'package:final_boss/core/strings.dart';
+import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/mentor/domain/mentor_student_models.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Contract for managing the mentor's students.
+abstract class MentorStudentRepository {
+  Future<Result<List<StudentSummary>>> fetchStudents();
+
+  Future<Result<StudentSummary>> createStudent(CreateStudentInput input);
+}
+
+/// Supabase-backed repository calling `profiles` and the `create-student` Edge Function.
+class SupabaseMentorStudentRepository implements MentorStudentRepository {
+  SupabaseMentorStudentRepository(this._client);
+
+  final SupabaseClient _client;
+
+  @override
+  Future<Result<List<StudentSummary>>> fetchStudents() async {
+    final user = _client.auth.currentUser;
+    if (user == null) {
+      return const Failure(AppStrings.authGenericError);
+    }
+
+    try {
+      final rows = await _client
+          .from('profiles')
+          .select('id, display_name, nickname, avatar_key, timezone')
+          .eq('role', 'student')
+          .eq('mentor_id', user.id)
+          .order('created_at', ascending: true);
+
+      final students = rows.map(StudentSummary.fromJson).toList();
+      return Success(students);
+    } catch (error) {
+      return Failure(_mapError(error, fallback: AppStrings.loadStudentsError));
+    }
+  }
+
+  @override
+  Future<Result<StudentSummary>> createStudent(CreateStudentInput input) async {
+    try {
+      final response = await _client.functions.invoke(
+        'create-student',
+        body: input.toJson(),
+      );
+
+      final data = response.data;
+      if (data is Map<String, dynamic>) {
+        final serverError = data['error'];
+        if (serverError is String && serverError.isNotEmpty) {
+          return Failure(serverError);
+        }
+        final studentJson = data['student'];
+        if (studentJson is Map<String, dynamic>) {
+          return Success(StudentSummary.fromJson(studentJson));
+        }
+      }
+
+      return const Failure(AppStrings.createStudentError);
+    } catch (error) {
+      return Failure(_mapError(error, fallback: AppStrings.createStudentError));
+    }
+  }
+
+  String _mapError(Object error, {required String fallback}) {
+    if (error is SocketException) {
+      return AppStrings.networkOfflineError;
+    }
+    if (error is FunctionException) {
+      final details = error.details;
+      if (details is Map && details['error'] is String) {
+        return details['error'] as String;
+      }
+      return fallback;
+    }
+    if (error is PostgrestException) {
+      return fallback;
+    }
+    return fallback;
+  }
+}
+
+/// Used when Supabase environment keys are not provided via `--dart-define`.
+class UnconfiguredMentorStudentRepository implements MentorStudentRepository {
+  const UnconfiguredMentorStudentRepository();
+
+  @override
+  Future<Result<List<StudentSummary>>> fetchStudents() async {
+    return const Success([]);
+  }
+
+  @override
+  Future<Result<StudentSummary>> createStudent(CreateStudentInput input) async {
+    return const Failure(AppStrings.supabaseMissing);
+  }
+}

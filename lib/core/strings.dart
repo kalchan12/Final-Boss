@@ -73,8 +73,29 @@ class AppStrings {
   static const String mentorReviewSubtitle =
       'Worksheet photo approval and bonus XP come in Phase 1.';
   static const String mentorStudentsTitle = 'Students';
+  static const String mentorStudentsEmptyTitle = 'No students yet';
   static const String mentorStudentsSubtitle =
-      'Create accounts, manage subjects, and check details here.';
+      'Add your two 11th-grade students so they can log in and start studying.';
+  static const String addStudentButton = 'Add Student';
+  static const String addStudentTitle = 'Create Student Account';
+  static const String addStudentSubtitle =
+      'Only mentors can create accounts. Share the email and password privately.';
+  static const String displayNameLabel = 'Full Name (only you see this)';
+  static const String displayNameHint = 'e.g. Abebe Kebede';
+  static const String displayNameError = 'Enter at least 2 characters.';
+  static const String nicknameLabel = 'Leaderboard Nickname (public in Arena)';
+  static const String nicknameHint = 'e.g. FlashAbebe';
+  static const String nicknameError = 'Nickname must be 2 to 24 characters.';
+  static const String createStudentSubmit = 'Create Student';
+  static const String creatingStudent = 'Creating account...';
+  static const String studentCreatedSuccess = 'Student account created.';
+  static const String loadStudentsError =
+      'Could not load students right now. Pull or tap retry.';
+  static const String createStudentError =
+      'Could not create the student account. Try again.';
+  static const String retryButton = 'Retry';
+  static const String examCountdownNote =
+      'Default exam countdown starts at 50 days (you can change it later).';
 
   // Shared widget labels
   static const String levelPrefix = 'LVL';

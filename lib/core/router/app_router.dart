@@ -6,6 +6,7 @@ import 'package:final_boss/features/auth/domain/user_profile.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/auth/presentation/login_screen.dart';
 import 'package:final_boss/features/home/presentation/student_home_screen.dart';
+import 'package:final_boss/features/mentor/presentation/add_student_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_dashboard_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_review_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_students_screen.dart';
@@ -30,6 +31,7 @@ class AppRoutes {
   static const String mentorDashboard = '/mentor/dashboard';
   static const String mentorReview = '/mentor/review';
   static const String mentorStudents = '/mentor/students';
+  static const String mentorAddStudent = '/mentor/students/add';
 }
 
 class _RouterNotifier extends ChangeNotifier {
@@ -148,6 +150,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.mentorStudents,
                 builder: (context, state) => const MentorStudentsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'add',
+                    builder: (context, state) => const AddStudentScreen(),
+                  ),
+                ],
               ),
             ],
           ),

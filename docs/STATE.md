@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 1 (Core loop MVP) — Task 1 (Auth) complete
+- **Phase:** 1 (Core loop MVP) — Task 2 of 13 complete
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 1, Task 2 — Edge Function `create-student` and mentor "Add student" screen
+- **Next action:** Phase 1, Task 3 — Subjects (mentor creates; students pick)
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -34,13 +34,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - Passed `flutter analyze` (0 issues) and widget smoke tests (`test/widget_test.dart`)
 - Moved all agent and project spec files into `docs/` (`docs/AGENT.md`, `docs/STATE.md`, etc.)
 - **Phase 1, Task 1 (Auth):** Added `UserProfile` model, `SupabaseAuthRepository` (reads `profiles.role`, clears `SharedPreferences` on sign-out, maps friendly errors), `AuthController`, email/password `LoginScreen` (no public sign-up, 8-char password check), and real `go_router` role redirect + `/splash` bootstrap; 6 tests pass, `flutter analyze` clean
+- **Phase 1, Task 2 (Create Student):** Added `supabase/functions/create-student/index.ts` (code-only; verifies mentor JWT, creates auth user + `profiles` + `student_settings` + `streaks` with rollback), `MentorStudentRepository`, `MentorStudentsScreen`, and `AddStudentScreen` (default 50-day exam date); 10 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 1, Task 2: Edge Function `create-student`; mentor "Add student" screen
-2. Phase 1, Task 3: Subjects (mentor creates; students pick)
+1. Phase 1, Task 3: Subjects (mentor creates; students pick)
+2. Phase 1, Task 4: Plan (create/edit/delete study blocks, weekly repeat 4 weeks, week view)
 
 ## Decisions log
 | Date | Decision | Why |
@@ -61,6 +62,7 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 | 2026-12-08 | Default exam countdown placeholder: 50 days (adjustable by mentor) | Exact exam date not set yet (~1.5 months away) |
 | 2026-12-08 | Weekly prize is decided and announced by mentor | Matches owner's tutoring workflow |
 | 2026-12-08 | Keep `weekly_submission_target` default (`3`) for now; mentor decides fairness across different school paces | Owner gives custom questions too; revisit submission target rules at final stage |
+| 2026-12-08 | Write Supabase SQL and Edge Functions as code-only files first; deploy & integrate after client side is built and Supabase project is created | Matches owner's workflow preference |
 
 ## Open questions (agent: add here instead of guessing)
 - [x] App display name -> **Final Boss**

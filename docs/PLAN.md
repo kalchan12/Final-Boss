@@ -22,7 +22,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 
 ## Phase 1 — Core loop (MVP)
 1. [x] Auth: login screen, session handling, role redirect
-2. [ ] Edge Function `create-student`; mentor "Add student" screen
+2. [x] Edge Function `create-student`; mentor "Add student" screen
 3. [ ] Subjects (mentor creates; students pick)
 4. [ ] Plan: create/edit/delete study blocks, weekly repeat (4 weeks), week view
 5. [ ] RPCs: `start_check_in`, `complete_check_in`, `award_xp`, `sync_streak`, `level_for_xp`
