@@ -200,6 +200,25 @@ class AppStrings {
   static const String statusRejected = 'Rejected';
   static const String tryAgainButton = 'Try Again';
 
+  // Mentor Review Queue
+  static const String reviewQueueEmptyTitle = 'All caught up!';
+  static const String reviewQueueEmptySubtitle =
+      'No pending worksheet photos to review right now.';
+  static const String approveButton = 'Approve';
+  static const String rejectButton = 'Reject';
+  static const String bonusXpLabel = 'Bonus XP';
+  static const String feedbackLabel = 'Feedback for student';
+  static const String feedbackHint = 'Optional note or correction';
+  static const List<String> quickFeedbackChips = [
+    'Great work',
+    'Unclear photo',
+    'Redo question 3',
+  ];
+  static const String loadReviewError =
+      'Could not load pending reviews. Try again.';
+  static const String reviewActionError =
+      'Could not save review right now. Try again.';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';
