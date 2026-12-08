@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:final_boss/core/notifications/study_notification_service.dart';
 import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
@@ -80,6 +83,9 @@ class HomeController extends Notifier<HomeHudState> {
     switch (result) {
       case Success(:final data):
         state = HomeHudState(summary: data, isLoading: false, isOffline: false);
+        unawaited(
+          ref.read(studyNotificationServiceProvider).syncDailyReminders(data),
+        );
       case Failure(:final message):
         state = state.copyWith(
           isLoading: false,

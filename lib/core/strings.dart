@@ -309,6 +309,13 @@ class AppStrings {
       'Doubles automatic and verified XP for both students for 48 hours.';
   static const String doubleXpActiveBadge = '2X XP ACTIVE';
 
+  // Local Notifications (Phase 2)
+  static const String notifChannelName = 'Study Reminders';
+  static const String notifChannelDesc =
+      'Friendly study block and streak reminders.';
+  static const String notifBlockTitle = 'Time to study!';
+  static const String notifStreakTitle = 'Keep your streak alive!';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';
