@@ -33,7 +33,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 10. [x] Mentor review queue: view image, approve/reject, bonus XP, feedback; `review_submission`
 11. [x] Arena: `get_leaderboard` (week + all-time), rivalry card
 12. [x] Mentor dashboard: per-student overview via `get_mentor_overview`
-13. [ ] SQL tests for streaks, freezes, conversion, dedupe, RLS isolation, check-in rules
+13. [x] SQL tests for streaks, freezes, conversion, dedupe, RLS isolation, check-in rules
 
 **Done when:** both students and the mentor can complete a full day on real phones: plan → study → check in → upload → mentor approves → XP and leaderboard update, with no client-side XP logic.
 

@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 1 (Core loop MVP) — Task 12 complete (12 of 13 done)
+- **Phase:** 1 (Core loop MVP) — complete (13 of 13 tasks done; Supabase code-only until project is created)
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Phase 1, Task 13 — SQL tests for streaks, freezes, conversion, dedupe, RLS isolation, check-in rules
+- **Next action:** Owner reviews Phase 1 summary and says `"start Phase 2"` (or creates Supabase project to integrate & test live)
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -15,11 +15,16 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - Supabase project: (dev project ref — not yet linked; no keys here)
 - Test devices: (pending Android device/emulator test)
 - How to run: `flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...`
-- How to apply migrations:
-  1. Open your Supabase project dashboard -> **SQL Editor** -> **New query**.
-  2. Copy and paste the contents of `supabase/migrations/0001_init.sql` and click **Run**.
-  3. (Alternative with Supabase CLI): run `supabase link --project-ref <your-dev-ref>` then `supabase db push`.
-  4. In Supabase Dashboard -> **Authentication** -> **Providers** -> **Email**, turn **OFF** "Allow new users to sign up" (public sign-ups must stay disabled per `SECURITY.md`).
+- How to apply migrations (when Supabase project is ready, run in order in **SQL Editor** or `supabase db push`):
+  1. `supabase/migrations/0001_init.sql`
+  2. `supabase/migrations/0002_phase1_rpcs.sql`
+  3. `supabase/migrations/0003_phase1_home_rpc.sql`
+  4. `supabase/migrations/0004_phase1_submit_work.sql`
+  5. `supabase/migrations/0005_phase1_review_submission.sql`
+  6. `supabase/migrations/0006_phase1_leaderboard.sql`
+  7. `supabase/migrations/0007_phase1_mentor_overview.sql`
+  8. Deploy Edge Function `supabase/functions/create-student/index.ts` and turn **OFF** public email sign-ups in Supabase Auth settings.
+  9. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql` to verify RLS and RPG rules (rolls back automatically).
 
 ## Done
 - Updated project docs (`AGENT.md`, `ARCHITECTURE.md`, `MASTER_PROMPT.md`, `PLAN.md`, `STATE.md`) to use the app name **Final Boss**
@@ -44,12 +49,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 1, Task 10 (Mentor Review Queue):** Added `supabase/migrations/0005_phase1_review_submission.sql` (`review_submission` RPC awarding 20 + 0–30 bonus XP), `MentorReviewRepository` (60s signed URLs), and `MentorReviewScreen` (pinch-zoom, bonus slider, quick chips, auto-advance); 23 tests pass, `flutter analyze` clean
 - **Phase 1, Task 11 (Arena):** Added `supabase/migrations/0006_phase1_leaderboard.sql` (`get_leaderboard` RPC with Monday–Sunday week in `Africa/Addis_Ababa`, privacy-safe nicknames/avatars, tie-breaks), `ArenaRepository`, `RivalryCard`, and `ArenaScreen`; 24 tests pass, `flutter analyze` clean
 - **Phase 1, Task 12 (Mentor Dashboard):** Added `supabase/migrations/0007_phase1_mentor_overview.sql` (`get_mentor_overview` RPC), `MentorDashboardRepository`, and `MentorDashboardScreen` (Quest Score, streak, weekly XP, last active, pending review dot); 26 tests pass, `flutter analyze` clean
+- **Phase 1, Task 13 (SQL Tests & Profile Stats):** Added `supabase/tests/0001_phase1_rls_and_rpcs_test.sql` (level math, RLS isolation, no client XP writes, dedupe, auto-XP cap, freezes & conversion XP, check-in window & 80% rule, duplicate `image_hash`, mentor isolation) and wired student stats into `ProfileScreen`
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 1, Task 13: SQL tests (`supabase/tests/`) for streaks, freezes, conversion, dedupe, RLS isolation, check-in rules
+1. Phase 2 — Make it addictive (Quest Score, exam sprint, mock tests, daily quests + mystery chest, badges, prizes, double-XP toggle, local notifications, mentor student detail) — wait for owner `"start Phase 2"`
+2. Supabase project creation & live integration test when owner is ready
 
 ## Decisions log
 | Date | Decision | Why |
