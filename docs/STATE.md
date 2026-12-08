@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 1 (Core loop MVP) — complete (13 of 13 tasks done; Supabase code-only until project is created)
+- **Phase:** 2 (Make it addictive) — Task 1 of 10 complete
 - **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Owner reviews Phase 1 summary and says `"start Phase 2"` (or creates Supabase project to integrate & test live)
+- **Next action:** Phase 2, Task 2 — Exam countdown + "Final Sprint" mode
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -50,13 +50,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 1, Task 11 (Arena):** Added `supabase/migrations/0006_phase1_leaderboard.sql` (`get_leaderboard` RPC with Monday–Sunday week in `Africa/Addis_Ababa`, privacy-safe nicknames/avatars, tie-breaks), `ArenaRepository`, `RivalryCard`, and `ArenaScreen`; 24 tests pass, `flutter analyze` clean
 - **Phase 1, Task 12 (Mentor Dashboard):** Added `supabase/migrations/0007_phase1_mentor_overview.sql` (`get_mentor_overview` RPC), `MentorDashboardRepository`, and `MentorDashboardScreen` (Quest Score, streak, weekly XP, last active, pending review dot); 26 tests pass, `flutter analyze` clean
 - **Phase 1, Task 13 (SQL Tests & Profile Stats):** Added `supabase/tests/0001_phase1_rls_and_rpcs_test.sql` (level math, RLS isolation, no client XP writes, dedupe, auto-XP cap, freezes & conversion XP, check-in window & 80% rule, duplicate `image_hash`, mentor isolation) and wired student stats into `ProfileScreen`
+- **Phase 2, Task 1 (Quest Score):** Added `supabase/migrations/0008_phase2_quest_score.sql` (`get_quest_score` RPC with Effort/Readiness/tip), `QuestScore` model, `ProfileRepository`, `QuestScoreCard` two-segment ring widget, and wired into `ProfileScreen`; 28 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 2 — Make it addictive (Quest Score, exam sprint, mock tests, daily quests + mystery chest, badges, prizes, double-XP toggle, local notifications, mentor student detail) — wait for owner `"start Phase 2"`
-2. Supabase project creation & live integration test when owner is ready
+1. Phase 2, Task 2: Exam countdown + "Final Sprint" mode
+2. Phase 2, Task 3: Mock tests (mentor enters score) + boss bonus XP
 
 ## Decisions log
 | Date | Decision | Why |

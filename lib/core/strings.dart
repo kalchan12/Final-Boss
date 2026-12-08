@@ -241,6 +241,16 @@ class AppStrings {
   static const String lastActiveLabel = 'Last active';
   static const String neverActiveLabel = 'Not active yet';
 
+  // Quest Score & Profile (Phase 2)
+  static const String effortLabel = 'Effort';
+  static const String readinessLabel = 'Readiness';
+  static const String consistencyLabel = 'Consistency';
+  static const String streakPtsLabel = 'Streak';
+  static const String workPtsLabel = 'Work';
+  static const String questScoreLocked = 'Final record locked';
+  static const String loadQuestScoreError =
+      'Could not load Quest Score right now.';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';

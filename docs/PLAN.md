@@ -38,7 +38,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 **Done when:** both students and the mentor can complete a full day on real phones: plan → study → check in → upload → mentor approves → XP and leaderboard update, with no client-side XP logic.
 
 ## Phase 2 — Make it addictive (the good kind)
-1. [ ] Quest Score (`get_quest_score`) with Effort and Readiness parts + tip line
+1. [x] Quest Score (`get_quest_score`) with Effort and Readiness parts + tip line
 2. [ ] Exam countdown + "Final Sprint" mode
 3. [ ] Mock tests (mentor enters score) + boss bonus XP
 4. [ ] Daily quests (3) + mystery chest

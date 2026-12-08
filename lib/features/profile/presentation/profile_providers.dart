@@ -1,0 +1,39 @@
+import 'package:final_boss/core/supabase/client.dart';
+import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/profile/data/profile_repository.dart';
+import 'package:final_boss/features/profile/domain/quest_score.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
+  if (!SupabaseBootstrap.isInitialized) {
+    return const UnconfiguredProfileRepository();
+  }
+  return SupabaseProfileRepository(Supabase.instance.client);
+});
+
+class QuestScoreController extends AsyncNotifier<QuestScore> {
+  @override
+  Future<QuestScore> build() => _load();
+
+  Future<QuestScore> _load() async {
+    final repo = ref.read(profileRepositoryProvider);
+    final result = await repo.fetchQuestScore();
+    switch (result) {
+      case Success(:final data):
+        return data;
+      case Failure(:final message):
+        throw Exception(message);
+    }
+  }
+
+  Future<void> refresh() async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(_load);
+  }
+}
+
+final questScoreProvider =
+    AsyncNotifierProvider<QuestScoreController, QuestScore>(
+      QuestScoreController.new,
+    );
