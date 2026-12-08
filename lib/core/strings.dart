@@ -230,6 +230,17 @@ class AppStrings {
   static const String rivalryTitle = 'Head-to-Head';
   static const String arenaYouBadge = 'YOU';
 
+  // Mentor Dashboard
+  static const String mentorDashboardEmptyTitle = 'No students yet';
+  static const String mentorDashboardEmptySubtitle =
+      'Add your students in the Students tab to track streaks and Quest Scores.';
+  static const String loadDashboardError =
+      'Could not load the mentor dashboard right now.';
+  static const String questScoreLabel = 'Quest Score';
+  static const String xpThisWeekLabel = 'this week';
+  static const String lastActiveLabel = 'Last active';
+  static const String neverActiveLabel = 'Not active yet';
+
   // Shared widget labels
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';
