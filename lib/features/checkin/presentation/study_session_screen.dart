@@ -10,6 +10,7 @@ import 'package:final_boss/features/checkin/presentation/checkin_providers.dart'
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/reward_popup.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,10 +35,7 @@ class StudySessionArgs {
 
 /// Full-screen study timer enforcing the server-synced 80% completion rule.
 class StudySessionScreen extends ConsumerStatefulWidget {
-  const StudySessionScreen({
-    super.key,
-    required this.args,
-  });
+  const StudySessionScreen({super.key, required this.args});
 
   final StudySessionArgs args;
 
@@ -151,7 +149,8 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen>
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.sessionTitle)),
       body: SafeArea(
-        child: Padding(
+        child: ResponsiveCenter(
+          maxWidth: AppBreakpoints.formMaxWidth,
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: _buildBody(accent),
         ),

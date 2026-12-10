@@ -170,7 +170,10 @@ void main() {
     expect(find.text('IT'), findsOneWidget);
 
     // Delete IT and confirm it disappears
-    await tester.tap(find.byIcon(Icons.delete_outline_rounded).last);
+    final deleteLast = find.byIcon(Icons.delete_outline_rounded).last;
+    await tester.ensureVisible(deleteLast);
+    await tester.pumpAndSettle();
+    await tester.tap(deleteLast);
     await tester.pumpAndSettle();
     expect(find.text('IT'), findsNothing);
   });

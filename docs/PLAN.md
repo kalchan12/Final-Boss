@@ -73,7 +73,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 3. [x] StudySession resume timer sync, MysteryChest double-tap guard, cross-tab XP/badge refresh, and auth-ready game-lock check
 
 ## Phase 6 — Responsive phone, foldable & tablet layouts
-1. [ ] Adaptive NavigationRail (>= 600dp) & max-width content framing across Student and Mentor shells
+1. [x] Adaptive NavigationRail (>= 600dp) & max-width content framing across Student and Mentor shells
 2. [ ] Multi-column tablet views (Home HUD, Profile, Arena, Mentor Dashboard, Mentor Review side-by-side) + tablet viewport tests
 
 ## Phase 7 — Nice-to-have student & mentor features

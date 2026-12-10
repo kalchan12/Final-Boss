@@ -5,6 +5,7 @@ import 'package:final_boss/features/game_lock/domain/game_lock_models.dart';
 import 'package:final_boss/features/game_lock/presentation/game_lock_providers.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -167,189 +168,193 @@ class _GameLockSetupScreenState extends ConsumerState<GameLockSetupScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.gameLockSetupTitle)),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        children: [
-          GameCard(
-            accentColor: AppColors.info,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.shield_rounded, color: AppColors.info),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    AppStrings.gameLockPrivacyNotice,
-                    style: AppTextStyles.caption,
+      body: ResponsiveCenter(
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          children: [
+            GameCard(
+              accentColor: AppColors.info,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.shield_rounded, color: AppColors.info),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Text(
+                      AppStrings.gameLockPrivacyNotice,
+                      style: AppTextStyles.caption,
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          GameCard(
-            accentColor: AppColors.primary,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  AppStrings.gameLockPinTitle,
-                  style: AppTextStyles.subtitle,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  _hasPin ? 'PIN configured' : 'Set a PIN before enabling lock',
-                  style: AppTextStyles.caption.copyWith(
-                    color: _hasPin ? AppColors.success : AppColors.xpGold,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                TextField(
-                  controller: _pinCtrl,
-                  obscureText: true,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: AppStrings.gameLockPinSetHint,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                BigButton(
-                  label: AppStrings.gameLockPinSaveButton,
-                  icon: Icons.pin_rounded,
-                  onPressed: _isBusy ? null : _savePin,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          GameCard(
-            accentColor: status.enabled ? AppColors.flame : AppColors.textMid,
-            child: SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              value: status.enabled,
-              onChanged: _isBusy ? null : _toggleEnabled,
-              title: const Text(
-                AppStrings.gameLockEnableSwitchTitle,
-                style: AppTextStyles.subtitle,
+                ],
               ),
-              subtitle: Text(
-                '${status.blockedPackages.length} apps locked',
-                style: AppTextStyles.caption,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            GameCard(
+              accentColor: AppColors.primary,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    AppStrings.gameLockPinTitle,
+                    style: AppTextStyles.subtitle,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    _hasPin
+                        ? 'PIN configured'
+                        : 'Set a PIN before enabling lock',
+                    style: AppTextStyles.caption.copyWith(
+                      color: _hasPin ? AppColors.success : AppColors.xpGold,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  TextField(
+                    controller: _pinCtrl,
+                    obscureText: true,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: AppStrings.gameLockPinSetHint,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  BigButton(
+                    label: AppStrings.gameLockPinSaveButton,
+                    icon: Icons.pin_rounded,
+                    onPressed: _isBusy ? null : _savePin,
+                  ),
+                ],
               ),
-              activeTrackColor: AppColors.flame,
             ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          GameCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  AppStrings.gameLockPermissionsTitle,
+            const SizedBox(height: AppSpacing.lg),
+            GameCard(
+              accentColor: status.enabled ? AppColors.flame : AppColors.textMid,
+              child: SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                value: status.enabled,
+                onChanged: _isBusy ? null : _toggleEnabled,
+                title: const Text(
+                  AppStrings.gameLockEnableSwitchTitle,
                   style: AppTextStyles.subtitle,
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    AppStrings.gameLockAccessibilityStep,
-                    style: AppTextStyles.body,
-                  ),
-                  trailing: Icon(
-                    status.accessibilityEnabled
-                        ? Icons.check_circle_rounded
-                        : Icons.open_in_new_rounded,
-                    color: status.accessibilityEnabled
-                        ? AppColors.success
-                        : AppColors.primary,
-                  ),
-                  onTap: () => bridge.openAccessibilitySettings(),
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    AppStrings.gameLockDeviceAdminStep,
-                    style: AppTextStyles.body,
-                  ),
-                  trailing: Icon(
-                    status.deviceAdminEnabled
-                        ? Icons.check_circle_rounded
-                        : Icons.open_in_new_rounded,
-                    color: status.deviceAdminEnabled
-                        ? AppColors.success
-                        : AppColors.primary,
-                  ),
-                  onTap: () => bridge.requestDeviceAdmin(),
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text(
-                    AppStrings.gameLockBatteryStep,
-                    style: AppTextStyles.body,
-                  ),
-                  trailing: const Icon(
-                    Icons.battery_saver_rounded,
-                    color: AppColors.primary,
-                  ),
-                  onTap: () => bridge.openBatteryOptimizationSettings(),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          const GameCard(
-            accentColor: AppColors.xpGold,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  AppStrings.gameLockTecnoGuideTitle,
-                  style: AppTextStyles.subtitle,
-                ),
-                SizedBox(height: AppSpacing.sm),
-                Text(
-                  AppStrings.gameLockTecnoGuideBody,
+                subtitle: Text(
+                  '${status.blockedPackages.length} apps locked',
                   style: AppTextStyles.caption,
                 ),
-              ],
+                activeTrackColor: AppColors.flame,
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          GameCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  AppStrings.gameLockSelectAppsTitle,
-                  style: AppTextStyles.subtitle,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                if (_apps.isEmpty)
+            const SizedBox(height: AppSpacing.lg),
+            GameCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                   const Text(
-                    AppStrings.gameLockNoAppsFound,
-                    style: AppTextStyles.caption,
-                  )
-                else
-                  for (final app in _apps)
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      value: status.blockedPackages.contains(app.packageName),
-                      title: Text(app.appName, style: AppTextStyles.body),
-                      subtitle: Text(
-                        app.packageName,
-                        style: AppTextStyles.caption,
-                      ),
-                      onChanged: _isBusy
-                          ? null
-                          : (checked) => _toggleAppPackage(
-                              app.packageName,
-                              checked ?? false,
-                            ),
+                    AppStrings.gameLockPermissionsTitle,
+                    style: AppTextStyles.subtitle,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text(
+                      AppStrings.gameLockAccessibilityStep,
+                      style: AppTextStyles.body,
                     ),
-              ],
+                    trailing: Icon(
+                      status.accessibilityEnabled
+                          ? Icons.check_circle_rounded
+                          : Icons.open_in_new_rounded,
+                      color: status.accessibilityEnabled
+                          ? AppColors.success
+                          : AppColors.primary,
+                    ),
+                    onTap: () => bridge.openAccessibilitySettings(),
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text(
+                      AppStrings.gameLockDeviceAdminStep,
+                      style: AppTextStyles.body,
+                    ),
+                    trailing: Icon(
+                      status.deviceAdminEnabled
+                          ? Icons.check_circle_rounded
+                          : Icons.open_in_new_rounded,
+                      color: status.deviceAdminEnabled
+                          ? AppColors.success
+                          : AppColors.primary,
+                    ),
+                    onTap: () => bridge.requestDeviceAdmin(),
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text(
+                      AppStrings.gameLockBatteryStep,
+                      style: AppTextStyles.body,
+                    ),
+                    trailing: const Icon(
+                      Icons.battery_saver_rounded,
+                      color: AppColors.primary,
+                    ),
+                    onTap: () => bridge.openBatteryOptimizationSettings(),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: AppSpacing.lg),
+            const GameCard(
+              accentColor: AppColors.xpGold,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    AppStrings.gameLockTecnoGuideTitle,
+                    style: AppTextStyles.subtitle,
+                  ),
+                  SizedBox(height: AppSpacing.sm),
+                  Text(
+                    AppStrings.gameLockTecnoGuideBody,
+                    style: AppTextStyles.caption,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            GameCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    AppStrings.gameLockSelectAppsTitle,
+                    style: AppTextStyles.subtitle,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  if (_apps.isEmpty)
+                    const Text(
+                      AppStrings.gameLockNoAppsFound,
+                      style: AppTextStyles.caption,
+                    )
+                  else
+                    for (final app in _apps)
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: status.blockedPackages.contains(app.packageName),
+                        title: Text(app.appName, style: AppTextStyles.body),
+                        subtitle: Text(
+                          app.packageName,
+                          style: AppTextStyles.caption,
+                        ),
+                        onChanged: _isBusy
+                            ? null
+                            : (checked) => _toggleAppPackage(
+                                app.packageName,
+                                checked ?? false,
+                              ),
+                      ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -13,6 +13,7 @@ import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -76,9 +77,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
           _isSubmitting = false;
           _chosenIndex = null;
         });
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -99,237 +99,246 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.practiceTitle)),
-      body: Column(
-        children: [
-          subjectsAsync.maybeWhen(
-            data: (subjects) {
-              if (subjects.isEmpty) return const SizedBox.shrink();
-              return SizedBox(
-                height: 48,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                  ),
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: AppSpacing.sm),
-                      child: ChoiceChip(
-                        label: const Text(AppStrings.allSubjectsFilter),
-                        selected: selectedSubjectId == null,
-                        onSelected: (_) => _selectSubject(null),
-                      ),
+      body: ResponsiveCenter(
+        child: Column(
+          children: [
+            subjectsAsync.maybeWhen(
+              data: (subjects) {
+                if (subjects.isEmpty) return const SizedBox.shrink();
+                return SizedBox(
+                  height: 48,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
                     ),
-                    for (final s in subjects)
+                    children: [
                       Padding(
                         padding: const EdgeInsets.only(right: AppSpacing.sm),
                         child: ChoiceChip(
-                          label: Text(s.name),
-                          selected: selectedSubjectId == s.id,
-                          onSelected: (_) => _selectSubject(s.id),
+                          label: const Text(AppStrings.allSubjectsFilter),
+                          selected: selectedSubjectId == null,
+                          onSelected: (_) => _selectSubject(null),
                         ),
                       ),
-                  ],
-                ),
-              );
-            },
-            orElse: () => const SizedBox.shrink(),
-          ),
-          Expanded(
-            child: questionsAsync.when(
-              loading: () => const SkeletonList(itemCount: 2, linesPerCard: 4),
-              error: (_, _) => Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Center(
-                  child: ErrorState(
-                    message: AppStrings.loadPracticeError,
-                    onRetry: () =>
-                        ref.read(practiceQuestionsProvider.notifier).refresh(),
+                      for (final s in subjects)
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.sm),
+                          child: ChoiceChip(
+                            label: Text(s.name),
+                            selected: selectedSubjectId == s.id,
+                            onSelected: (_) => _selectSubject(s.id),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+              orElse: () => const SizedBox.shrink(),
+            ),
+            Expanded(
+              child: questionsAsync.when(
+                loading: () =>
+                    const SkeletonList(itemCount: 2, linesPerCard: 4),
+                error: (_, _) => Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Center(
+                    child: ErrorState(
+                      message: AppStrings.loadPracticeError,
+                      onRetry: () => ref
+                          .read(practiceQuestionsProvider.notifier)
+                          .refresh(),
+                    ),
                   ),
                 ),
-              ),
-              data: (questions) {
-                if (questions.isEmpty) {
-                  return const Padding(
-                    padding: EdgeInsets.all(AppSpacing.lg),
-                    child: Center(
-                      child: EmptyState(
-                        icon: Icons.quiz_rounded,
-                        title: AppStrings.practiceEmptyTitle,
-                        subtitle: AppStrings.practiceEmptySubtitle,
-                        accentColor: AppColors.primary,
-                      ),
-                    ),
-                  );
-                }
-
-                final safeIndex = _index % questions.length;
-                final q = questions[safeIndex];
-                final subjectColor = q.subjectColor != null
-                    ? AppColors.fromSubjectHex(q.subjectColor!)
-                    : AppColors.primary;
-                final outcome = _outcome;
-
-                return ListView(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  children: [
-                    Row(
-                      children: [
-                        if (q.subjectName != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md,
-                              vertical: AppSpacing.xs,
-                            ),
-                            decoration: BoxDecoration(
-                              color: subjectColor.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.chip,
-                              ),
-                            ),
-                            child: Text(
-                              q.subjectName!,
-                              style: AppTextStyles.caption.copyWith(
-                                color: subjectColor,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        const Spacer(),
-                        if (q.alreadyCorrect)
-                          Container(
-                            margin: const EdgeInsets.only(right: AppSpacing.sm),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.sm,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.success.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.chip,
-                              ),
-                            ),
-                            child: Text(
-                              AppStrings.alreadyMasteredTag,
-                              style: AppTextStyles.caption.copyWith(
-                                color: AppColors.success,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        Text(
-                          '${safeIndex + 1} / ${questions.length}',
-                          style: AppTextStyles.caption,
+                data: (questions) {
+                  if (questions.isEmpty) {
+                    return const Padding(
+                      padding: EdgeInsets.all(AppSpacing.lg),
+                      child: Center(
+                        child: EmptyState(
+                          icon: Icons.quiz_rounded,
+                          title: AppStrings.practiceEmptyTitle,
+                          subtitle: AppStrings.practiceEmptySubtitle,
+                          accentColor: AppColors.primary,
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    GameCard(
-                      accentColor: subjectColor,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                      ),
+                    );
+                  }
+
+                  final safeIndex = _index % questions.length;
+                  final q = questions[safeIndex];
+                  final subjectColor = q.subjectColor != null
+                      ? AppColors.fromSubjectHex(q.subjectColor!)
+                      : AppColors.primary;
+                  final outcome = _outcome;
+
+                  return ListView(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    children: [
+                      Row(
                         children: [
-                          Text(q.text, style: AppTextStyles.title),
-                          const SizedBox(height: AppSpacing.lg),
-                          for (var i = 0; i < q.options.length; i++) ...[
-                            _OptionTile(
-                              label: String.fromCharCode(65 + i),
-                              text: q.options[i],
-                              isSelected: _chosenIndex == i,
-                              isCorrect: outcome != null
-                                  ? outcome.correctIndex == i
-                                  : null,
-                              isWrongSelected: outcome != null
-                                  ? (_chosenIndex == i && !outcome.correct)
-                                  : false,
-                              onTap: _isSubmitting || outcome != null
-                                  ? null
-                                  : () => _submitChoice(q, i),
+                          if (q.subjectName != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.md,
+                                vertical: AppSpacing.xs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: subjectColor.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.chip,
+                                ),
+                              ),
+                              child: Text(
+                                q.subjectName!,
+                                style: AppTextStyles.caption.copyWith(
+                                  color: subjectColor,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
-                            const SizedBox(height: AppSpacing.sm),
-                          ],
+                          const Spacer(),
+                          if (q.alreadyCorrect)
+                            Container(
+                              margin: const EdgeInsets.only(
+                                right: AppSpacing.sm,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.sm,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.success.withValues(
+                                  alpha: 0.16,
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.chip,
+                                ),
+                              ),
+                              child: Text(
+                                AppStrings.alreadyMasteredTag,
+                                style: AppTextStyles.caption.copyWith(
+                                  color: AppColors.success,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          Text(
+                            '${safeIndex + 1} / ${questions.length}',
+                            style: AppTextStyles.caption,
+                          ),
                         ],
                       ),
-                    ),
-                    if (outcome != null) ...[
                       const SizedBox(height: AppSpacing.md),
                       GameCard(
-                        accentColor: outcome.correct
-                            ? AppColors.success
-                            : AppColors.danger,
+                        accentColor: subjectColor,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  outcome.correct
-                                      ? Icons.check_circle_rounded
-                                      : Icons.cancel_rounded,
-                                  color: outcome.correct
-                                      ? AppColors.success
-                                      : AppColors.danger,
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Expanded(
-                                  child: Text(
-                                    outcome.correct
-                                        ? AppStrings.correctAnswerBanner
-                                        : AppStrings.wrongAnswerBanner,
-                                    style: AppTextStyles.subtitle.copyWith(
-                                      color: outcome.correct
-                                          ? AppColors.success
-                                          : AppColors.danger,
-                                    ),
-                                  ),
-                                ),
-                                if (outcome.xpGained > 0)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: AppSpacing.sm,
-                                      vertical: AppSpacing.xs,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.xpGold.withValues(
-                                        alpha: 0.2,
-                                      ),
-                                      borderRadius: BorderRadius.circular(
-                                        AppRadius.chip,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      '+${outcome.xpGained} XP',
-                                      style: AppTextStyles.caption.copyWith(
-                                        color: AppColors.xpGold,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            if (outcome.explanation.isNotEmpty) ...[
-                              const SizedBox(height: AppSpacing.sm),
-                              Text(
-                                outcome.explanation,
-                                style: AppTextStyles.body,
+                            Text(q.text, style: AppTextStyles.title),
+                            const SizedBox(height: AppSpacing.lg),
+                            for (var i = 0; i < q.options.length; i++) ...[
+                              _OptionTile(
+                                label: String.fromCharCode(65 + i),
+                                text: q.options[i],
+                                isSelected: _chosenIndex == i,
+                                isCorrect: outcome != null
+                                    ? outcome.correctIndex == i
+                                    : null,
+                                isWrongSelected: outcome != null
+                                    ? (_chosenIndex == i && !outcome.correct)
+                                    : false,
+                                onTap: _isSubmitting || outcome != null
+                                    ? null
+                                    : () => _submitChoice(q, i),
                               ),
+                              const SizedBox(height: AppSpacing.sm),
                             ],
-                            const SizedBox(height: AppSpacing.md),
-                            BigButton(
-                              label: AppStrings.nextQuestionButton,
-                              icon: Icons.arrow_forward_rounded,
-                              onPressed: () => _nextQuestion(questions.length),
-                            ),
                           ],
                         ),
                       ),
+                      if (outcome != null) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        GameCard(
+                          accentColor: outcome.correct
+                              ? AppColors.success
+                              : AppColors.danger,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    outcome.correct
+                                        ? Icons.check_circle_rounded
+                                        : Icons.cancel_rounded,
+                                    color: outcome.correct
+                                        ? AppColors.success
+                                        : AppColors.danger,
+                                  ),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Expanded(
+                                    child: Text(
+                                      outcome.correct
+                                          ? AppStrings.correctAnswerBanner
+                                          : AppStrings.wrongAnswerBanner,
+                                      style: AppTextStyles.subtitle.copyWith(
+                                        color: outcome.correct
+                                            ? AppColors.success
+                                            : AppColors.danger,
+                                      ),
+                                    ),
+                                  ),
+                                  if (outcome.xpGained > 0)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: AppSpacing.sm,
+                                        vertical: AppSpacing.xs,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.xpGold.withValues(
+                                          alpha: 0.2,
+                                        ),
+                                        borderRadius: BorderRadius.circular(
+                                          AppRadius.chip,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        '+${outcome.xpGained} XP',
+                                        style: AppTextStyles.caption.copyWith(
+                                          color: AppColors.xpGold,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              if (outcome.explanation.isNotEmpty) ...[
+                                const SizedBox(height: AppSpacing.sm),
+                                Text(
+                                  outcome.explanation,
+                                  style: AppTextStyles.body,
+                                ),
+                              ],
+                              const SizedBox(height: AppSpacing.md),
+                              BigButton(
+                                label: AppStrings.nextQuestionButton,
+                                icon: Icons.arrow_forward_rounded,
+                                onPressed: () =>
+                                    _nextQuestion(questions.length),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                );
-              },
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

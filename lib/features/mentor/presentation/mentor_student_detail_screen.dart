@@ -19,21 +19,24 @@ import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/quest_score_card.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final studentQuestScoreProvider =
-    FutureProvider.family<QuestScore, String>((ref, studentId) async {
-      final repo = ref.read(profileRepositoryProvider);
-      final result = await repo.fetchQuestScore(studentId: studentId);
-      switch (result) {
-        case Success(:final data):
-          return data;
-        case Failure(:final message):
-          throw Exception(message);
-      }
-    }, retry: (_, _) => null);
+final studentQuestScoreProvider = FutureProvider.family<QuestScore, String>((
+  ref,
+  studentId,
+) async {
+  final repo = ref.read(profileRepositoryProvider);
+  final result = await repo.fetchQuestScore(studentId: studentId);
+  switch (result) {
+    case Success(:final data):
+      return data;
+    case Failure(:final message):
+      throw Exception(message);
+  }
+}, retry: (_, _) => null);
 
 /// Mentor student detail: Quest Score, 14-day adherence heatmap, mock chart,
 /// upcoming schedule, XP history, and exam/baseline settings.
@@ -77,125 +80,128 @@ class MentorStudentDetailScreen extends ConsumerWidget {
     final detailAsync = ref.watch(studentDetailProvider(studentId));
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(studentName ?? AppStrings.studentDetailTitle),
-      ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          ref.invalidate(studentQuestScoreProvider(studentId));
-          ref.invalidate(studentMockTestsProvider(studentId));
-          ref.invalidate(studentDetailProvider(studentId));
-        },
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          children: [
-            scoreAsync.when(
-              loading: () => const SkeletonCard(lines: 4),
-              error: (_, _) => ErrorState(
-                message: AppStrings.loadQuestScoreError,
-                onRetry: () =>
-                    ref.invalidate(studentQuestScoreProvider(studentId)),
-              ),
-              data: (score) => QuestScoreCard(score: score),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            detailAsync.when(
-              loading: () => const SkeletonCard(lines: 3),
-              error: (_, _) => const SizedBox.shrink(),
-              data: (detail) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (detail.adherence14d.isNotEmpty) ...[
-                    AdherenceHeatmapCard(days: detail.adherence14d),
-                    const SizedBox(height: AppSpacing.lg),
-                  ],
-                ],
-              ),
-            ),
-            Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    AppStrings.mockTestsTitle,
-                    style: AppTextStyles.title,
-                  ),
+      appBar: AppBar(title: Text(studentName ?? AppStrings.studentDetailTitle)),
+      body: ResponsiveCenter(
+        child: RefreshIndicator(
+          onRefresh: () async {
+            ref.invalidate(studentQuestScoreProvider(studentId));
+            ref.invalidate(studentMockTestsProvider(studentId));
+            ref.invalidate(studentDetailProvider(studentId));
+          },
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            children: [
+              scoreAsync.when(
+                loading: () => const SkeletonCard(lines: 4),
+                error: (_, _) => ErrorState(
+                  message: AppStrings.loadQuestScoreError,
+                  onRetry: () =>
+                      ref.invalidate(studentQuestScoreProvider(studentId)),
                 ),
-                FilledButton.icon(
-                  onPressed: () => _openAddMock(context, ref),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text(AppStrings.addMockTestButton),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            mocksAsync.when(
-              loading: () => const SkeletonCard(lines: 2),
-              error: (_, _) => ErrorState(
-                message: AppStrings.loadMockTestsError,
-                onRetry: () =>
-                    ref.invalidate(studentMockTestsProvider(studentId)),
+                data: (score) => QuestScoreCard(score: score),
               ),
-              data: (mocks) {
-                if (mocks.isEmpty) {
-                  return const EmptyState(
-                    icon: Icons.assessment_rounded,
-                    title: AppStrings.mockTestsTitle,
-                    subtitle: AppStrings.noMockTestsYet,
-                    accentColor: AppColors.info,
-                  );
-                }
-
-                return Column(
+              const SizedBox(height: AppSpacing.lg),
+              detailAsync.when(
+                loading: () => const SkeletonCard(lines: 3),
+                error: (_, _) => const SizedBox.shrink(),
+                data: (detail) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    MockScoreChartCard(mocks: mocks),
-                    const SizedBox(height: AppSpacing.md),
-                    for (final m in mocks) ...[
-                      GameCard(
-                        accentColor: AppColors.info,
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(m.title, style: AppTextStyles.subtitle),
-                                  Text(
-                                    '${m.takenOn}'
-                                    '${m.subjectName != null ? ' · ${m.subjectName}' : ''}',
-                                    style: AppTextStyles.caption,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Text(
-                              '${m.scorePct.toStringAsFixed(0)}%',
-                              style: AppTextStyles.statNumber.copyWith(
-                                color: AppColors.xpGold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
+                    if (detail.adherence14d.isNotEmpty) ...[
+                      AdherenceHeatmapCard(days: detail.adherence14d),
+                      const SizedBox(height: AppSpacing.lg),
                     ],
                   ],
-                );
-              },
-            ),
-            if (detailAsync.asData?.value case final detail?) ...[
-              const SizedBox(height: AppSpacing.lg),
-              _UpcomingScheduleCard(blocks: detail.upcomingBlocks),
-              const SizedBox(height: AppSpacing.lg),
-              _XpHistoryCard(entries: detail.xpHistory),
-              const SizedBox(height: AppSpacing.lg),
-              _StudentSettingsCard(
-                studentId: studentId,
-                initial: detail.settings,
+                ),
               ),
-              const SizedBox(height: AppSpacing.lg),
-              _MentorGameLockCard(studentId: studentId),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      AppStrings.mockTestsTitle,
+                      style: AppTextStyles.title,
+                    ),
+                  ),
+                  FilledButton.icon(
+                    onPressed: () => _openAddMock(context, ref),
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text(AppStrings.addMockTestButton),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              mocksAsync.when(
+                loading: () => const SkeletonCard(lines: 2),
+                error: (_, _) => ErrorState(
+                  message: AppStrings.loadMockTestsError,
+                  onRetry: () =>
+                      ref.invalidate(studentMockTestsProvider(studentId)),
+                ),
+                data: (mocks) {
+                  if (mocks.isEmpty) {
+                    return const EmptyState(
+                      icon: Icons.assessment_rounded,
+                      title: AppStrings.mockTestsTitle,
+                      subtitle: AppStrings.noMockTestsYet,
+                      accentColor: AppColors.info,
+                    );
+                  }
+
+                  return Column(
+                    children: [
+                      MockScoreChartCard(mocks: mocks),
+                      const SizedBox(height: AppSpacing.md),
+                      for (final m in mocks) ...[
+                        GameCard(
+                          accentColor: AppColors.info,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      m.title,
+                                      style: AppTextStyles.subtitle,
+                                    ),
+                                    Text(
+                                      '${m.takenOn}'
+                                      '${m.subjectName != null ? ' · ${m.subjectName}' : ''}',
+                                      style: AppTextStyles.caption,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Text(
+                                '${m.scorePct.toStringAsFixed(0)}%',
+                                style: AppTextStyles.statNumber.copyWith(
+                                  color: AppColors.xpGold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                    ],
+                  );
+                },
+              ),
+              if (detailAsync.asData?.value case final detail?) ...[
+                const SizedBox(height: AppSpacing.lg),
+                _UpcomingScheduleCard(blocks: detail.upcomingBlocks),
+                const SizedBox(height: AppSpacing.lg),
+                _XpHistoryCard(entries: detail.xpHistory),
+                const SizedBox(height: AppSpacing.lg),
+                _StudentSettingsCard(
+                  studentId: studentId,
+                  initial: detail.settings,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                _MentorGameLockCard(studentId: studentId),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -259,9 +265,8 @@ class _MentorGameLockCardState extends ConsumerState<_MentorGameLockCard> {
           ),
         );
       case Failure(:final message):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -316,7 +321,10 @@ class _UpcomingScheduleCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           if (blocks.isEmpty)
-            const Text(AppStrings.noUpcomingBlocks, style: AppTextStyles.caption)
+            const Text(
+              AppStrings.noUpcomingBlocks,
+              style: AppTextStyles.caption,
+            )
           else
             for (final b in blocks)
               Padding(
@@ -381,10 +389,7 @@ class _XpHistoryCard extends StatelessWidget {
 }
 
 class _StudentSettingsCard extends ConsumerStatefulWidget {
-  const _StudentSettingsCard({
-    required this.studentId,
-    required this.initial,
-  });
+  const _StudentSettingsCard({required this.studentId, required this.initial});
 
   final String studentId;
   final StudentDetailSettings initial;
@@ -457,9 +462,8 @@ class _StudentSettingsCardState extends ConsumerState<_StudentSettingsCard> {
           const SnackBar(content: Text(AppStrings.settingsSavedMessage)),
         );
       case Failure(:final message):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 

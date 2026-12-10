@@ -11,6 +11,7 @@ import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -100,9 +101,9 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
           _photo = null;
           _noteController.clear();
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(AppStrings.uploadSuccess)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text(AppStrings.uploadSuccess)));
       case Failure(:final message):
         if (message == AppStrings.networkOfflineError) {
           await ref
@@ -154,228 +155,236 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.uploadTitle)),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          children: [
-            GameCard(
-              accentColor: AppColors.info,
-              child: Row(
-                children: [
-                  const Icon(Icons.privacy_tip_outlined, color: AppColors.info),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Text(
-                      AppStrings.uploadPrivacyNote,
-                      style: AppTextStyles.caption.copyWith(
-                        color: AppColors.info,
+        child: ResponsiveCenter(
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            children: [
+              GameCard(
+                accentColor: AppColors.info,
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.privacy_tip_outlined,
+                      color: AppColors.info,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Text(
+                        AppStrings.uploadPrivacyNote,
+                        style: AppTextStyles.caption.copyWith(
+                          color: AppColors.info,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            if (_errorMessage != null) ...[
-              GameCard(
-                accentColor: AppColors.danger,
-                child: Text(
-                  _errorMessage!,
-                  style: AppTextStyles.caption.copyWith(color: AppColors.danger),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-            ],
-            GameCard(
-              accentColor: AppColors.primary,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _isBusy
-                              ? null
-                              : () => _pick(ImageSource.camera),
-                          icon: const Icon(Icons.camera_alt_rounded),
-                          label: const Text(AppStrings.takePhotoButton),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _isBusy
-                              ? null
-                              : () => _pick(ImageSource.gallery),
-                          icon: const Icon(Icons.photo_library_rounded),
-                          label: const Text(AppStrings.pickGalleryButton),
-                        ),
-                      ),
-                    ],
+              if (_errorMessage != null) ...[
+                GameCard(
+                  accentColor: AppColors.danger,
+                  child: Text(
+                    _errorMessage!,
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.danger,
+                    ),
                   ),
-                  if (_photo != null) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.button),
-                      child: SizedBox(
-                        height: 180,
-                        child: Image.memory(
-                          _photo!.bytes,
-                          cacheWidth: 800,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => Container(
-                            color: context.palette.surfaceHigh,
-                            alignment: Alignment.center,
-                            child: Icon(
-                              Icons.image_rounded,
-                              size: 48,
-                              color: context.palette.primary,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+              ],
+              GameCard(
+                accentColor: AppColors.primary,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _isBusy
+                                ? null
+                                : () => _pick(ImageSource.camera),
+                            icon: const Icon(Icons.camera_alt_rounded),
+                            label: const Text(AppStrings.takePhotoButton),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _isBusy
+                                ? null
+                                : () => _pick(ImageSource.gallery),
+                            icon: const Icon(Icons.photo_library_rounded),
+                            label: const Text(AppStrings.pickGalleryButton),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_photo != null) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.button),
+                        child: SizedBox(
+                          height: 180,
+                          child: Image.memory(
+                            _photo!.bytes,
+                            cacheWidth: 800,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Container(
+                              color: context.palette.surfaceHigh,
+                              alignment: Alignment.center,
+                              child: Icon(
+                                Icons.image_rounded,
+                                size: 48,
+                                color: context.palette.primary,
+                              ),
                             ),
                           ),
                         ),
                       ),
+                    ],
+                    const SizedBox(height: AppSpacing.md),
+                    SubjectPicker(
+                      selectedSubjectId: _selectedSubjectId,
+                      onSelected: (subject) {
+                        setState(() {
+                          _selectedSubjectId = subject.id;
+                          _selectedSubjectName = subject.name;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextField(
+                      controller: _noteController,
+                      enabled: !_isBusy,
+                      maxLines: 2,
+                      decoration: const InputDecoration(
+                        labelText: AppStrings.noteLabel,
+                        hintText: AppStrings.noteHint,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    BigButton(
+                      label: _isBusy
+                          ? AppStrings.submittingWork
+                          : AppStrings.submitWorkButton,
+                      icon: Icons.cloud_upload_rounded,
+                      onPressed: _isBusy ? null : _submit,
                     ),
                   ],
-                  const SizedBox(height: AppSpacing.md),
-                  SubjectPicker(
-                    selectedSubjectId: _selectedSubjectId,
-                    onSelected: (subject) {
-                      setState(() {
-                        _selectedSubjectId = subject.id;
-                        _selectedSubjectName = subject.name;
-                      });
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextField(
-                    controller: _noteController,
-                    enabled: !_isBusy,
-                    maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: AppStrings.noteLabel,
-                      hintText: AppStrings.noteHint,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  BigButton(
-                    label: _isBusy
-                        ? AppStrings.submittingWork
-                        : AppStrings.submitWorkButton,
-                    icon: Icons.cloud_upload_rounded,
-                    onPressed: _isBusy ? null : _submit,
-                  ),
-                ],
+                ),
               ),
-            ),
-            if (queuedItems.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.xl),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${AppStrings.queuedOfflineTitle} (${queuedItems.length})',
-                      style: AppTextStyles.title,
+              if (queuedItems.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xl),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${AppStrings.queuedOfflineTitle} (${queuedItems.length})',
+                        style: AppTextStyles.title,
+                      ),
                     ),
-                  ),
-                  TextButton.icon(
-                    onPressed: _isBusy ? null : _retryAll,
-                    icon: const Icon(Icons.sync_rounded),
-                    label: const Text(AppStrings.retryAllButton),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              for (final item in queuedItems) ...[
-                GameCard(
-                  accentColor: AppColors.flame,
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.cloud_off_rounded,
-                        color: AppColors.flame,
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              item.subjectName ?? AppStrings.selectSubjectLabel,
-                              style: AppTextStyles.subtitle,
-                            ),
-                            if (item.note != null && item.note!.isNotEmpty)
-                              Text(item.note!, style: AppTextStyles.caption),
-                          ],
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: _isBusy
-                            ? null
-                            : () => ref
-                                  .read(uploadQueueProvider.notifier)
-                                  .retryItem(item),
-                        child: const Text(AppStrings.retryButton),
-                      ),
-                      IconButton(
-                        tooltip: AppStrings.discardButton,
-                        onPressed: _isBusy
-                            ? null
-                            : () => ref
-                                  .read(uploadQueueProvider.notifier)
-                                  .discard(item.id),
-                        icon: Icon(
-                          Icons.delete_outline_rounded,
-                          color: context.palette.textMid,
-                        ),
-                      ),
-                    ],
-                  ),
+                    TextButton.icon(
+                      onPressed: _isBusy ? null : _retryAll,
+                      icon: const Icon(Icons.sync_rounded),
+                      label: const Text(AppStrings.retryAllButton),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
+                for (final item in queuedItems) ...[
+                  GameCard(
+                    accentColor: AppColors.flame,
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.cloud_off_rounded,
+                          color: AppColors.flame,
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.subjectName ??
+                                    AppStrings.selectSubjectLabel,
+                                style: AppTextStyles.subtitle,
+                              ),
+                              if (item.note != null && item.note!.isNotEmpty)
+                                Text(item.note!, style: AppTextStyles.caption),
+                            ],
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: _isBusy
+                              ? null
+                              : () => ref
+                                    .read(uploadQueueProvider.notifier)
+                                    .retryItem(item),
+                          child: const Text(AppStrings.retryButton),
+                        ),
+                        IconButton(
+                          tooltip: AppStrings.discardButton,
+                          onPressed: _isBusy
+                              ? null
+                              : () => ref
+                                    .read(uploadQueueProvider.notifier)
+                                    .discard(item.id),
+                          icon: Icon(
+                            Icons.delete_outline_rounded,
+                            color: context.palette.textMid,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
               ],
-            ],
-            const SizedBox(height: AppSpacing.xl),
-            const Text(
-              AppStrings.recentSubmissionsTitle,
-              style: AppTextStyles.title,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            submissionsAsync.when(
-              loading: () => const SkeletonCard(lines: 3),
-              error: (_, _) => ErrorState(
-                message: AppStrings.loadSubmissionsError,
-                onRetry: () =>
-                    ref.read(mySubmissionsProvider.notifier).refresh(),
+              const SizedBox(height: AppSpacing.xl),
+              const Text(
+                AppStrings.recentSubmissionsTitle,
+                style: AppTextStyles.title,
               ),
-              data: (items) {
-                if (items.isEmpty) {
-                  return const EmptyState(
-                    icon: Icons.photo_library_rounded,
-                    title: AppStrings.recentSubmissionsTitle,
-                    subtitle: AppStrings.noSubmissionsYet,
-                    accentColor: AppColors.info,
-                  );
-                }
+              const SizedBox(height: AppSpacing.md),
+              submissionsAsync.when(
+                loading: () => const SkeletonCard(lines: 3),
+                error: (_, _) => ErrorState(
+                  message: AppStrings.loadSubmissionsError,
+                  onRetry: () =>
+                      ref.read(mySubmissionsProvider.notifier).refresh(),
+                ),
+                data: (items) {
+                  if (items.isEmpty) {
+                    return const EmptyState(
+                      icon: Icons.photo_library_rounded,
+                      title: AppStrings.recentSubmissionsTitle,
+                      subtitle: AppStrings.noSubmissionsYet,
+                      accentColor: AppColors.info,
+                    );
+                  }
 
-                return Column(
-                  children: [
-                    for (final item in items) ...[
-                      _SubmissionHistoryCard(
-                        submission: item,
-                        onTryAgain: () {
-                          setState(() {
-                            _selectedSubjectId = item.subjectId;
-                          });
-                          _pick(ImageSource.camera);
-                        },
-                      ),
-                      const SizedBox(height: AppSpacing.md),
+                  return Column(
+                    children: [
+                      for (final item in items) ...[
+                        _SubmissionHistoryCard(
+                          submission: item,
+                          onTryAgain: () {
+                            setState(() {
+                              _selectedSubjectId = item.subjectId;
+                            });
+                            _pick(ImageSource.camera);
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
                     ],
-                  ],
-                );
-              },
-            ),
-          ],
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

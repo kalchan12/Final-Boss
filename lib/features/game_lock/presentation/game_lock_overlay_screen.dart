@@ -6,6 +6,7 @@ import 'package:final_boss/core/utils/app_feedback.dart';
 import 'package:final_boss/features/game_lock/presentation/game_lock_providers.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -68,170 +69,190 @@ class _GameLockOverlayScreenState extends ConsumerState<GameLockOverlayScreen> {
       canPop: lockState.unlockedJustNow,
       child: Scaffold(
         body: SafeArea(
-          child: ListView(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            children: [
-              GameCard(
-                accentColor: lockState.unlockedJustNow
-                    ? AppColors.success
-                    : AppColors.flame,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          lockState.unlockedJustNow
-                              ? Icons.lock_open_rounded
-                              : Icons.lock_rounded,
-                          color: lockState.unlockedJustNow
-                              ? AppColors.success
-                              : AppColors.flame,
-                          size: 28,
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Text(
-                            AppStrings.gameLockTitle,
-                            style: AppTextStyles.title,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      lockState.unlockedJustNow
-                          ? AppStrings.gameLockUnlockedBanner
-                          : AppStrings.gameLockSubtitle,
-                      style: AppTextStyles.body,
-                    ),
-                    if (!lockState.unlockedJustNow &&
-                        lockState.status.lastBlockedPackage != null) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        lockState.status.lastBlockedPackage!,
-                        style: AppTextStyles.caption,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              if (lockState.unlockedJustNow) ...[
-                BigButton(
-                  label: AppStrings.gameLockStudyInstead,
-                  icon: Icons.home_rounded,
-                  onPressed: _studyInApp,
-                ),
-              ] else if (challenge != null) ...[
-                GameCard(
-                  accentColor: AppColors.primary,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md,
-                              vertical: AppSpacing.xs,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.chip,
-                              ),
-                            ),
-                            child: Text(
-                              challenge.subjectLabel,
-                              style: AppTextStyles.caption.copyWith(
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          const Spacer(),
-                          TextButton(
-                            onPressed: lockState.isSubmitting
-                                ? null
-                                : () => ref
-                                      .read(gameLockProvider.notifier)
-                                      .nextChallenge(),
-                            child: const Text(AppStrings.gameLockTryAnother),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(challenge.text, style: AppTextStyles.title),
-                      const SizedBox(height: AppSpacing.md),
-                      for (var i = 0; i < challenge.options.length; i++) ...[
-                        OutlinedButton(
-                          onPressed: lockState.isSubmitting
-                              ? null
-                              : () => _answerOption(i),
-                          style: OutlinedButton.styleFrom(
-                            alignment: Alignment.centerLeft,
-                            padding: const EdgeInsets.all(AppSpacing.md),
-                          ),
-                          child: Text(
-                            '${String.fromCharCode(65 + i)}. ${challenge.options[i]}',
-                            style: AppTextStyles.body,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                      ],
-                    ],
-                  ),
-                ),
-                if (lockState.feedbackMessage != null ||
-                    lockState.errorMessage != null) ...[
-                  const SizedBox(height: AppSpacing.md),
+            child: ResponsiveCenter(
+              maxWidth: AppBreakpoints.contentMaxWidth,
+              child: ListView(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                children: [
                   GameCard(
-                    accentColor: AppColors.danger,
-                    child: Text(
-                      lockState.errorMessage ?? lockState.feedbackMessage!,
-                      style: AppTextStyles.body.copyWith(
-                        color: AppColors.danger,
-                      ),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.md),
-                TextButton(
-                  onPressed: () =>
-                      setState(() => _showFallbackCode = !_showFallbackCode),
-                  child: const Text(AppStrings.gameLockFallbackPrompt),
-                ),
-                if (_showFallbackCode)
-                  GameCard(
+                    accentColor: lockState.unlockedJustNow
+                        ? AppColors.success
+                        : AppColors.flame,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        TextField(
-                          controller: _codeCtrl,
-                          decoration: const InputDecoration(
-                            labelText: AppStrings.gameLockFallbackHint,
+                        Row(
+                          children: [
+                            Icon(
+                              lockState.unlockedJustNow
+                                  ? Icons.lock_open_rounded
+                                  : Icons.lock_rounded,
+                              color: lockState.unlockedJustNow
+                                  ? AppColors.success
+                                  : AppColors.flame,
+                              size: 28,
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Text(
+                                AppStrings.gameLockTitle,
+                                style: AppTextStyles.title,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          lockState.unlockedJustNow
+                              ? AppStrings.gameLockUnlockedBanner
+                              : AppStrings.gameLockSubtitle,
+                          style: AppTextStyles.body,
+                        ),
+                        if (!lockState.unlockedJustNow &&
+                            lockState.status.lastBlockedPackage != null) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            lockState.status.lastBlockedPackage!,
+                            style: AppTextStyles.caption,
                           ),
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        BigButton(
-                          label: AppStrings.gameLockFallbackSubmit,
-                          icon: Icons.vpn_key_rounded,
-                          onPressed: lockState.isSubmitting
-                              ? null
-                              : _submitFallbackCode,
-                        ),
+                        ],
                       ],
                     ),
                   ),
-                const SizedBox(height: AppSpacing.lg),
-                OutlinedButton.icon(
-                  onPressed: _studyInApp,
-                  icon: const Icon(Icons.menu_book_rounded),
-                  label: const Text(AppStrings.gameLockStudyInstead),
-                ),
-              ],
-            ],
+                  const SizedBox(height: AppSpacing.lg),
+                  if (lockState.unlockedJustNow) ...[
+                    BigButton(
+                      label: AppStrings.gameLockStudyInstead,
+                      icon: Icons.home_rounded,
+                      onPressed: _studyInApp,
+                    ),
+                  ] else if (challenge != null) ...[
+                    GameCard(
+                      accentColor: AppColors.primary,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.md,
+                                    vertical: AppSpacing.xs,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.16,
+                                    ),
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.chip,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    challenge.subjectLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTextStyles.caption.copyWith(
+                                      color: AppColors.primary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const Spacer(),
+                              TextButton(
+                                onPressed: lockState.isSubmitting
+                                    ? null
+                                    : () => ref
+                                          .read(gameLockProvider.notifier)
+                                          .nextChallenge(),
+                                child: const Text(
+                                  AppStrings.gameLockTryAnother,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(challenge.text, style: AppTextStyles.title),
+                          const SizedBox(height: AppSpacing.md),
+                          for (
+                            var i = 0;
+                            i < challenge.options.length;
+                            i++
+                          ) ...[
+                            OutlinedButton(
+                              onPressed: lockState.isSubmitting
+                                  ? null
+                                  : () => _answerOption(i),
+                              style: OutlinedButton.styleFrom(
+                                alignment: Alignment.centerLeft,
+                                padding: const EdgeInsets.all(AppSpacing.md),
+                              ),
+                              child: Text(
+                                '${String.fromCharCode(65 + i)}. ${challenge.options[i]}',
+                                style: AppTextStyles.body,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
+                        ],
+                      ),
+                    ),
+                    if (lockState.feedbackMessage != null ||
+                        lockState.errorMessage != null) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      GameCard(
+                        accentColor: AppColors.danger,
+                        child: Text(
+                          lockState.errorMessage ?? lockState.feedbackMessage!,
+                          style: AppTextStyles.body.copyWith(
+                            color: AppColors.danger,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.md),
+                    TextButton(
+                      onPressed: () => setState(
+                        () => _showFallbackCode = !_showFallbackCode,
+                      ),
+                      child: const Text(AppStrings.gameLockFallbackPrompt),
+                    ),
+                    if (_showFallbackCode)
+                      GameCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextField(
+                              controller: _codeCtrl,
+                              decoration: const InputDecoration(
+                                labelText: AppStrings.gameLockFallbackHint,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            BigButton(
+                              label: AppStrings.gameLockFallbackSubmit,
+                              icon: Icons.vpn_key_rounded,
+                              onPressed: lockState.isSubmitting
+                                  ? null
+                                  : _submitFallbackCode,
+                            ),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: AppSpacing.lg),
+                    OutlinedButton.icon(
+                      onPressed: _studyInApp,
+                      icon: const Icon(Icons.menu_book_rounded),
+                      label: const Text(AppStrings.gameLockStudyInstead),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
       ),

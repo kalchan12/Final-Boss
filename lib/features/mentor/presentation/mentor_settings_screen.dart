@@ -7,6 +7,7 @@ import 'package:final_boss/features/mentor/data/mentor_settings_repository.dart'
 import 'package:final_boss/features/mentor/presentation/mentor_student_providers.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/theme_selector_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,9 +56,8 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
       }
     });
     if (res case Failure(:final message)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -84,9 +84,8 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
           const SnackBar(content: Text(AppStrings.prizeSavedMessage)),
         );
       case Failure(:final message):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -104,9 +103,8 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
           SnackBar(content: Text('Winner announced: @$nickname!')),
         );
       case Failure(:final message):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -116,118 +114,119 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.mentorSettingsTitle)),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        children: [
-          GameCard(
-            accentColor: AppColors.xpGold,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  AppStrings.weeklyPrizeTitle,
-                  style: AppTextStyles.title,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextField(
-                  controller: _prizeController,
-                  enabled: !_isSaving,
-                  decoration: const InputDecoration(
-                    labelText: AppStrings.prizeTitleLabel,
-                    hintText: AppStrings.prizeTitleHint,
+      body: ResponsiveCenter(
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          children: [
+            GameCard(
+              accentColor: AppColors.xpGold,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    AppStrings.weeklyPrizeTitle,
+                    style: AppTextStyles.title,
                   ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                BigButton(
-                  label: AppStrings.savePrizeButton,
-                  icon: Icons.card_giftcard_rounded,
-                  onPressed: _isSaving ? null : _savePrize,
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.md),
+                  TextField(
+                    controller: _prizeController,
+                    enabled: !_isSaving,
+                    decoration: const InputDecoration(
+                      labelText: AppStrings.prizeTitleLabel,
+                      hintText: AppStrings.prizeTitleHint,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  BigButton(
+                    label: AppStrings.savePrizeButton,
+                    icon: Icons.card_giftcard_rounded,
+                    onPressed: _isSaving ? null : _savePrize,
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          GameCard(
-            accentColor: AppColors.success,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  AppStrings.announceWinnerTitle,
-                  style: AppTextStyles.title,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                studentsAsync.when(
-                  loading: () => const LinearProgressIndicator(
-                    color: AppColors.primary,
+            const SizedBox(height: AppSpacing.lg),
+            GameCard(
+              accentColor: AppColors.success,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    AppStrings.announceWinnerTitle,
+                    style: AppTextStyles.title,
                   ),
-                  error: (_, _) => const Text(
-                    AppStrings.loadStudentsError,
-                    style: AppTextStyles.caption,
-                  ),
-                  data: (students) {
-                    if (students.isEmpty) {
-                      return const Text(
-                        AppStrings.mentorStudentsEmptyTitle,
-                        style: AppTextStyles.caption,
-                      );
-                    }
-                    return Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.sm,
-                      children: [
-                        for (final s in students)
-                          ActionChip(
-                            avatar: const Icon(
-                              Icons.emoji_events_rounded,
-                              size: 16,
-                              color: AppColors.xpGold,
+                  const SizedBox(height: AppSpacing.sm),
+                  studentsAsync.when(
+                    loading: () =>
+                        const LinearProgressIndicator(color: AppColors.primary),
+                    error: (_, _) => const Text(
+                      AppStrings.loadStudentsError,
+                      style: AppTextStyles.caption,
+                    ),
+                    data: (students) {
+                      if (students.isEmpty) {
+                        return const Text(
+                          AppStrings.mentorStudentsEmptyTitle,
+                          style: AppTextStyles.caption,
+                        );
+                      }
+                      return Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: [
+                          for (final s in students)
+                            ActionChip(
+                              avatar: const Icon(
+                                Icons.emoji_events_rounded,
+                                size: 16,
+                                color: AppColors.xpGold,
+                              ),
+                              label: Text('${s.displayName} (@${s.nickname})'),
+                              onPressed: _isSaving
+                                  ? null
+                                  : () => _awardWinner(s.id, s.nickname),
                             ),
-                            label: Text('${s.displayName} (@${s.nickname})'),
-                            onPressed: _isSaving
-                                ? null
-                                : () => _awardWinner(s.id, s.nickname),
-                          ),
-                      ],
-                    );
-                  },
+                        ],
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            GameCard(
+              accentColor: AppColors.primary,
+              child: SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                value: _doubleXpEnabled,
+                onChanged: _isSaving ? null : _toggleDoubleXp,
+                title: const Text(
+                  AppStrings.doubleXpTitle,
+                  style: AppTextStyles.subtitle,
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          GameCard(
-            accentColor: AppColors.primary,
-            child: SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              value: _doubleXpEnabled,
-              onChanged: _isSaving ? null : _toggleDoubleXp,
-              title: const Text(
-                AppStrings.doubleXpTitle,
-                style: AppTextStyles.subtitle,
+                subtitle: const Text(
+                  AppStrings.doubleXpSubtitle,
+                  style: AppTextStyles.caption,
+                ),
+                activeTrackColor: AppColors.xpGold,
               ),
-              subtitle: const Text(
-                AppStrings.doubleXpSubtitle,
-                style: AppTextStyles.caption,
-              ),
-              activeTrackColor: AppColors.xpGold,
             ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          const ThemeSelectorCard(),
-          const SizedBox(height: AppSpacing.lg),
-          OutlinedButton.icon(
-            onPressed: () => context.push(AppRoutes.mentorSubjects),
-            icon: const Icon(Icons.menu_book_rounded),
-            label: const Text(AppStrings.manageSubjectsButton),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          OutlinedButton.icon(
-            onPressed: () => context.push(AppRoutes.mentorQuestions),
-            icon: const Icon(Icons.quiz_rounded),
-            label: const Text(AppStrings.manageQuestionsButton),
-          ),
-        ],
+            const SizedBox(height: AppSpacing.lg),
+            const ThemeSelectorCard(),
+            const SizedBox(height: AppSpacing.lg),
+            OutlinedButton.icon(
+              onPressed: () => context.push(AppRoutes.mentorSubjects),
+              icon: const Icon(Icons.menu_book_rounded),
+              label: const Text(AppStrings.manageSubjectsButton),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            OutlinedButton.icon(
+              onPressed: () => context.push(AppRoutes.mentorQuestions),
+              icon: const Icon(Icons.quiz_rounded),
+              label: const Text(AppStrings.manageQuestionsButton),
+            ),
+          ],
+        ),
       ),
     );
   }

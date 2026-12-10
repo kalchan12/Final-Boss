@@ -21,6 +21,7 @@ import 'package:final_boss/features/plan/presentation/plan_screen.dart';
 import 'package:final_boss/features/practice/presentation/practice_screen.dart';
 import 'package:final_boss/features/profile/presentation/profile_screen.dart';
 import 'package:final_boss/features/submissions/presentation/upload_work_screen.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -255,41 +256,41 @@ class _StudentShell extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
+  static const _destinations = [
+    AdaptiveDestination(
+      label: AppStrings.navHome,
+      icon: Icons.home_outlined,
+      selectedIcon: Icons.home_rounded,
+    ),
+    AdaptiveDestination(
+      label: AppStrings.navPlan,
+      icon: Icons.calendar_today_outlined,
+      selectedIcon: Icons.calendar_today_rounded,
+    ),
+    AdaptiveDestination(
+      label: AppStrings.navArena,
+      icon: Icons.emoji_events_outlined,
+      selectedIcon: Icons.emoji_events_rounded,
+    ),
+    AdaptiveDestination(
+      label: AppStrings.navProfile,
+      icon: Icons.person_outline_rounded,
+      selectedIcon: Icons.person_rounded,
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveNavShell(
+      selectedIndex: navigationShell.currentIndex,
+      onDestinationSelected: (index) {
+        navigationShell.goBranch(
+          index,
+          initialLocation: index == navigationShell.currentIndex,
+        );
+      },
+      destinations: _destinations,
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) {
-          navigationShell.goBranch(
-            index,
-            initialLocation: index == navigationShell.currentIndex,
-          );
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: AppStrings.navHome,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_today_outlined),
-            selectedIcon: Icon(Icons.calendar_today_rounded),
-            label: AppStrings.navPlan,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.emoji_events_outlined),
-            selectedIcon: Icon(Icons.emoji_events_rounded),
-            label: AppStrings.navArena,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: AppStrings.navProfile,
-          ),
-        ],
-      ),
     );
   }
 }
@@ -299,41 +300,41 @@ class _MentorShell extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
+  static const _destinations = [
+    AdaptiveDestination(
+      label: AppStrings.navDashboard,
+      icon: Icons.dashboard_outlined,
+      selectedIcon: Icons.dashboard_rounded,
+    ),
+    AdaptiveDestination(
+      label: AppStrings.navReview,
+      icon: Icons.fact_check_outlined,
+      selectedIcon: Icons.fact_check_rounded,
+    ),
+    AdaptiveDestination(
+      label: AppStrings.navStudents,
+      icon: Icons.groups_outlined,
+      selectedIcon: Icons.groups_rounded,
+    ),
+    AdaptiveDestination(
+      label: AppStrings.navSettings,
+      icon: Icons.settings_outlined,
+      selectedIcon: Icons.settings_rounded,
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveNavShell(
+      selectedIndex: navigationShell.currentIndex,
+      onDestinationSelected: (index) {
+        navigationShell.goBranch(
+          index,
+          initialLocation: index == navigationShell.currentIndex,
+        );
+      },
+      destinations: _destinations,
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) {
-          navigationShell.goBranch(
-            index,
-            initialLocation: index == navigationShell.currentIndex,
-          );
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard_rounded),
-            label: AppStrings.navDashboard,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.fact_check_outlined),
-            selectedIcon: Icon(Icons.fact_check_rounded),
-            label: AppStrings.navReview,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.groups_outlined),
-            selectedIcon: Icon(Icons.groups_rounded),
-            label: AppStrings.navStudents,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings_rounded),
-            label: AppStrings.navSettings,
-          ),
-        ],
-      ),
     );
   }
 }

@@ -11,6 +11,7 @@ import 'package:final_boss/features/subjects/presentation/subject_providers.dart
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,112 +72,112 @@ class PlanScreen extends ConsumerWidget {
               icon: const Icon(Icons.add_rounded),
               label: const Text(AppStrings.addBlockButton),
             ),
-      body: Column(
-        children: [
-          _WeekHeaderStrip(
-            monday: monday,
-            selectedDay: selectedDay,
-            today: today,
-            onPrevWeek: () =>
-                ref.read(selectedPlanDayProvider.notifier).shiftWeek(-1),
-            onNextWeek: () =>
-                ref.read(selectedPlanDayProvider.notifier).shiftWeek(1),
-            onSelectDay: (d) =>
-                ref.read(selectedPlanDayProvider.notifier).selectDay(d),
-          ),
-          if (isPast)
-            Container(
-              width: double.infinity,
-              color: AppColors.surfaceHigh,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.sm,
-              ),
-              child: const Text(
-                AppStrings.planPastReadOnly,
-                style: AppTextStyles.caption,
-                textAlign: TextAlign.center,
-              ),
+      body: ResponsiveCenter(
+        child: Column(
+          children: [
+            _WeekHeaderStrip(
+              monday: monday,
+              selectedDay: selectedDay,
+              today: today,
+              onPrevWeek: () =>
+                  ref.read(selectedPlanDayProvider.notifier).shiftWeek(-1),
+              onNextWeek: () =>
+                  ref.read(selectedPlanDayProvider.notifier).shiftWeek(1),
+              onSelectDay: (d) =>
+                  ref.read(selectedPlanDayProvider.notifier).selectDay(d),
             ),
-          Expanded(
-            child: blocksAsync.when(
-              loading: () => const SkeletonList(itemCount: 3, linesPerCard: 2),
-              error: (_, _) => Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Center(
-                  child: ErrorState(
-                    message: AppStrings.loadPlanError,
-                    onRetry: () =>
-                        ref.read(planWeekProvider.notifier).refresh(),
-                  ),
+            if (isPast)
+              Container(
+                width: double.infinity,
+                color: AppColors.surfaceHigh,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.sm,
+                ),
+                child: const Text(
+                  AppStrings.planPastReadOnly,
+                  style: AppTextStyles.caption,
+                  textAlign: TextAlign.center,
                 ),
               ),
-              data: (weekBlocks) {
-                final selectedIso = DateHelpers.toIsoDate(selectedDay);
-                final dayBlocks = weekBlocks
-                    .where((b) => b.plannedDate == selectedIso)
-                    .toList();
-
-                if (dayBlocks.isEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Center(
-                      child: EmptyState(
-                        icon: Icons.calendar_month_rounded,
-                        title: AppStrings.planEmptyTitle,
-                        subtitle: isPast
-                            ? AppStrings.planPastReadOnly
-                            : AppStrings.planEmptySubtitle,
-                        accentColor: AppColors.info,
-                      ),
+            Expanded(
+              child: blocksAsync.when(
+                loading: () =>
+                    const SkeletonList(itemCount: 3, linesPerCard: 2),
+                error: (_, _) => Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Center(
+                    child: ErrorState(
+                      message: AppStrings.loadPlanError,
+                      onRetry: () =>
+                          ref.read(planWeekProvider.notifier).refresh(),
                     ),
-                  );
-                }
-
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                    96,
                   ),
-                  itemCount: dayBlocks.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.md),
-                  itemBuilder: (context, index) {
-                    final block = dayBlocks[index];
-                    final subject = block.subjectId == null
-                        ? null
-                        : subjectById[block.subjectId!];
+                ),
+                data: (weekBlocks) {
+                  final selectedIso = DateHelpers.toIsoDate(selectedDay);
+                  final dayBlocks = weekBlocks
+                      .where((b) => b.plannedDate == selectedIso)
+                      .toList();
 
-                    return _PlanBlockCard(
-                      block: block,
-                      subject: subject,
-                      isPast: isPast,
-                      onEdit: () => _openEditor(
-                        context,
-                        selectedDay,
-                        existing: block,
+                  if (dayBlocks.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: Center(
+                        child: EmptyState(
+                          icon: Icons.calendar_month_rounded,
+                          title: AppStrings.planEmptyTitle,
+                          subtitle: isPast
+                              ? AppStrings.planPastReadOnly
+                              : AppStrings.planEmptySubtitle,
+                          accentColor: AppColors.info,
+                        ),
                       ),
-                      onDelete: () async {
-                        final res = await ref
-                            .read(planWeekProvider.notifier)
-                            .deleteBlock(block.id);
-                        if (context.mounted) {
-                          if (res case Failure(:final message)) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(message)),
-                            );
-                          }
-                        }
-                      },
                     );
-                  },
-                );
-              },
+                  }
+
+                  return ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                      96,
+                    ),
+                    itemCount: dayBlocks.length,
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(height: AppSpacing.md),
+                    itemBuilder: (context, index) {
+                      final block = dayBlocks[index];
+                      final subject = block.subjectId == null
+                          ? null
+                          : subjectById[block.subjectId!];
+
+                      return _PlanBlockCard(
+                        block: block,
+                        subject: subject,
+                        isPast: isPast,
+                        onEdit: () =>
+                            _openEditor(context, selectedDay, existing: block),
+                        onDelete: () async {
+                          final res = await ref
+                              .read(planWeekProvider.notifier)
+                              .deleteBlock(block.id);
+                          if (context.mounted) {
+                            if (res case Failure(:final message)) {
+                              ScaffoldMessenger.of(
+                                context,
+                              ).showSnackBar(SnackBar(content: Text(message)));
+                            }
+                          }
+                        },
+                      );
+                    },
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

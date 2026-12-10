@@ -8,6 +8,7 @@ import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,85 +38,89 @@ class MentorStudentsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: studentsAsync.when(
-        loading: () => const SkeletonList(itemCount: 3, linesPerCard: 2),
-        error: (_, _) => Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Center(
-            child: ErrorState(
-              message: AppStrings.loadStudentsError,
-              onRetry: () =>
-                  ref.read(mentorStudentsProvider.notifier).refresh(),
+      body: ResponsiveCenter(
+        child: studentsAsync.when(
+          loading: () => const SkeletonList(itemCount: 3, linesPerCard: 2),
+          error: (_, _) => Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Center(
+              child: ErrorState(
+                message: AppStrings.loadStudentsError,
+                onRetry: () =>
+                    ref.read(mentorStudentsProvider.notifier).refresh(),
+              ),
             ),
           ),
-        ),
-        data: (students) {
-          if (students.isEmpty) {
-            return Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const EmptyState(
-                      icon: Icons.groups_rounded,
-                      title: AppStrings.mentorStudentsEmptyTitle,
-                      subtitle: AppStrings.mentorStudentsSubtitle,
-                      accentColor: AppColors.info,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    BigButton(
-                      label: AppStrings.addStudentButton,
-                      icon: Icons.person_add_rounded,
-                      onPressed: () => context.push(AppRoutes.mentorAddStudent),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    OutlinedButton.icon(
-                      onPressed: () => context.push(AppRoutes.mentorSubjects),
-                      icon: const Icon(Icons.menu_book_rounded),
-                      label: const Text(AppStrings.manageSubjectsButton),
-                    ),
-                  ],
+          data: (students) {
+            if (students.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const EmptyState(
+                        icon: Icons.groups_rounded,
+                        title: AppStrings.mentorStudentsEmptyTitle,
+                        subtitle: AppStrings.mentorStudentsSubtitle,
+                        accentColor: AppColors.info,
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      BigButton(
+                        label: AppStrings.addStudentButton,
+                        icon: Icons.person_add_rounded,
+                        onPressed: () =>
+                            context.push(AppRoutes.mentorAddStudent),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      OutlinedButton.icon(
+                        onPressed: () => context.push(AppRoutes.mentorSubjects),
+                        icon: const Icon(Icons.menu_book_rounded),
+                        label: const Text(AppStrings.manageSubjectsButton),
+                      ),
+                    ],
+                  ),
                 ),
+              );
+            }
+
+            return RefreshIndicator(
+              onRefresh: () =>
+                  ref.read(mentorStudentsProvider.notifier).refresh(),
+              child: ListView.separated(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                itemCount: students.length + 1,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppSpacing.md),
+                itemBuilder: (context, index) {
+                  if (index == students.length) {
+                    return Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.sm),
+                      child: Column(
+                        children: [
+                          BigButton(
+                            label: AppStrings.addStudentButton,
+                            icon: Icons.person_add_rounded,
+                            onPressed: () =>
+                                context.push(AppRoutes.mentorAddStudent),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          OutlinedButton.icon(
+                            onPressed: () =>
+                                context.push(AppRoutes.mentorSubjects),
+                            icon: const Icon(Icons.menu_book_rounded),
+                            label: const Text(AppStrings.manageSubjectsButton),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  return _StudentRowCard(student: students[index]);
+                },
               ),
             );
-          }
-
-          return RefreshIndicator(
-            onRefresh: () =>
-                ref.read(mentorStudentsProvider.notifier).refresh(),
-            child: ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              itemCount: students.length + 1,
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-              itemBuilder: (context, index) {
-                if (index == students.length) {
-                  return Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.sm),
-                    child: Column(
-                      children: [
-                        BigButton(
-                          label: AppStrings.addStudentButton,
-                          icon: Icons.person_add_rounded,
-                          onPressed: () =>
-                              context.push(AppRoutes.mentorAddStudent),
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        OutlinedButton.icon(
-                          onPressed: () =>
-                              context.push(AppRoutes.mentorSubjects),
-                          icon: const Icon(Icons.menu_book_rounded),
-                          label: const Text(AppStrings.manageSubjectsButton),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-                return _StudentRowCard(student: students[index]);
-              },
-            ),
-          );
-        },
+          },
+        ),
       ),
     );
   }

@@ -8,6 +8,7 @@ import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,9 +34,8 @@ class _MentorSubjectsScreenState extends ConsumerState<MentorSubjectsScreen> {
     setState(() => _isBusy = false);
 
     if (result case Failure(:final message)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -87,9 +87,8 @@ class _MentorSubjectsScreenState extends ConsumerState<MentorSubjectsScreen> {
                         children: [
                           for (final hex in AppColors.subjectPaletteHex)
                             GestureDetector(
-                              onTap: () => setDialogState(
-                                () => selectedColor = hex,
-                              ),
+                              onTap: () =>
+                                  setDialogState(() => selectedColor = hex),
                               child: CircleAvatar(
                                 radius: 16,
                                 backgroundColor: AppColors.fromSubjectHex(hex),
@@ -117,9 +116,8 @@ class _MentorSubjectsScreenState extends ConsumerState<MentorSubjectsScreen> {
                           for (final item in Subject.availableIcons)
                             ChoiceChip(
                               selected: selectedIcon == item.key,
-                              onSelected: (_) => setDialogState(
-                                () => selectedIcon = item.key,
-                              ),
+                              onSelected: (_) =>
+                                  setDialogState(() => selectedIcon = item.key),
                               avatar: Icon(
                                 Subject.iconForKey(item.key),
                                 size: 16,
@@ -169,9 +167,8 @@ class _MentorSubjectsScreenState extends ConsumerState<MentorSubjectsScreen> {
     setState(() => _isBusy = false);
 
     if (result case Failure(:final message)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -190,92 +187,97 @@ class _MentorSubjectsScreenState extends ConsumerState<MentorSubjectsScreen> {
           ),
         ],
       ),
-      body: subjectsAsync.when(
-        loading: () => const SkeletonList(itemCount: 4, linesPerCard: 2),
-        error: (_, _) => Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Center(
-            child: ErrorState(
-              message: AppStrings.loadSubjectsError,
-              onRetry: () => ref.read(subjectsProvider.notifier).refresh(),
+      body: ResponsiveCenter(
+        child: subjectsAsync.when(
+          loading: () => const SkeletonList(itemCount: 4, linesPerCard: 2),
+          error: (_, _) => Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Center(
+              child: ErrorState(
+                message: AppStrings.loadSubjectsError,
+                onRetry: () => ref.read(subjectsProvider.notifier).refresh(),
+              ),
             ),
           ),
-        ),
-        data: (subjects) {
-          if (subjects.isEmpty) {
-            return Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const EmptyState(
-                      icon: Icons.menu_book_rounded,
-                      title: AppStrings.subjectsEmptyTitle,
-                      subtitle: AppStrings.subjectsEmptySubtitle,
-                      accentColor: AppColors.xpGold,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    BigButton(
-                      label: AppStrings.seedStarterSubjectsButton,
-                      icon: Icons.auto_awesome_rounded,
-                      onPressed: _isBusy ? null : _seedStarters,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    OutlinedButton.icon(
-                      onPressed: _isBusy ? null : _showAddDialog,
-                      icon: const Icon(Icons.add_rounded),
-                      label: const Text(AppStrings.addSubjectButton),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-
-          return ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            itemCount: subjects.length + 1,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-            itemBuilder: (context, index) {
-              if (index == subjects.length) {
-                return BigButton(
-                  label: AppStrings.addSubjectButton,
-                  icon: Icons.add_rounded,
-                  onPressed: _isBusy ? null : _showAddDialog,
-                );
-              }
-              final subject = subjects[index];
-              return GameCard(
-                accentColor: subject.color,
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      backgroundColor: subject.color.withValues(alpha: 0.2),
-                      child: Icon(subject.iconData, color: subject.color),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Text(subject.name, style: AppTextStyles.subtitle),
-                    ),
-                    IconButton(
-                      tooltip: 'Delete',
-                      onPressed: _isBusy
-                          ? null
-                          : () => ref
-                                .read(subjectsProvider.notifier)
-                                .deleteSubject(subject.id),
-                      icon: const Icon(
-                        Icons.delete_outline_rounded,
-                        color: AppColors.textMid,
+          data: (subjects) {
+            if (subjects.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const EmptyState(
+                        icon: Icons.menu_book_rounded,
+                        title: AppStrings.subjectsEmptyTitle,
+                        subtitle: AppStrings.subjectsEmptySubtitle,
+                        accentColor: AppColors.xpGold,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: AppSpacing.lg),
+                      BigButton(
+                        label: AppStrings.seedStarterSubjectsButton,
+                        icon: Icons.auto_awesome_rounded,
+                        onPressed: _isBusy ? null : _seedStarters,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      OutlinedButton.icon(
+                        onPressed: _isBusy ? null : _showAddDialog,
+                        icon: const Icon(Icons.add_rounded),
+                        label: const Text(AppStrings.addSubjectButton),
+                      ),
+                    ],
+                  ),
                 ),
               );
-            },
-          );
-        },
+            }
+
+            return ListView.separated(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              itemCount: subjects.length + 1,
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+              itemBuilder: (context, index) {
+                if (index == subjects.length) {
+                  return BigButton(
+                    label: AppStrings.addSubjectButton,
+                    icon: Icons.add_rounded,
+                    onPressed: _isBusy ? null : _showAddDialog,
+                  );
+                }
+                final subject = subjects[index];
+                return GameCard(
+                  accentColor: subject.color,
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        backgroundColor: subject.color.withValues(alpha: 0.2),
+                        child: Icon(subject.iconData, color: subject.color),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Text(
+                          subject.name,
+                          style: AppTextStyles.subtitle,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Delete',
+                        onPressed: _isBusy
+                            ? null
+                            : () => ref
+                                  .read(subjectsProvider.notifier)
+                                  .deleteSubject(subject.id),
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          color: AppColors.textMid,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

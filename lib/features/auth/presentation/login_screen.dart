@@ -5,6 +5,7 @@ import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,10 +35,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (form == null || !form.validate()) return;
 
     FocusScope.of(context).unfocus();
-    await ref.read(authControllerProvider.notifier).signIn(
-      email: _emailController.text.trim(),
-      password: _passwordController.text,
-    );
+    await ref
+        .read(authControllerProvider.notifier)
+        .signIn(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
   }
 
   @override
@@ -50,166 +53,171 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.xl),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Icon(
-                    Icons.shield_rounded,
-                    size: 64,
-                    color: AppColors.primary,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    AppStrings.appName,
-                    style: AppTextStyles.display,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    AppStrings.appTagline,
-                    style: AppTextStyles.subtitle.copyWith(
-                      color: AppColors.xpGold,
+            child: ResponsiveCenter(
+              maxWidth: 560,
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Icon(
+                      Icons.shield_rounded,
+                      size: 64,
+                      color: AppColors.primary,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  if (!envConfigured) ...[
-                    GameCard(
-                      accentColor: AppColors.info,
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.info_outline_rounded,
-                            color: AppColors.info,
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: Text(
-                              AppStrings.supabaseMissing,
-                              style: AppTextStyles.caption.copyWith(
-                                color: AppColors.info,
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      AppStrings.appName,
+                      style: AppTextStyles.display,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      AppStrings.appTagline,
+                      style: AppTextStyles.subtitle.copyWith(
+                        color: AppColors.xpGold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    if (!envConfigured) ...[
+                      GameCard(
+                        accentColor: AppColors.info,
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.info_outline_rounded,
+                              color: AppColors.info,
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Text(
+                                AppStrings.supabaseMissing,
+                                style: AppTextStyles.caption.copyWith(
+                                  color: AppColors.info,
+                                ),
                               ),
                             ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                    ],
+                    if (authState.errorMessage != null) ...[
+                      GameCard(
+                        accentColor: AppColors.danger,
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.error_outline_rounded,
+                              color: AppColors.danger,
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Text(
+                                authState.errorMessage!,
+                                style: AppTextStyles.caption.copyWith(
+                                  color: AppColors.danger,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                    ],
+                    GameCard(
+                      accentColor: AppColors.primary,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Text(
+                            AppStrings.loginTitle,
+                            style: AppTextStyles.title,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          const Text(
+                            AppStrings.loginSubtitle,
+                            style: AppTextStyles.caption,
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          TextFormField(
+                            controller: _emailController,
+                            enabled: !authState.isSubmitting,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [AutofillHints.email],
+                            decoration: const InputDecoration(
+                              labelText: AppStrings.emailLabel,
+                              hintText: AppStrings.emailHint,
+                              prefixIcon: Icon(Icons.mail_outline_rounded),
+                            ),
+                            validator: (value) {
+                              final trimmed = value?.trim() ?? '';
+                              if (trimmed.isEmpty) {
+                                return AppStrings.emailRequiredError;
+                              }
+                              if (!trimmed.contains('@') ||
+                                  !trimmed.contains('.')) {
+                                return AppStrings.emailInvalidError;
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          TextFormField(
+                            controller: _passwordController,
+                            enabled: !authState.isSubmitting,
+                            obscureText: _obscurePassword,
+                            textInputAction: TextInputAction.done,
+                            autofillHints: const [AutofillHints.password],
+                            onFieldSubmitted: (_) => _submit(),
+                            decoration: InputDecoration(
+                              labelText: AppStrings.passwordLabel,
+                              hintText: AppStrings.passwordHint,
+                              prefixIcon: const Icon(
+                                Icons.lock_outline_rounded,
+                              ),
+                              suffixIcon: IconButton(
+                                tooltip: _obscurePassword
+                                    ? AppStrings.showPasswordTooltip
+                                    : AppStrings.hidePasswordTooltip,
+                                onPressed: () {
+                                  setState(() {
+                                    _obscurePassword = !_obscurePassword;
+                                  });
+                                },
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_rounded
+                                      : Icons.visibility_off_rounded,
+                                ),
+                              ),
+                            ),
+                            validator: (value) {
+                              final text = value ?? '';
+                              if (text.isEmpty) {
+                                return AppStrings.passwordRequiredError;
+                              }
+                              if (text.length < 8) {
+                                return AppStrings.passwordTooShortError;
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: AppSpacing.xl),
+                          BigButton(
+                            label: authState.isSubmitting
+                                ? AppStrings.loggingIn
+                                : AppStrings.loginButton,
+                            icon: Icons.login_rounded,
+                            onPressed: authState.isSubmitting ? null : _submit,
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
                   ],
-                  if (authState.errorMessage != null) ...[
-                    GameCard(
-                      accentColor: AppColors.danger,
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.error_outline_rounded,
-                            color: AppColors.danger,
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: Text(
-                              authState.errorMessage!,
-                              style: AppTextStyles.caption.copyWith(
-                                color: AppColors.danger,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                  ],
-                  GameCard(
-                    accentColor: AppColors.primary,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Text(
-                          AppStrings.loginTitle,
-                          style: AppTextStyles.title,
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        const Text(
-                          AppStrings.loginSubtitle,
-                          style: AppTextStyles.caption,
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        TextFormField(
-                          controller: _emailController,
-                          enabled: !authState.isSubmitting,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          autofillHints: const [AutofillHints.email],
-                          decoration: const InputDecoration(
-                            labelText: AppStrings.emailLabel,
-                            hintText: AppStrings.emailHint,
-                            prefixIcon: Icon(Icons.mail_outline_rounded),
-                          ),
-                          validator: (value) {
-                            final trimmed = value?.trim() ?? '';
-                            if (trimmed.isEmpty) {
-                              return AppStrings.emailRequiredError;
-                            }
-                            if (!trimmed.contains('@') ||
-                                !trimmed.contains('.')) {
-                              return AppStrings.emailInvalidError;
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        TextFormField(
-                          controller: _passwordController,
-                          enabled: !authState.isSubmitting,
-                          obscureText: _obscurePassword,
-                          textInputAction: TextInputAction.done,
-                          autofillHints: const [AutofillHints.password],
-                          onFieldSubmitted: (_) => _submit(),
-                          decoration: InputDecoration(
-                            labelText: AppStrings.passwordLabel,
-                            hintText: AppStrings.passwordHint,
-                            prefixIcon: const Icon(Icons.lock_outline_rounded),
-                            suffixIcon: IconButton(
-                              tooltip: _obscurePassword
-                                  ? AppStrings.showPasswordTooltip
-                                  : AppStrings.hidePasswordTooltip,
-                              onPressed: () {
-                                setState(() {
-                                  _obscurePassword = !_obscurePassword;
-                                });
-                              },
-                              icon: Icon(
-                                _obscurePassword
-                                    ? Icons.visibility_rounded
-                                    : Icons.visibility_off_rounded,
-                              ),
-                            ),
-                          ),
-                          validator: (value) {
-                            final text = value ?? '';
-                            if (text.isEmpty) {
-                              return AppStrings.passwordRequiredError;
-                            }
-                            if (text.length < 8) {
-                              return AppStrings.passwordTooShortError;
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: AppSpacing.xl),
-                        BigButton(
-                          label: authState.isSubmitting
-                              ? AppStrings.loggingIn
-                              : AppStrings.loginButton,
-                          icon: Icons.login_rounded,
-                          onPressed: authState.isSubmitting ? null : _submit,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

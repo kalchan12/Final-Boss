@@ -9,6 +9,7 @@ import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,9 +56,8 @@ class MentorQuestionsScreen extends ConsumerWidget {
         .deleteQuestion(questionId);
     if (!context.mounted) return;
     if (res case Failure(:final message)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -76,111 +76,114 @@ class MentorQuestionsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: questionsAsync.when(
-        loading: () => const SkeletonList(itemCount: 3, linesPerCard: 3),
-        error: (_, _) => Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Center(
-            child: ErrorState(
-              message: AppStrings.loadPracticeError,
-              onRetry: () =>
-                  ref.read(mentorQuestionsProvider.notifier).refresh(),
+      body: ResponsiveCenter(
+        child: questionsAsync.when(
+          loading: () => const SkeletonList(itemCount: 3, linesPerCard: 3),
+          error: (_, _) => Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Center(
+              child: ErrorState(
+                message: AppStrings.loadPracticeError,
+                onRetry: () =>
+                    ref.read(mentorQuestionsProvider.notifier).refresh(),
+              ),
             ),
           ),
-        ),
-        data: (questions) {
-          if (questions.isEmpty) {
-            return Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const EmptyState(
-                      icon: Icons.quiz_rounded,
-                      title: AppStrings.mentorQuestionsEmptyTitle,
-                      subtitle: AppStrings.mentorQuestionsEmptySubtitle,
-                      accentColor: AppColors.primary,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    BigButton(
-                      label: AppStrings.addQuestionButton,
-                      icon: Icons.add_rounded,
-                      onPressed: () => _openCreateDialog(context, ref),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-
-          return RefreshIndicator(
-            onRefresh: () =>
-                ref.read(mentorQuestionsProvider.notifier).refresh(),
-            child: ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              itemCount: questions.length,
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-              itemBuilder: (context, index) {
-                final q = questions[index];
-                final accent = q.subjectColor != null
-                    ? AppColors.fromSubjectHex(q.subjectColor!)
-                    : AppColors.primary;
-                final correctIdx = q.correctIndex;
-                final correctLabel =
-                    correctIdx != null &&
-                        correctIdx >= 0 &&
-                        correctIdx < q.options.length
-                    ? '${String.fromCharCode(65 + correctIdx)}: ${q.options[correctIdx]}'
-                    : '';
-
-                return GameCard(
-                  accentColor: accent,
+          data: (questions) {
+            if (questions.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Center(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(
-                        children: [
-                          if (q.subjectName != null)
-                            Expanded(
-                              child: Text(
-                                q.subjectName!,
-                                style: AppTextStyles.caption.copyWith(
-                                  color: accent,
-                                  fontWeight: FontWeight.w700,
+                      const EmptyState(
+                        icon: Icons.quiz_rounded,
+                        title: AppStrings.mentorQuestionsEmptyTitle,
+                        subtitle: AppStrings.mentorQuestionsEmptySubtitle,
+                        accentColor: AppColors.primary,
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      BigButton(
+                        label: AppStrings.addQuestionButton,
+                        icon: Icons.add_rounded,
+                        onPressed: () => _openCreateDialog(context, ref),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            return RefreshIndicator(
+              onRefresh: () =>
+                  ref.read(mentorQuestionsProvider.notifier).refresh(),
+              child: ListView.separated(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                itemCount: questions.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppSpacing.md),
+                itemBuilder: (context, index) {
+                  final q = questions[index];
+                  final accent = q.subjectColor != null
+                      ? AppColors.fromSubjectHex(q.subjectColor!)
+                      : AppColors.primary;
+                  final correctIdx = q.correctIndex;
+                  final correctLabel =
+                      correctIdx != null &&
+                          correctIdx >= 0 &&
+                          correctIdx < q.options.length
+                      ? '${String.fromCharCode(65 + correctIdx)}: ${q.options[correctIdx]}'
+                      : '';
+
+                  return GameCard(
+                    accentColor: accent,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            if (q.subjectName != null)
+                              Expanded(
+                                child: Text(
+                                  q.subjectName!,
+                                  style: AppTextStyles.caption.copyWith(
+                                    color: accent,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
+                              )
+                            else
+                              const Spacer(),
+                            IconButton(
+                              tooltip: AppStrings.deleteButton,
+                              onPressed: () =>
+                                  _deleteQuestion(context, ref, q.id),
+                              icon: const Icon(
+                                Icons.delete_outline_rounded,
+                                color: AppColors.danger,
                               ),
-                            )
-                          else
-                            const Spacer(),
-                          IconButton(
-                            tooltip: AppStrings.deleteButton,
-                            onPressed: () =>
-                                _deleteQuestion(context, ref, q.id),
-                            icon: const Icon(
-                              Icons.delete_outline_rounded,
-                              color: AppColors.danger,
+                            ),
+                          ],
+                        ),
+                        Text(q.text, style: AppTextStyles.subtitle),
+                        if (correctLabel.isNotEmpty) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            '${AppStrings.correctOptionLabel}: $correctLabel',
+                            style: AppTextStyles.caption.copyWith(
+                              color: AppColors.success,
                             ),
                           ),
                         ],
-                      ),
-                      Text(q.text, style: AppTextStyles.subtitle),
-                      if (correctLabel.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          '${AppStrings.correctOptionLabel}: $correctLabel',
-                          style: AppTextStyles.caption.copyWith(
-                            color: AppColors.success,
-                          ),
-                        ),
                       ],
-                    ],
-                  ),
-                );
-              },
-            ),
-          );
-        },
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openCreateDialog(context, ref),
@@ -333,7 +336,9 @@ class _CreateQuestionDialogState extends ConsumerState<_CreateQuestionDialog> {
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   _error!,
-                  style: AppTextStyles.caption.copyWith(color: AppColors.danger),
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.danger,
+                  ),
                 ),
               ],
             ],
