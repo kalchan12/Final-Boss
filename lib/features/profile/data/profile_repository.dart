@@ -2,15 +2,18 @@ import 'dart:io';
 
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/mentor/domain/student_detail_models.dart';
 import 'package:final_boss/features/profile/domain/badge_item.dart';
 import 'package:final_boss/features/profile/domain/quest_score.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Contract for fetching Quest Score and badges from Postgres.
+/// Contract for fetching Quest Score, badges, and student XP history from Postgres.
 abstract class ProfileRepository {
   Future<Result<QuestScore>> fetchQuestScore({String? studentId});
 
   Future<Result<List<BadgeItem>>> fetchBadges({String? studentId});
+
+  Future<Result<List<XpHistoryEntry>>> fetchMyXpHistory({int limit = 20});
 }
 
 /// Supabase RPC implementation of [ProfileRepository].
@@ -52,6 +55,26 @@ class SupabaseProfileRepository implements ProfileRepository {
       return const Failure(AppStrings.loadBadgesError);
     }
   }
+
+  @override
+  Future<Result<List<XpHistoryEntry>>> fetchMyXpHistory({
+    int limit = 20,
+  }) async {
+    try {
+      final raw = await _client.rpc<List<dynamic>>(
+        'get_my_xp_history',
+        params: {'p_limit': limit},
+      );
+      return Success(
+        raw.cast<Map<String, dynamic>>().map(XpHistoryEntry.fromJson).toList(),
+      );
+    } catch (error) {
+      if (error is SocketException) {
+        return const Failure(AppStrings.networkOfflineError);
+      }
+      return const Failure(AppStrings.loadXpHistoryError);
+    }
+  }
 }
 
 /// Offline placeholder repository when Supabase keys are omitted.
@@ -78,4 +101,9 @@ class UnconfiguredProfileRepository implements ProfileRepository {
   @override
   Future<Result<List<BadgeItem>>> fetchBadges({String? studentId}) async =>
       const Success([]);
+
+  @override
+  Future<Result<List<XpHistoryEntry>>> fetchMyXpHistory({
+    int limit = 20,
+  }) async => const Success([]);
 }

@@ -22,6 +22,11 @@ class _FakeProfileRepo implements ProfileRepository {
       const Success([]);
 
   @override
+  Future<Result<List<XpHistoryEntry>>> fetchMyXpHistory({
+    int limit = 20,
+  }) async => const Success([]);
+
+  @override
   Future<Result<QuestScore>> fetchQuestScore({String? studentId}) async =>
       const Success(
         QuestScore(
@@ -75,11 +80,7 @@ class _FakeDetailRepo implements StudentDetailRepository {
           AdherenceDay(date: '2026-12-08', planned: 2, done: 1),
         ],
         xpHistory: [
-          XpHistoryEntry(
-            amount: 25,
-            reason: 'checkin',
-            localDay: '2026-12-08',
-          ),
+          XpHistoryEntry(amount: 25, reason: 'checkin', localDay: '2026-12-08'),
         ],
         upcomingBlocks: [
           UpcomingBlock(

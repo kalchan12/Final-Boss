@@ -1,6 +1,7 @@
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_theme.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/mentor/domain/student_detail_models.dart';
 import 'package:final_boss/features/profile/data/profile_repository.dart';
 import 'package:final_boss/features/profile/domain/badge_item.dart';
 import 'package:final_boss/features/profile/domain/quest_score.dart';
@@ -23,6 +24,11 @@ class _FakeProfileRepository implements ProfileRepository {
   @override
   Future<Result<List<BadgeItem>>> fetchBadges({String? studentId}) async =>
       const Success([]);
+
+  @override
+  Future<Result<List<XpHistoryEntry>>> fetchMyXpHistory({
+    int limit = 20,
+  }) async => const Success([]);
 }
 
 void main() {

@@ -16,7 +16,9 @@ import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
 import 'package:final_boss/shared/widgets/theme_selector_card.dart';
+import 'package:final_boss/shared/widgets/weekly_goal_card.dart';
 import 'package:final_boss/shared/widgets/xp_bar.dart';
+import 'package:final_boss/shared/widgets/xp_history_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -31,6 +33,7 @@ class ProfileScreen extends ConsumerWidget {
     final profile = ref.watch(authControllerProvider).profile;
     final questScoreAsync = ref.watch(questScoreProvider);
     final badgesAsync = ref.watch(studentBadgesProvider);
+    final xpHistoryAsync = ref.watch(myXpHistoryProvider);
     final soundEnabled = ref.watch(soundEnabledProvider);
 
     return Scaffold(
@@ -46,7 +49,10 @@ class ProfileScreen extends ConsumerWidget {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.read(questScoreProvider.notifier).refresh(),
+        onRefresh: () async {
+          ref.invalidate(myXpHistoryProvider);
+          await ref.read(questScoreProvider.notifier).refresh();
+        },
         child: Builder(
           builder: (context) {
             final headerCard = summary == null
@@ -120,6 +126,23 @@ class ProfileScreen extends ConsumerWidget {
               loading: () => const SkeletonCard(lines: 2),
               error: (_, _) => const SizedBox.shrink(),
               data: (badges) => BadgesGrid(badges: badges),
+            );
+
+            final weeklyGoalCard = summary == null
+                ? null
+                : WeeklyGoalCard(
+                    approved: summary.weeklyApprovedSubmissions,
+                    target: summary.weeklySubmissionTarget,
+                    onUploadTap: () => context.push(AppRoutes.studentUpload),
+                  );
+
+            final xpHistoryCard = xpHistoryAsync.when(
+              loading: () => const SkeletonCard(lines: 3),
+              error: (_, _) => ErrorState(
+                message: AppStrings.loadXpHistoryError,
+                onRetry: () => ref.invalidate(myXpHistoryProvider),
+              ),
+              data: (entries) => XpHistoryCard(entries: entries),
             );
 
             final practiceCard = GameCard(
@@ -208,8 +231,14 @@ class ProfileScreen extends ConsumerWidget {
               ],
               rightChildren: [
                 questScoreCard,
+                if (weeklyGoalCard != null) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  weeklyGoalCard,
+                ],
                 const SizedBox(height: AppSpacing.lg),
                 badgesCard,
+                const SizedBox(height: AppSpacing.lg),
+                xpHistoryCard,
               ],
               mobileChildren: [
                 if (headerCard != null) ...[
@@ -217,8 +246,14 @@ class ProfileScreen extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.lg),
                 ],
                 questScoreCard,
+                if (weeklyGoalCard != null) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  weeklyGoalCard,
+                ],
                 const SizedBox(height: AppSpacing.lg),
                 badgesCard,
+                const SizedBox(height: AppSpacing.lg),
+                xpHistoryCard,
                 const SizedBox(height: AppSpacing.lg),
                 practiceCard,
                 const SizedBox(height: AppSpacing.lg),

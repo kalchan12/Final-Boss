@@ -77,7 +77,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 2. [x] Multi-column tablet views (Home HUD, Profile, Arena, Mentor Dashboard, Mentor Review side-by-side) + tablet viewport tests
 
 ## Phase 7 — Nice-to-have student & mentor features
-1. [ ] Student XP History card on Profile & Weekly Submission Goal tracker (plus code-only SQL `0019`)
+1. [x] Student XP History card on Profile & Weekly Submission Goal tracker (plus code-only SQL `0019`)
 2. [ ] Offline upload queue Home shortcut, Mentor Students search, Mentor Question Bank subject filter, and router fallback page
 
 ## Later (do not build now)

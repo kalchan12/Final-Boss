@@ -14,6 +14,7 @@ import 'package:final_boss/features/auth/presentation/login_screen.dart';
 import 'package:final_boss/features/home/data/home_repository.dart';
 import 'package:final_boss/features/home/domain/home_summary.dart';
 import 'package:final_boss/features/home/presentation/home_providers.dart';
+import 'package:final_boss/features/mentor/domain/student_detail_models.dart';
 import 'package:final_boss/features/profile/data/profile_repository.dart';
 import 'package:final_boss/features/profile/domain/badge_item.dart';
 import 'package:final_boss/features/profile/domain/quest_score.dart';
@@ -163,6 +164,11 @@ class _ProfileRepo implements ProfileRepository {
       ),
     ]);
   }
+
+  @override
+  Future<Result<List<XpHistoryEntry>>> fetchMyXpHistory({
+    int limit = 20,
+  }) async => const Success([]);
 }
 
 void main() {

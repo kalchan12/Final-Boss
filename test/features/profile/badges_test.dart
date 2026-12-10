@@ -2,6 +2,7 @@ import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_theme.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/profile/data/profile_repository.dart';
+import 'package:final_boss/features/mentor/domain/student_detail_models.dart';
 import 'package:final_boss/features/profile/domain/badge_item.dart';
 import 'package:final_boss/features/profile/domain/quest_score.dart';
 import 'package:final_boss/features/profile/presentation/badges_grid.dart';
@@ -32,6 +33,11 @@ class _FakeBadgesProfileRepo implements ProfileRepository {
   }
 
   @override
+  Future<Result<List<XpHistoryEntry>>> fetchMyXpHistory({
+    int limit = 20,
+  }) async => const Success([]);
+
+  @override
   Future<Result<QuestScore>> fetchQuestScore({String? studentId}) async {
     return const Success(
       QuestScore(
@@ -50,26 +56,29 @@ class _FakeBadgesProfileRepo implements ProfileRepository {
 }
 
 void main() {
-  testWidgets('ProfileScreen displays BadgesGrid with earned and locked badges', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          profileRepositoryProvider.overrideWithValue(_FakeBadgesProfileRepo()),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.darkTheme,
-          home: const ProfileScreen(),
+  testWidgets(
+    'ProfileScreen displays BadgesGrid with earned and locked badges',
+    (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            profileRepositoryProvider.overrideWithValue(
+              _FakeBadgesProfileRepo(),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: const ProfileScreen(),
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byType(BadgesGrid), findsOneWidget);
-    expect(find.text(AppStrings.badgesTitle), findsOneWidget);
-    expect(find.text('First Blood'), findsOneWidget);
-    expect(find.text('7-Day Flame'), findsOneWidget);
-    expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
-  });
+      expect(find.byType(BadgesGrid), findsOneWidget);
+      expect(find.text(AppStrings.badgesTitle), findsOneWidget);
+      expect(find.text('First Blood'), findsOneWidget);
+      expect(find.text('7-Day Flame'), findsOneWidget);
+      expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
+    },
+  );
 }

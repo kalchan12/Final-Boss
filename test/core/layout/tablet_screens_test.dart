@@ -17,6 +17,7 @@ import 'package:final_boss/features/mentor/data/mentor_dashboard_repository.dart
 import 'package:final_boss/features/mentor/data/mentor_review_repository.dart';
 import 'package:final_boss/features/mentor/domain/mentor_overview_models.dart';
 import 'package:final_boss/features/mentor/domain/review_models.dart';
+import 'package:final_boss/features/mentor/domain/student_detail_models.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_dashboard_providers.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_review_providers.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_review_screen.dart';
@@ -200,6 +201,11 @@ class _RichProfileRepo implements ProfileRepository {
           earned: false,
         ),
       ]);
+
+  @override
+  Future<Result<List<XpHistoryEntry>>> fetchMyXpHistory({
+    int limit = 20,
+  }) async => const Success([]);
 }
 
 class _TwoStudentDashboardRepo implements MentorDashboardRepository {

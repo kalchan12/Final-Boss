@@ -152,7 +152,8 @@ class AppStrings {
   static const String sessionCompleting = 'Finishing...';
   static const String sessionCompleteTitle = 'Block Complete!';
   static const String levelUpBanner = 'Level Up!';
-  static const String freezeEarnedNotice = 'Milestone reached: +1 Streak Freeze!';
+  static const String freezeEarnedNotice =
+      'Milestone reached: +1 Streak Freeze!';
   static const String awesomeButton = 'Awesome!';
   static const String startSessionError =
       'Could not start this study block right now.';
@@ -189,8 +190,10 @@ class AppStrings {
   static const String submitWorkButton = 'Send to Mentor';
   static const String submittingWork = 'Uploading...';
   static const String uploadSuccess = 'Sent! Waiting for mentor approval.';
-  static const String photoRequiredError = 'Pick or take a worksheet photo first.';
-  static const String photoTooLargeError = 'Photo is over 5 MB. Try a clearer crop.';
+  static const String photoRequiredError =
+      'Pick or take a worksheet photo first.';
+  static const String photoTooLargeError =
+      'Photo is over 5 MB. Try a clearer crop.';
   static const String uploadError = 'Could not upload photo. Try again.';
   static const String loadSubmissionsError =
       'Could not load your submissions. Try again.';
@@ -267,8 +270,7 @@ class AppStrings {
   static const String noMockTestsYet = 'No mock tests recorded yet.';
   static const String loadMockTestsError =
       'Could not load mock tests right now.';
-  static const String saveMockTestError =
-      'Could not save mock test right now.';
+  static const String saveMockTestError = 'Could not save mock test right now.';
   static const String bossBonusLabel = 'BOSS BONUS +25 XP!';
   static const String studentDetailTitle = 'Student Detail';
 
@@ -276,7 +278,8 @@ class AppStrings {
   static const String dailyQuestsTitle = 'Daily Quests';
   static const String questWarmUpTitle = 'Warm-up: finish your first block';
   static const String questProofTitle = 'Proof of work: upload 1 worksheet';
-  static const String questFullHouseTitle = 'Full house: finish today\'s blocks';
+  static const String questFullHouseTitle =
+      'Full house: finish today\'s blocks';
   static const String questPlanTomorrowTitle =
       'Plan ahead: schedule 1 block for tomorrow';
   static const String chestTitle = 'Mystery Chest';
@@ -445,4 +448,11 @@ class AppStrings {
   static const String levelPrefix = 'LVL';
   static const String streakDaysLabel = 'day streak';
   static const String freezesLabel = 'freezes';
+
+  // Phase 7 — Weekly goal, XP history, offline shortcut, search & router fallback
+  static const String weeklyGoalTitle = 'Weekly Proof Goal';
+  static const String weeklyGoalCompleted =
+      'Weekly goal hit! Extra proofs still earn bonus XP.';
+  static const String weeklyGoalRemaining = 'approved this week';
+  static const String loadXpHistoryError = 'Could not load your XP history.';
 }

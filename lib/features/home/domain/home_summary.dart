@@ -126,6 +126,8 @@ class HomeSummary {
     this.dailyQuests = const [],
     this.chestReady = false,
     this.chestOpened = false,
+    this.weeklySubmissionTarget = 3,
+    this.weeklyApprovedSubmissions = 0,
   });
 
   final String nickname;
@@ -147,6 +149,8 @@ class HomeSummary {
   final List<DailyQuest> dailyQuests;
   final bool chestReady;
   final bool chestOpened;
+  final int weeklySubmissionTarget;
+  final int weeklyApprovedSubmissions;
 
   bool get sprintActive =>
       isFinalSprint || (daysUntilExam != null && daysUntilExam! <= 14);
@@ -180,6 +184,10 @@ class HomeSummary {
       dailyQuests: rawQuests.map(DailyQuest.fromJson).toList(),
       chestReady: (json['chest_ready'] as bool?) ?? false,
       chestOpened: (json['chest_opened'] as bool?) ?? false,
+      weeklySubmissionTarget:
+          (json['weekly_submission_target'] as num?)?.toInt() ?? 3,
+      weeklyApprovedSubmissions:
+          (json['weekly_approved_submissions'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -203,5 +211,7 @@ class HomeSummary {
     'daily_quests': [for (final q in dailyQuests) q.toJson()],
     'chest_ready': chestReady,
     'chest_opened': chestOpened,
+    'weekly_submission_target': weeklySubmissionTarget,
+    'weekly_approved_submissions': weeklyApprovedSubmissions,
   };
 }

@@ -1,6 +1,7 @@
 import 'package:final_boss/core/theme/app_theme.dart';
 import 'package:final_boss/core/utils/app_feedback.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/mentor/domain/student_detail_models.dart';
 import 'package:final_boss/features/profile/data/profile_repository.dart';
 import 'package:final_boss/features/profile/domain/badge_item.dart';
 import 'package:final_boss/features/profile/domain/quest_score.dart';
@@ -17,6 +18,11 @@ class _EmptyProfileRepo implements ProfileRepository {
   @override
   Future<Result<List<BadgeItem>>> fetchBadges({String? studentId}) async =>
       const Success([]);
+
+  @override
+  Future<Result<List<XpHistoryEntry>>> fetchMyXpHistory({
+    int limit = 20,
+  }) async => const Success([]);
 
   @override
   Future<Result<QuestScore>> fetchQuestScore({String? studentId}) async =>
@@ -67,7 +73,10 @@ void main() {
 
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool('sound_effects_enabled_v1'), isTrue);
-      expect(AppFeedback.readSoundEnabled(tester.element(find.byType(Switch))), isTrue);
+      expect(
+        AppFeedback.readSoundEnabled(tester.element(find.byType(Switch))),
+        isTrue,
+      );
     },
   );
 

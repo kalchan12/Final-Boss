@@ -21,6 +21,7 @@ import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/quest_score_card.dart';
 import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
+import 'package:final_boss/shared/widgets/xp_history_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -191,7 +192,7 @@ class MentorStudentDetailScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.lg),
                 _UpcomingScheduleCard(blocks: detail.upcomingBlocks),
                 const SizedBox(height: AppSpacing.lg),
-                _XpHistoryCard(entries: detail.xpHistory),
+                XpHistoryCard(entries: detail.xpHistory),
                 const SizedBox(height: AppSpacing.lg),
                 _StudentSettingsCard(
                   studentId: studentId,
@@ -335,49 +336,6 @@ class _UpcomingScheduleCard extends StatelessWidget {
                     Text(
                       '${b.plannedDate} · ${b.shortTime}',
                       style: AppTextStyles.caption,
-                    ),
-                  ],
-                ),
-              ),
-        ],
-      ),
-    );
-  }
-}
-
-class _XpHistoryCard extends StatelessWidget {
-  const _XpHistoryCard({required this.entries});
-
-  final List<XpHistoryEntry> entries;
-
-  @override
-  Widget build(BuildContext context) {
-    return GameCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(AppStrings.xpHistoryTitle, style: AppTextStyles.subtitle),
-          const SizedBox(height: AppSpacing.sm),
-          if (entries.isEmpty)
-            const Text(AppStrings.noXpHistory, style: AppTextStyles.caption)
-          else
-            for (final e in entries)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${e.reason} · ${e.localDay}',
-                        style: AppTextStyles.caption,
-                      ),
-                    ),
-                    Text(
-                      '+${e.amount} XP',
-                      style: AppTextStyles.statNumber.copyWith(
-                        fontSize: 15,
-                        color: AppColors.xpGold,
-                      ),
                     ),
                   ],
                 ),

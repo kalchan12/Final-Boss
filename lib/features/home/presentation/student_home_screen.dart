@@ -23,6 +23,7 @@ import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/reward_popup.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
+import 'package:final_boss/shared/widgets/weekly_goal_card.dart';
 import 'package:final_boss/shared/widgets/xp_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -312,7 +313,18 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
               ? null
               : () => _openDailyChest(summary),
         ),
+        const SizedBox(height: AppSpacing.lg),
       ],
+      WeeklyGoalCard(
+        approved: summary.weeklyApprovedSubmissions,
+        target: summary.weeklySubmissionTarget,
+        onUploadTap: () async {
+          await context.push<void>(AppRoutes.studentUpload);
+          if (context.mounted) {
+            await ref.read(homeControllerProvider.notifier).refresh();
+          }
+        },
+      ),
     ];
 
     return RefreshIndicator(

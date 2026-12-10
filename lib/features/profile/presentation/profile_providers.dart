@@ -1,6 +1,7 @@
 import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
+import 'package:final_boss/features/mentor/domain/student_detail_models.dart';
 import 'package:final_boss/features/profile/data/profile_repository.dart';
 import 'package:final_boss/features/profile/domain/badge_item.dart';
 import 'package:final_boss/features/profile/domain/quest_score.dart';
@@ -48,6 +49,18 @@ final studentBadgesProvider = FutureProvider<List<BadgeItem>>((ref) async {
   ref.watch(authControllerProvider.select((s) => s.profile?.id));
   final repo = ref.read(profileRepositoryProvider);
   final result = await repo.fetchBadges();
+  switch (result) {
+    case Success(:final data):
+      return data;
+    case Failure(:final message):
+      throw Exception(message);
+  }
+}, retry: (_, _) => null);
+
+final myXpHistoryProvider = FutureProvider<List<XpHistoryEntry>>((ref) async {
+  ref.watch(authControllerProvider.select((s) => s.profile?.id));
+  final repo = ref.read(profileRepositoryProvider);
+  final result = await repo.fetchMyXpHistory();
   switch (result) {
     case Success(:final data):
       return data;
