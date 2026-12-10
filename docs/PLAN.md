@@ -67,6 +67,19 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 5. [x] Battery-optimization exemption and autostart guide for Tecno/Infinix/Itel
 6. [x] Privacy review against `SECURITY.md` section 9
 
+## Phase 5 — State, lifecycle & bug fixes
+1. [x] Sign-out cache hygiene (preserve theme & sound prefs) + disable Riverpod silent retry across screen providers
+2. [ ] Account-scoped provider invalidation + upload queue flush concurrency lock
+3. [ ] StudySession resume timer sync, MysteryChest double-tap guard, cross-tab XP/badge refresh, and auth-ready game-lock check
+
+## Phase 6 — Responsive phone, foldable & tablet layouts
+1. [ ] Adaptive NavigationRail (>= 600dp) & max-width content framing across Student and Mentor shells
+2. [ ] Multi-column tablet views (Home HUD, Profile, Arena, Mentor Dashboard, Mentor Review side-by-side) + tablet viewport tests
+
+## Phase 7 — Nice-to-have student & mentor features
+1. [ ] Student XP History card on Profile & Weekly Submission Goal tracker (plus code-only SQL `0019`)
+2. [ ] Offline upload queue Home shortcut, Mentor Students search, Mentor Question Bank subject filter, and router fallback page
+
 ## Later (do not build now)
 - Parent view (read-only progress)
 - 4th and 7th grade accounts

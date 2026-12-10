@@ -40,4 +40,4 @@ final mentorDashboardProvider =
     AsyncNotifierProvider<
       MentorDashboardController,
       List<MentorStudentOverview>
-    >(MentorDashboardController.new);
+    >(MentorDashboardController.new, retry: (_, _) => null);

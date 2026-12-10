@@ -52,4 +52,5 @@ class ArenaController extends AsyncNotifier<LeaderboardData> {
 final arenaLeaderboardProvider =
     AsyncNotifierProvider<ArenaController, LeaderboardData>(
       ArenaController.new,
+      retry: (_, _) => null,
     );

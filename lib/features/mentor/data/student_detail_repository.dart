@@ -112,4 +112,4 @@ final studentDetailProvider =
         case Failure(:final message):
           throw Exception(message);
       }
-    });
+    }, retry: (_, _) => null);

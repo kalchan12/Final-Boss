@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 4 (Game lock) — COMPLETE (All Phases 0–4 built)
-- **Last updated by:** Lead Engineer Agent / 2026-12-08
-- **Next action:** Connect live Supabase project (`supabase/migrations/0001`–`0018`), verify on Android device (`flutter run --profile`), and revisit open final-stage rules with owner (per-student weekly submission target across different schools + exact exam date)
+- **Phase:** 5 (State, lifecycle & bug fixes) — Task 1 of 3 complete
+- **Last updated by:** Lead Engineer Agent / 2026-12-10
+- **Next action:** Phase 5, Task 2 — Account-scoped provider invalidation + upload queue flush concurrency lock
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -89,12 +89,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 4, Task 5 (Battery Exemption & Tecno/Infinix/Itel Autostart Setup):** Added `GameLockSetupScreen` (`/student/game-lock-setup`, linked from `ProfileScreen`) with parent privacy notice, PIN configuration, installed-app checklist, Accessibility/Device Admin/Battery Optimization shortcuts, Tecno/Infinix/Itel Phone Master checklist, and widget test; 60 tests pass, `flutter analyze` clean
 - **Phase 4, Task 6 (Privacy Review & Phase 3/4 SQL Tests):** Verified `SECURITY.md` section 9 compliance (`canRetrieveWindowContent="false"`, empty `<device-admin />`, ongoing notification, hashed device-only PIN, no analytics/ads SDKs), added `supabase/tests/0002_phase3_and_phase4_rls_test.sql` and `test/features/game_lock/privacy_review_test.dart`; 61 tests pass, `flutter analyze` clean
 - **Design Audit & 3 Gen-Z Themes:** Updated `docs/DESIGN.md` with new anti-slop, radius (`12`/`999`), single-font (`Nunito`), and size (`22/18/16/13`) rules; built `AppPalette` `ThemeExtension` with **Navy Dark** (default), **Clean Light**, and **Pinkish** ("for the ladies") all verified >= 4.5:1 text contrast; migrated shared widgets and screens to `context.palette` + `Theme.of(context)`; added `ThemeSelectorCard` in Profile & Mentor Settings; 63 tests pass, `flutter analyze` clean
+- **Phase 5, Task 1 (Sign-Out Prefs & Provider Error Surface):** Added `SupabaseAuthRepository.clearUserSessionPrefs` preserving theme/sound/Parent PIN across sign-out while wiping cached user data, disabled Riverpod 3 silent retry on all screen `AsyncNotifierProvider`/`FutureProvider`s, and added `signout_prefs_test.dart`; 65 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. **Final-stage owner sync:** Create/link Supabase project, apply migrations `0001`–`0018` + `create-student` Edge Function, run SQL test scripts, test on Android phone, and finalize open decisions (weekly submission target per student across two schools & exact exam countdown date).
+1. Phase 5, Task 2: Account-scoped provider invalidation + upload queue flush concurrency lock
+2. Phase 5, Task 3: StudySession resume timer sync, MysteryChest double-tap guard, cross-tab XP/badge refresh, and auth-ready game-lock check
 
 ## Decisions log
 | Date | Decision | Why |

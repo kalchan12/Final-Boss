@@ -61,4 +61,5 @@ class MentorReviewQueueController
 final mentorReviewQueueProvider =
     AsyncNotifierProvider<MentorReviewQueueController, List<PendingReviewItem>>(
       MentorReviewQueueController.new,
+      retry: (_, _) => null,
     );

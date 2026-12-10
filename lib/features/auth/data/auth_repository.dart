@@ -101,7 +101,23 @@ class SupabaseAuthRepository implements AuthRepository {
   Future<void> _clearLocalSessionAndCache() async {
     await _client.auth.signOut();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.clear();
+    await clearUserSessionPrefs(prefs);
+  }
+
+  /// Removes account-scoped cache keys on sign-out while preserving device-level
+  /// UI preferences (theme, sound) and the on-device Parent PIN.
+  static Future<void> clearUserSessionPrefs(SharedPreferences prefs) async {
+    const preservedKeys = <String>{
+      'app_theme_preset_v1',
+      'sound_effects_enabled_v1',
+      'parent_pin_hash_v1',
+      'parent_pin_salt_v1',
+    };
+    for (final key in prefs.getKeys().toList()) {
+      if (!preservedKeys.contains(key)) {
+        await prefs.remove(key);
+      }
+    }
   }
 
   String _mapFriendlyError(Object error) {

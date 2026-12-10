@@ -99,4 +99,5 @@ class PlanWeekController extends AsyncNotifier<List<StudyBlock>> {
 final planWeekProvider =
     AsyncNotifierProvider<PlanWeekController, List<StudyBlock>>(
       PlanWeekController.new,
+      retry: (_, _) => null,
     );

@@ -154,4 +154,5 @@ class MySubmissionsController extends AsyncNotifier<List<Submission>> {
 final mySubmissionsProvider =
     AsyncNotifierProvider<MySubmissionsController, List<Submission>>(
       MySubmissionsController.new,
+      retry: (_, _) => null,
     );

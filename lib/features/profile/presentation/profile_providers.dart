@@ -37,6 +37,7 @@ class QuestScoreController extends AsyncNotifier<QuestScore> {
 final questScoreProvider =
     AsyncNotifierProvider<QuestScoreController, QuestScore>(
       QuestScoreController.new,
+      retry: (_, _) => null,
     );
 
 final studentBadgesProvider = FutureProvider<List<BadgeItem>>((ref) async {
@@ -48,4 +49,4 @@ final studentBadgesProvider = FutureProvider<List<BadgeItem>>((ref) async {
     case Failure(:final message):
       throw Exception(message);
   }
-});
+}, retry: (_, _) => null);

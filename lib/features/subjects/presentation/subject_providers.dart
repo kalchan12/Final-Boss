@@ -83,4 +83,5 @@ class SubjectsController extends AsyncNotifier<List<Subject>> {
 final subjectsProvider =
     AsyncNotifierProvider<SubjectsController, List<Subject>>(
       SubjectsController.new,
+      retry: (_, _) => null,
     );

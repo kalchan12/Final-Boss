@@ -33,7 +33,7 @@ final studentQuestScoreProvider =
         case Failure(:final message):
           throw Exception(message);
       }
-    });
+    }, retry: (_, _) => null);
 
 /// Mentor student detail: Quest Score, 14-day adherence heatmap, mock chart,
 /// upcoming schedule, XP history, and exam/baseline settings.
