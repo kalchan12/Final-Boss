@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/mentor/domain/mentor_student_models.dart';
@@ -90,11 +91,19 @@ class UnconfiguredMentorStudentRepository implements MentorStudentRepository {
 
   @override
   Future<Result<List<StudentSummary>>> fetchStudents() async {
-    return const Success([]);
+    return Success(List.of(DemoStore.instance.students));
   }
 
   @override
   Future<Result<StudentSummary>> createStudent(CreateStudentInput input) async {
-    return const Failure(AppStrings.supabaseMissing);
+    final created = StudentSummary(
+      id: 'demo-stu-${DemoStore.instance.students.length + 1}',
+      displayName: input.displayName.trim(),
+      nickname: input.nickname.trim(),
+      avatarKey: 'lion',
+      timezone: 'Africa/Addis_Ababa',
+    );
+    DemoStore.instance.students.add(created);
+    return Success(created);
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/mentor/domain/mock_test_models.dart';
@@ -73,10 +74,37 @@ class UnconfiguredMockTestRepository implements MockTestRepository {
 
   @override
   Future<Result<List<MockTest>>> fetchMockTests(String studentId) async =>
-      const Success([]);
+      Success(List.of(DemoStore.instance.mockTests));
 
   @override
   Future<Result<MockTestOutcome>> addMockTest(AddMockTestInput input) async {
-    return const Failure(AppStrings.supabaseMissing);
+    final store = DemoStore.instance;
+    final prevMax = store.mockTests.isEmpty
+        ? 0.0
+        : store.mockTests
+              .map((m) => m.scorePct)
+              .reduce((a, b) => a > b ? a : b);
+    final bossBonus = input.scorePct > prevMax;
+    final sub = store.subjects
+        .where((s) => s.id == input.subjectId)
+        .firstOrNull;
+    final created = MockTest(
+      id: 'demo-mt-${store.mockTests.length + 1}',
+      studentId: input.studentId,
+      title: input.title,
+      takenOn: input.takenOn,
+      scorePct: input.scorePct,
+      subjectId: input.subjectId,
+      subjectName: sub?.name,
+      notes: input.notes,
+    );
+    store.mockTests.add(created);
+    final xp = bossBonus ? 25 : 0;
+    if (xp > 0) {
+      store.studentXp += xp;
+    }
+    return Success(
+      MockTestOutcome(mockTest: created, xpAwarded: xp, bossBonus: bossBonus),
+    );
   }
 }

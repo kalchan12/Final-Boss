@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -56,7 +57,8 @@ class UnconfiguredGameLockRepository implements GameLockRepository {
   @override
   Future<Result<GameLockRemoteSettings>> fetchSettings({
     String? studentId,
-  }) async => const Failure(AppStrings.supabaseMissing);
+  }) async =>
+      Success(DemoStore.instance.buildGameLockSettings(studentId: studentId));
 
   @override
   Future<Result<GameLockRemoteSettings>> syncStudentSettings({
@@ -64,15 +66,21 @@ class UnconfiguredGameLockRepository implements GameLockRepository {
     required List<String> blockedPackages,
     required int blockedEventCount,
     int? unlockedUntilMs,
-  }) async => const Failure(AppStrings.supabaseMissing);
+  }) async {
+    final store = DemoStore.instance;
+    store.lockEnabled = enabled;
+    store.blockedPackages = List.of(blockedPackages);
+    store.blockedEventCount = blockedEventCount;
+    return Success(store.buildGameLockSettings());
+  }
 
   @override
   Future<Result<String>> issueFallbackCode(String studentId) async =>
-      const Failure(AppStrings.supabaseMissing);
+      const Success('BOSS24');
 
   @override
   Future<Result<bool>> verifyFallbackCode(String code) async =>
-      const Failure(AppStrings.supabaseMissing);
+      Success(code.trim().toUpperCase() == 'BOSS24');
 }
 
 class SupabaseGameLockRepository implements GameLockRepository {

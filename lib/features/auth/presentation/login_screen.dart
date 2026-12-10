@@ -43,6 +43,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         );
   }
 
+  Future<void> _enterDemo(String email) async {
+    await ref
+        .read(authControllerProvider.notifier)
+        .signIn(email: email, password: 'demopassword');
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
@@ -79,20 +85,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: AppSpacing.xl),
+                    const SizedBox(height: AppSpacing.lg),
                     if (!envConfigured) ...[
                       GameCard(
                         accentColor: AppColors.info,
                         child: Row(
                           children: [
                             const Icon(
-                              Icons.info_outline_rounded,
+                              Icons.visibility_rounded,
                               color: AppColors.info,
                             ),
                             const SizedBox(width: AppSpacing.md),
                             Expanded(
                               child: Text(
-                                AppStrings.supabaseMissing,
+                                AppStrings.demoModeNotice,
                                 style: AppTextStyles.caption.copyWith(
                                   color: AppColors.info,
                                 ),
@@ -101,7 +107,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.lg),
+                      const SizedBox(height: AppSpacing.md),
                     ],
                     if (authState.errorMessage != null) ...[
                       GameCard(
@@ -213,6 +219,43 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             icon: Icons.login_rounded,
                             onPressed: authState.isSubmitting ? null : _submit,
                           ),
+                          if (!envConfigured) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: AppSpacing.sm,
+                              runSpacing: AppSpacing.sm,
+                              children: [
+                                OutlinedButton.icon(
+                                  onPressed: authState.isSubmitting
+                                      ? null
+                                      : () => _enterDemo(
+                                          'student@finalboss.demo',
+                                        ),
+                                  icon: const Icon(
+                                    Icons.school_rounded,
+                                    size: 18,
+                                  ),
+                                  label: const Text(
+                                    AppStrings.demoStudentButton,
+                                  ),
+                                ),
+                                OutlinedButton.icon(
+                                  onPressed: authState.isSubmitting
+                                      ? null
+                                      : () =>
+                                            _enterDemo('mentor@finalboss.demo'),
+                                  icon: const Icon(
+                                    Icons.dashboard_rounded,
+                                    size: 18,
+                                  ),
+                                  label: const Text(
+                                    AppStrings.demoMentorButton,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ],
                       ),
                     ),

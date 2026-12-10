@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/subjects/domain/subject.dart';
@@ -126,7 +127,8 @@ class UnconfiguredSubjectRepository implements SubjectRepository {
   const UnconfiguredSubjectRepository();
 
   @override
-  Future<Result<List<Subject>>> fetchSubjects() async => const Success([]);
+  Future<Result<List<Subject>>> fetchSubjects() async =>
+      Success(List.of(DemoStore.instance.subjects));
 
   @override
   Future<Result<Subject>> createSubject({
@@ -134,16 +136,41 @@ class UnconfiguredSubjectRepository implements SubjectRepository {
     required String colorHex,
     required String iconKey,
   }) async {
-    return const Failure(AppStrings.supabaseMissing);
+    final created = Subject(
+      id: 'demo-sub-${DateTime.now().microsecondsSinceEpoch}',
+      mentorId: 'demo-mentor-1',
+      name: name.trim(),
+      colorHex: colorHex,
+      iconKey: iconKey,
+    );
+    DemoStore.instance.subjects.add(created);
+    return Success(created);
   }
 
   @override
   Future<Result<List<Subject>>> seedStarterSubjects() async {
-    return const Failure(AppStrings.supabaseMissing);
+    final store = DemoStore.instance;
+    for (final s in Subject.starterSubjects) {
+      if (store.subjects.every(
+        (e) => e.name.toLowerCase() != s.name.toLowerCase(),
+      )) {
+        store.subjects.add(
+          Subject(
+            id: 'demo-sub-${store.subjects.length + 1}',
+            mentorId: 'demo-mentor-1',
+            name: s.name,
+            colorHex: s.colorHex,
+            iconKey: s.iconKey,
+          ),
+        );
+      }
+    }
+    return Success(List.of(store.subjects));
   }
 
   @override
   Future<Result<void>> deleteSubject(String subjectId) async {
-    return const Failure(AppStrings.supabaseMissing);
+    DemoStore.instance.subjects.removeWhere((s) => s.id == subjectId);
+    return const Success(null);
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/practice/domain/practice_models.dart';
@@ -28,26 +29,70 @@ class UnconfiguredPracticeRepository implements PracticeRepository {
   @override
   Future<Result<List<PracticeQuestion>>> fetchPracticeQuestions({
     String? subjectId,
-  }) async => const Failure(AppStrings.supabaseMissing);
+  }) async {
+    final store = DemoStore.instance;
+    final list = store.questions
+        .where((q) => subjectId == null || q.subjectId == subjectId)
+        .map(
+          (q) => PracticeQuestion(
+            id: q.id,
+            subjectId: q.subjectId,
+            subjectName: q.subjectName,
+            subjectColor: q.subjectColor,
+            text: q.text,
+            options: q.options,
+            attempted: store.attemptedQuestionIds.contains(q.id),
+            alreadyCorrect: store.answeredCorrectQuestionIds.contains(q.id),
+          ),
+        )
+        .toList();
+    return Success(list);
+  }
 
   @override
   Future<Result<QuestionAttemptOutcome>> submitAttempt({
     required String questionId,
     required int chosenIndex,
-  }) async => const Failure(AppStrings.supabaseMissing);
+  }) async {
+    return Success(
+      DemoStore.instance.submitDemoAttempt(
+        questionId: questionId,
+        chosenIndex: chosenIndex,
+      ),
+    );
+  }
 
   @override
   Future<Result<List<PracticeQuestion>>> fetchMentorQuestions() async =>
-      const Failure(AppStrings.supabaseMissing);
+      Success(List.of(DemoStore.instance.questions));
 
   @override
   Future<Result<PracticeQuestion>> createQuestion(
     CreateQuestionInput input,
-  ) async => const Failure(AppStrings.supabaseMissing);
+  ) async {
+    final store = DemoStore.instance;
+    final sub = store.subjects
+        .where((s) => s.id == input.subjectId)
+        .firstOrNull;
+    final created = PracticeQuestion(
+      id: 'demo-q-${DateTime.now().microsecondsSinceEpoch}',
+      subjectId: input.subjectId,
+      subjectName: sub?.name,
+      subjectColor: sub?.colorHex,
+      text: input.text,
+      options: input.options,
+      correctIndex: input.correctIndex,
+      explanation: input.explanation,
+    );
+    store.questions.insert(0, created);
+    return Success(created);
+  }
 
   @override
-  Future<Result<void>> deleteQuestion(String questionId) async =>
-      const Failure(AppStrings.supabaseMissing);
+  Future<Result<void>> deleteQuestion(String questionId) async {
+    DemoStore.instance.questions.removeWhere((q) => q.id == questionId);
+    return const Success(null);
+  }
 }
 
 class SupabasePracticeRepository implements PracticeRepository {

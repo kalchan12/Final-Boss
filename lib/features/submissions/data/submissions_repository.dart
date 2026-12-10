@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/date_helpers.dart';
 import 'package:final_boss/core/utils/result.dart';
@@ -120,7 +121,7 @@ class UnconfiguredSubmissionsRepository implements SubmissionsRepository {
 
   @override
   Future<Result<List<Submission>>> fetchMySubmissions() async =>
-      const Success([]);
+      Success(List.of(DemoStore.instance.submissions));
 
   @override
   Future<Result<Submission>> submitWork({
@@ -129,6 +130,12 @@ class UnconfiguredSubmissionsRepository implements SubmissionsRepository {
     String? blockId,
     String? note,
   }) async {
-    return const Failure(AppStrings.supabaseMissing);
+    return Success(
+      DemoStore.instance.addDemoSubmission(
+        imageHash: photo.sha256Hex,
+        subjectId: subjectId,
+        note: note,
+      ),
+    );
   }
 }

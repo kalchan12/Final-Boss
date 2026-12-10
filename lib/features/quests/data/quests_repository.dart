@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
@@ -41,7 +42,7 @@ class UnconfiguredQuestsRepository implements QuestsRepository {
 
   @override
   Future<Result<ChestReward>> openDailyChest() async {
-    return const Failure(AppStrings.supabaseMissing);
+    return Success(DemoStore.instance.openDemoChest());
   }
 }
 

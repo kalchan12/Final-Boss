@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
@@ -72,14 +73,7 @@ class UnconfiguredStudentDetailRepository implements StudentDetailRepository {
 
   @override
   Future<Result<StudentDetailData>> fetchDetail(String studentId) async {
-    return const Success(
-      StudentDetailData(
-        adherence14d: [],
-        xpHistory: [],
-        upcomingBlocks: [],
-        settings: StudentDetailSettings(),
-      ),
-    );
+    return Success(DemoStore.instance.buildStudentDetail());
   }
 
   @override
@@ -89,7 +83,11 @@ class UnconfiguredStudentDetailRepository implements StudentDetailRepository {
     required int weeklySubmissionTarget,
     required double baselineReadiness,
   }) async {
-    return const Failure(AppStrings.supabaseMissing);
+    final store = DemoStore.instance;
+    store.examDateIso = examDate;
+    store.weeklyTarget = weeklySubmissionTarget;
+    store.baselineReadiness = baselineReadiness;
+    return const Success(null);
   }
 }
 
@@ -102,14 +100,16 @@ final studentDetailRepositoryProvider = Provider<StudentDetailRepository>((
   return SupabaseStudentDetailRepository(Supabase.instance.client);
 });
 
-final studentDetailProvider =
-    FutureProvider.family<StudentDetailData, String>((ref, studentId) async {
-      final repo = ref.read(studentDetailRepositoryProvider);
-      final result = await repo.fetchDetail(studentId);
-      switch (result) {
-        case Success(:final data):
-          return data;
-        case Failure(:final message):
-          throw Exception(message);
-      }
-    }, retry: (_, _) => null);
+final studentDetailProvider = FutureProvider.family<StudentDetailData, String>((
+  ref,
+  studentId,
+) async {
+  final repo = ref.read(studentDetailRepositoryProvider);
+  final result = await repo.fetchDetail(studentId);
+  switch (result) {
+    case Success(:final data):
+      return data;
+    case Failure(:final message):
+      throw Exception(message);
+  }
+}, retry: (_, _) => null);

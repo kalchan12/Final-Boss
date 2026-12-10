@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/home/domain/home_summary.dart';
@@ -66,20 +67,6 @@ class UnconfiguredHomeRepository implements HomeRepository {
 
   @override
   Future<Result<HomeSummary>> fetchHomeSummary(String userId) async {
-    return const Success(
-      HomeSummary(
-        nickname: 'Player',
-        avatarKey: 'default',
-        totalXp: 0,
-        level: 1,
-        levelStartXp: 0,
-        nextLevelXp: 50,
-        streak: 0,
-        longestStreak: 0,
-        freezes: 0,
-        daysUntilExam: 50,
-        todayBlocks: [],
-      ),
-    );
+    return Success(DemoStore.instance.buildHomeSummary());
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/checkin/domain/checkin_models.dart';
@@ -63,13 +64,13 @@ class UnconfiguredCheckInRepository implements CheckInRepository {
 
   @override
   Future<Result<CheckInSession>> startCheckIn(String blockId) async {
-    return const Failure(AppStrings.supabaseMissing);
+    return Success(DemoStore.instance.startDemoCheckIn(blockId));
   }
 
   @override
   Future<Result<CheckInCompletionSummary>> completeCheckIn(
     String blockId,
   ) async {
-    return const Failure(AppStrings.supabaseMissing);
+    return Success(DemoStore.instance.completeDemoCheckIn(blockId));
   }
 }

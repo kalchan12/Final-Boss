@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/auth/domain/user_profile.dart';
@@ -27,9 +28,8 @@ class SupabaseAuthRepository implements AuthRepository {
   final SupabaseClient _client;
 
   @override
-  Stream<bool> get onAuthStateChanged => _client.auth.onAuthStateChange.map(
-    (event) => event.session != null,
-  );
+  Stream<bool> get onAuthStateChanged =>
+      _client.auth.onAuthStateChange.map((event) => event.session != null);
 
   @override
   Future<Result<UserProfile?>> loadCurrentProfile() async {
@@ -90,7 +90,9 @@ class SupabaseAuthRepository implements AuthRepository {
   Future<UserProfile?> _fetchProfile(String userId) async {
     final row = await _client
         .from('profiles')
-        .select('id, role, display_name, nickname, avatar_key, mentor_id, timezone')
+        .select(
+          'id, role, display_name, nickname, avatar_key, mentor_id, timezone',
+        )
         .eq('id', userId)
         .maybeSingle();
 
@@ -150,7 +152,7 @@ class UnconfiguredAuthRepository implements AuthRepository {
 
   @override
   Future<Result<UserProfile?>> loadCurrentProfile() async {
-    return const Success(null);
+    return Success(DemoStore.instance.currentUser);
   }
 
   @override
@@ -158,11 +160,12 @@ class UnconfiguredAuthRepository implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    return const Failure(AppStrings.supabaseMissing);
+    return Success(DemoStore.instance.signInDemo(email));
   }
 
   @override
   Future<Result<void>> signOut() async {
+    DemoStore.instance.currentUser = null;
     return const Success(null);
   }
 }

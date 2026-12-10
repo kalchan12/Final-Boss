@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/date_helpers.dart';
 import 'package:final_boss/core/utils/result.dart';
@@ -154,12 +155,22 @@ class UnconfiguredPlanRepository implements PlanRepository {
 
   @override
   Future<Result<List<StudyBlock>>> fetchWeekBlocks(DateTime weekMonday) async {
-    return const Success([]);
+    final start = DateHelpers.toIsoDate(weekMonday);
+    final end = DateHelpers.toIsoDate(weekMonday.add(const Duration(days: 6)));
+    return Success(
+      DemoStore.instance.blocks
+          .where(
+            (b) =>
+                b.plannedDate.compareTo(start) >= 0 &&
+                b.plannedDate.compareTo(end) <= 0,
+          )
+          .toList(),
+    );
   }
 
   @override
   Future<Result<List<StudyBlock>>> createBlock(StudyBlockDraft draft) async {
-    return const Failure(AppStrings.supabaseMissing);
+    return Success(DemoStore.instance.createDemoBlocks(draft));
   }
 
   @override
@@ -167,11 +178,14 @@ class UnconfiguredPlanRepository implements PlanRepository {
     required String blockId,
     required StudyBlockDraft draft,
   }) async {
-    return const Failure(AppStrings.supabaseMissing);
+    return Success(
+      DemoStore.instance.updateDemoBlock(blockId: blockId, draft: draft),
+    );
   }
 
   @override
   Future<Result<void>> deleteBlock(String blockId) async {
-    return const Failure(AppStrings.supabaseMissing);
+    DemoStore.instance.blocks.removeWhere((b) => b.id == blockId);
+    return const Success(null);
   }
 }

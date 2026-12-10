@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/mentor/domain/student_detail_models.dart';
@@ -83,27 +84,15 @@ class UnconfiguredProfileRepository implements ProfileRepository {
 
   @override
   Future<Result<QuestScore>> fetchQuestScore({String? studentId}) async {
-    return const Success(
-      QuestScore(
-        total: 0,
-        effort: 0,
-        readiness: 0,
-        consistencyPts: 0,
-        streakPts: 0,
-        workPts: 0,
-        readinessPct: 0,
-        isLocked: false,
-        tip: 'Plan and finish 2 study blocks this week to build Consistency points.',
-      ),
-    );
+    return Success(DemoStore.instance.buildQuestScore());
   }
 
   @override
   Future<Result<List<BadgeItem>>> fetchBadges({String? studentId}) async =>
-      const Success([]);
+      Success(DemoStore.instance.buildBadges());
 
   @override
   Future<Result<List<XpHistoryEntry>>> fetchMyXpHistory({
     int limit = 20,
-  }) async => const Success([]);
+  }) async => Success(DemoStore.instance.xpHistory.take(limit).toList());
 }

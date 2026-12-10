@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/arena/domain/leaderboard_models.dart';
@@ -43,6 +44,6 @@ class UnconfiguredArenaRepository implements ArenaRepository {
   Future<Result<LeaderboardData>> fetchLeaderboard(
     LeaderboardPeriod period,
   ) async {
-    return Success(LeaderboardData(period: period, entries: const []));
+    return Success(DemoStore.instance.buildLeaderboard(period));
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/mentor/domain/review_models.dart';
@@ -56,10 +57,8 @@ class SupabaseMentorReviewRepository implements MentorReviewRepository {
           PendingReviewItem(
             id: row['id'] as String,
             studentId: row['student_id'] as String,
-            studentName:
-                (profileObj?['display_name'] as String?) ?? 'Student',
-            studentNickname:
-                (profileObj?['nickname'] as String?) ?? 'player',
+            studentName: (profileObj?['display_name'] as String?) ?? 'Student',
+            studentNickname: (profileObj?['nickname'] as String?) ?? 'player',
             storagePath: path,
             createdAt: DateTime.parse(row['created_at'] as String),
             signedImageUrl: signedUrl,
@@ -114,7 +113,7 @@ class UnconfiguredMentorReviewRepository implements MentorReviewRepository {
 
   @override
   Future<Result<List<PendingReviewItem>>> fetchPendingQueue() async =>
-      const Success([]);
+      Success(List.of(DemoStore.instance.reviewQueue));
 
   @override
   Future<Result<ReviewOutcome>> reviewSubmission({
@@ -123,6 +122,13 @@ class UnconfiguredMentorReviewRepository implements MentorReviewRepository {
     int bonusXp = 0,
     String? feedback,
   }) async {
-    return const Failure(AppStrings.supabaseMissing);
+    return Success(
+      DemoStore.instance.reviewDemoSubmission(
+        submissionId: submissionId,
+        approve: approve,
+        bonusXp: bonusXp,
+        feedback: feedback,
+      ),
+    );
   }
 }

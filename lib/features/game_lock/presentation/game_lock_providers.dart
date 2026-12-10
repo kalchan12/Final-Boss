@@ -6,6 +6,7 @@ import 'package:final_boss/features/game_lock/data/game_lock_repository.dart';
 import 'package:final_boss/features/game_lock/data/parent_pin_store.dart';
 import 'package:final_boss/features/game_lock/domain/daily_lock_question.dart';
 import 'package:final_boss/features/game_lock/domain/game_lock_models.dart';
+import 'package:final_boss/features/practice/data/practice_repository.dart';
 import 'package:final_boss/features/practice/domain/practice_models.dart';
 import 'package:final_boss/features/practice/presentation/practice_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -143,14 +144,15 @@ class GameLockController extends Notifier<GameLockState> {
     );
 
     final status = await ref.read(gameLockBridgeProvider).getStatus();
-    final onlineRes = await ref
-        .read(practiceRepositoryProvider)
-        .fetchPracticeQuestions();
-    if (!ref.mounted) return;
-
-    if (onlineRes case Success(:final data) when data.isNotEmpty) {
-      _cachedOnlineQuestions = data;
+    final practiceRepo = ref.read(practiceRepositoryProvider);
+    if (practiceRepo is! UnconfiguredPracticeRepository) {
+      final onlineRes = await practiceRepo.fetchPracticeQuestions();
+      if (!ref.mounted) return;
+      if (onlineRes case Success(:final data) when data.isNotEmpty) {
+        _cachedOnlineQuestions = data;
+      }
     }
+    if (!ref.mounted) return;
 
     state = state.copyWith(
       status: status,

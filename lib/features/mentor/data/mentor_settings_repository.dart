@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
@@ -96,19 +97,24 @@ class UnconfiguredMentorSettingsRepository implements MentorSettingsRepository {
   const UnconfiguredMentorSettingsRepository();
 
   @override
-  Future<Result<void>> setWeeklyPrize(String title) async =>
-      const Failure(AppStrings.supabaseMissing);
+  Future<Result<void>> setWeeklyPrize(String title) async {
+    DemoStore.instance.weeklyPrizeTitle = title.trim();
+    return const Success(null);
+  }
 
   @override
   Future<Result<void>> awardWeeklyPrize(String winnerId) async =>
-      const Failure(AppStrings.supabaseMissing);
+      const Success(null);
 
   @override
-  Future<Result<bool>> fetchDoubleXpEnabled() async => const Success(false);
+  Future<Result<bool>> fetchDoubleXpEnabled() async =>
+      Success(DemoStore.instance.doubleXpEnabled);
 
   @override
-  Future<Result<bool>> setDoubleXp(bool enabled) async =>
-      const Failure(AppStrings.supabaseMissing);
+  Future<Result<bool>> setDoubleXp(bool enabled) async {
+    DemoStore.instance.doubleXpEnabled = enabled;
+    return Success(enabled);
+  }
 }
 
 final mentorSettingsRepositoryProvider = Provider<MentorSettingsRepository>((
