@@ -455,4 +455,22 @@ class AppStrings {
       'Weekly goal hit! Extra proofs still earn bonus XP.';
   static const String weeklyGoalRemaining = 'approved this week';
   static const String loadXpHistoryError = 'Could not load your XP history.';
+  static const String openUploadsButton = 'Open Uploads';
+  static const String queuedWaitingLabel = 'queued offline';
+  static const String queuedUploadedSuffix = 'queued upload(s) finished!';
+  static const String queuedRetryFailed =
+      'Still offline or failed — check Uploads.';
+  static const String searchStudentsHint = 'Search by name or @nickname';
+  static const String clearSearchTooltip = 'Clear search';
+  static const String noSearchResultsTitle = 'No matching students';
+  static const String noSearchResultsSubtitle =
+      'Try another name or clear your search.';
+  static const String noFilteredQuestionsTitle =
+      'No questions for this subject';
+  static const String noFilteredQuestionsSubtitle =
+      'Add a question or switch back to All.';
+  static const String routeNotFoundTitle = 'Page not found';
+  static const String routeNotFoundSubtitle =
+      'That link does not exist. Head back to your home screen.';
+  static const String returnHomeButton = 'Go Back Home';
 }

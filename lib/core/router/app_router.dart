@@ -21,6 +21,8 @@ import 'package:final_boss/features/plan/presentation/plan_screen.dart';
 import 'package:final_boss/features/practice/presentation/practice_screen.dart';
 import 'package:final_boss/features/profile/presentation/profile_screen.dart';
 import 'package:final_boss/features/submissions/presentation/upload_work_screen.dart';
+import 'package:final_boss/shared/widgets/big_button.dart';
+import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -228,8 +230,47 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ],
       ),
     ],
+    errorBuilder: (context, state) =>
+        _RouterFallbackScreen(onGoHome: () => context.go(AppRoutes.splash)),
   );
 });
+
+class _RouterFallbackScreen extends StatelessWidget {
+  const _RouterFallbackScreen({required this.onGoHome});
+
+  final VoidCallback onGoHome;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text(AppStrings.appName)),
+      body: SafeArea(
+        child: ResponsiveCenter(
+          maxWidth: AppBreakpoints.formMaxWidth,
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const EmptyState(
+                  icon: Icons.explore_off_rounded,
+                  title: AppStrings.routeNotFoundTitle,
+                  subtitle: AppStrings.routeNotFoundSubtitle,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                BigButton(
+                  label: AppStrings.returnHomeButton,
+                  icon: Icons.home_rounded,
+                  onPressed: onGoHome,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _SessionLoadingScreen extends StatelessWidget {
   const _SessionLoadingScreen();

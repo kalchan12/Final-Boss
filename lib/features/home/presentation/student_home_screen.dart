@@ -12,6 +12,8 @@ import 'package:final_boss/features/home/presentation/home_providers.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
 import 'package:final_boss/features/quests/data/quests_repository.dart';
 import 'package:final_boss/features/quests/presentation/mystery_chest_card.dart';
+import 'package:final_boss/features/submissions/data/upload_queue.dart';
+import 'package:final_boss/features/submissions/presentation/submissions_providers.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/countdown_pill.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
@@ -39,6 +41,33 @@ class StudentHomeScreen extends ConsumerStatefulWidget {
 
 class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
   bool _isOpeningChest = false;
+  bool _isRetryingQueue = false;
+
+  Future<void> _retryQueuedUploads() async {
+    if (_isRetryingQueue) return;
+    setState(() => _isRetryingQueue = true);
+    try {
+      final uploaded = await ref.read(uploadQueueProvider.notifier).retryAll();
+      if (!mounted) return;
+      if (uploaded > 0) {
+        await ref.read(homeControllerProvider.notifier).refresh();
+        if (!mounted) return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            uploaded > 0
+                ? '$uploaded ${AppStrings.queuedUploadedSuffix}'
+                : AppStrings.queuedRetryFailed,
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isRetryingQueue = false);
+      }
+    }
+  }
 
   Future<void> _startBlock(TodayStudyBlock block) async {
     final completed = await context.push<bool>(
@@ -99,6 +128,9 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
   Widget build(BuildContext context) {
     final hudState = ref.watch(homeControllerProvider);
     final summary = hudState.summary;
+    final queuedItems =
+        ref.watch(uploadQueueProvider).asData?.value ??
+        const <QueuedSubmission>[];
 
     return Scaffold(
       appBar: AppBar(
@@ -133,7 +165,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
               icon: const Icon(Icons.camera_alt_rounded),
               label: const Text(AppStrings.uploadWorkFab),
             ),
-      body: _buildBody(context, ref, hudState),
+      body: _buildBody(context, ref, hudState, queuedItems),
     );
   }
 
@@ -141,6 +173,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
     BuildContext context,
     WidgetRef ref,
     HomeHudState hudState,
+    List<QueuedSubmission> queuedItems,
   ) {
     final summary = hudState.summary;
 
@@ -165,6 +198,38 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
     final leftChildren = <Widget>[
       if (hudState.isOffline) ...[
         const OfflineBanner(),
+        const SizedBox(height: AppSpacing.md),
+      ],
+      if (queuedItems.isNotEmpty) ...[
+        GameCard(
+          accentColor: context.palette.warning,
+          child: Row(
+            children: [
+              Icon(Icons.cloud_upload_outlined, color: context.palette.warning),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  '${queuedItems.length} '
+                  'photo${queuedItems.length == 1 ? '' : 's'} '
+                  '${AppStrings.queuedWaitingLabel}',
+                  style: AppTextStyles.caption,
+                ),
+              ),
+              TextButton(
+                onPressed: _isRetryingQueue
+                    ? null
+                    : hudState.isOffline
+                    ? () => context.push(AppRoutes.studentUpload)
+                    : _retryQueuedUploads,
+                child: Text(
+                  hudState.isOffline
+                      ? AppStrings.openUploadsButton
+                      : AppStrings.retryAllButton,
+                ),
+              ),
+            ],
+          ),
+        ),
         const SizedBox(height: AppSpacing.md),
       ],
       if (syncNotice != null &&

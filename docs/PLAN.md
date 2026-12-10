@@ -78,7 +78,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 
 ## Phase 7 — Nice-to-have student & mentor features
 1. [x] Student XP History card on Profile & Weekly Submission Goal tracker (plus code-only SQL `0019`)
-2. [ ] Offline upload queue Home shortcut, Mentor Students search, Mentor Question Bank subject filter, and router fallback page
+2. [x] Offline upload queue Home shortcut, Mentor Students search, Mentor Question Bank subject filter, and router fallback page
 
 ## Later (do not build now)
 - Parent view (read-only progress)

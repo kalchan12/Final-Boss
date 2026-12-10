@@ -5,6 +5,7 @@ import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/practice/domain/practice_models.dart';
 import 'package:final_boss/features/practice/presentation/practice_providers.dart';
 import 'package:final_boss/features/subjects/presentation/subject_picker.dart';
+import 'package:final_boss/features/subjects/presentation/subject_providers.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
@@ -15,21 +16,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Mentor screen to create and manage MCQ questions for student practice mode.
-class MentorQuestionsScreen extends ConsumerWidget {
+class MentorQuestionsScreen extends ConsumerStatefulWidget {
   const MentorQuestionsScreen({super.key});
 
-  Future<void> _openCreateDialog(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<MentorQuestionsScreen> createState() =>
+      _MentorQuestionsScreenState();
+}
+
+class _MentorQuestionsScreenState extends ConsumerState<MentorQuestionsScreen> {
+  String? _selectedSubjectId;
+
+  Future<void> _openCreateDialog() async {
     await showDialog<void>(
       context: context,
       builder: (_) => const _CreateQuestionDialog(),
     );
   }
 
-  Future<void> _deleteQuestion(
-    BuildContext context,
-    WidgetRef ref,
-    String questionId,
-  ) async {
+  Future<void> _deleteQuestion(String questionId) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -54,7 +59,7 @@ class MentorQuestionsScreen extends ConsumerWidget {
     final res = await ref
         .read(mentorQuestionsProvider.notifier)
         .deleteQuestion(questionId);
-    if (!context.mounted) return;
+    if (!mounted) return;
     if (res case Failure(:final message)) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
@@ -62,8 +67,9 @@ class MentorQuestionsScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final questionsAsync = ref.watch(mentorQuestionsProvider);
+    final subjects = ref.watch(subjectsProvider).asData?.value ?? const [];
 
     return Scaffold(
       appBar: AppBar(
@@ -71,7 +77,7 @@ class MentorQuestionsScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: AppStrings.addQuestionButton,
-            onPressed: () => _openCreateDialog(context, ref),
+            onPressed: _openCreateDialog,
             icon: const Icon(Icons.add_rounded),
           ),
         ],
@@ -107,7 +113,7 @@ class MentorQuestionsScreen extends ConsumerWidget {
                       BigButton(
                         label: AppStrings.addQuestionButton,
                         icon: Icons.add_rounded,
-                        onPressed: () => _openCreateDialog(context, ref),
+                        onPressed: _openCreateDialog,
                       ),
                     ],
                   ),
@@ -115,78 +121,139 @@ class MentorQuestionsScreen extends ConsumerWidget {
               );
             }
 
-            return RefreshIndicator(
-              onRefresh: () =>
-                  ref.read(mentorQuestionsProvider.notifier).refresh(),
-              child: ListView.separated(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                itemCount: questions.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: AppSpacing.md),
-                itemBuilder: (context, index) {
-                  final q = questions[index];
-                  final accent = q.subjectColor != null
-                      ? AppColors.fromSubjectHex(q.subjectColor!)
-                      : AppColors.primary;
-                  final correctIdx = q.correctIndex;
-                  final correctLabel =
-                      correctIdx != null &&
-                          correctIdx >= 0 &&
-                          correctIdx < q.options.length
-                      ? '${String.fromCharCode(65 + correctIdx)}: ${q.options[correctIdx]}'
-                      : '';
+            final filtered = _selectedSubjectId == null
+                ? questions
+                : questions
+                      .where((q) => q.subjectId == _selectedSubjectId)
+                      .toList();
 
-                  return GameCard(
-                    accentColor: accent,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+            return Column(
+              children: [
+                if (subjects.isNotEmpty)
+                  SizedBox(
+                    height: 48,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                      ),
                       children: [
-                        Row(
-                          children: [
-                            if (q.subjectName != null)
-                              Expanded(
-                                child: Text(
-                                  q.subjectName!,
-                                  style: AppTextStyles.caption.copyWith(
-                                    color: accent,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              )
-                            else
-                              const Spacer(),
-                            IconButton(
-                              tooltip: AppStrings.deleteButton,
-                              onPressed: () =>
-                                  _deleteQuestion(context, ref, q.id),
-                              icon: const Icon(
-                                Icons.delete_outline_rounded,
-                                color: AppColors.danger,
-                              ),
-                            ),
-                          ],
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.sm),
+                          child: ChoiceChip(
+                            label: const Text(AppStrings.allSubjectsFilter),
+                            selected: _selectedSubjectId == null,
+                            onSelected: (_) =>
+                                setState(() => _selectedSubjectId = null),
+                          ),
                         ),
-                        Text(q.text, style: AppTextStyles.subtitle),
-                        if (correctLabel.isNotEmpty) ...[
-                          const SizedBox(height: AppSpacing.sm),
-                          Text(
-                            '${AppStrings.correctOptionLabel}: $correctLabel',
-                            style: AppTextStyles.caption.copyWith(
-                              color: AppColors.success,
+                        for (final s in subjects)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              right: AppSpacing.sm,
+                            ),
+                            child: ChoiceChip(
+                              label: Text(s.name),
+                              selected: _selectedSubjectId == s.id,
+                              onSelected: (_) =>
+                                  setState(() => _selectedSubjectId = s.id),
                             ),
                           ),
-                        ],
                       ],
                     ),
-                  );
-                },
-              ),
+                  ),
+                Expanded(
+                  child: filtered.isEmpty
+                      ? const Padding(
+                          padding: EdgeInsets.all(AppSpacing.lg),
+                          child: Center(
+                            child: EmptyState(
+                              icon: Icons.filter_list_off_rounded,
+                              title: AppStrings.noFilteredQuestionsTitle,
+                              subtitle: AppStrings.noFilteredQuestionsSubtitle,
+                              accentColor: AppColors.primary,
+                            ),
+                          ),
+                        )
+                      : RefreshIndicator(
+                          onRefresh: () => ref
+                              .read(mentorQuestionsProvider.notifier)
+                              .refresh(),
+                          child: ListView.separated(
+                            padding: const EdgeInsets.all(AppSpacing.lg),
+                            itemCount: filtered.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: AppSpacing.md),
+                            itemBuilder: (context, index) {
+                              final q = filtered[index];
+                              final accent = q.subjectColor != null
+                                  ? AppColors.fromSubjectHex(q.subjectColor!)
+                                  : AppColors.primary;
+                              final correctIdx = q.correctIndex;
+                              final correctLabel =
+                                  correctIdx != null &&
+                                      correctIdx >= 0 &&
+                                      correctIdx < q.options.length
+                                  ? '${String.fromCharCode(65 + correctIdx)}: '
+                                        '${q.options[correctIdx]}'
+                                  : '';
+
+                              return GameCard(
+                                accentColor: accent,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        if (q.subjectName != null)
+                                          Expanded(
+                                            child: Text(
+                                              q.subjectName!,
+                                              style: AppTextStyles.caption
+                                                  .copyWith(
+                                                    color: accent,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                            ),
+                                          )
+                                        else
+                                          const Spacer(),
+                                        IconButton(
+                                          tooltip: AppStrings.deleteButton,
+                                          onPressed: () =>
+                                              _deleteQuestion(q.id),
+                                          icon: const Icon(
+                                            Icons.delete_outline_rounded,
+                                            color: AppColors.danger,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Text(q.text, style: AppTextStyles.subtitle),
+                                    if (correctLabel.isNotEmpty) ...[
+                                      const SizedBox(height: AppSpacing.sm),
+                                      Text(
+                                        '${AppStrings.correctOptionLabel}: '
+                                        '$correctLabel',
+                                        style: AppTextStyles.caption.copyWith(
+                                          color: AppColors.success,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                ),
+              ],
             );
           },
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openCreateDialog(context, ref),
+        onPressed: _openCreateDialog,
         icon: const Icon(Icons.add_rounded),
         label: const Text(AppStrings.addQuestionButton),
       ),

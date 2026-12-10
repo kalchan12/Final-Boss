@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 7 (Nice-to-have student & mentor features) — Task 1 of 2 done
+- **Phase:** 7 (Nice-to-have student & mentor features) — COMPLETE (Phases 0–7 client-side refinement finished)
 - **Last updated by:** Lead Engineer Agent / 2026-12-10
-- **Next action:** Phase 7, Task 2 — Offline upload queue Home shortcut, Mentor Students search, Mentor Question Bank subject filter, and router fallback page
+- **Next action:** Create Supabase project, apply migrations `0001`–`0019` + Edge Function, and test on an Android device/tablet
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -96,12 +96,13 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 6, Task 1 (Adaptive NavigationRail & Content Framing):** Added `AppBreakpoints`, `ResponsiveCenter`, `AdaptiveDestination`, and `AdaptiveNavShell` in `lib/shared/widgets/responsive_layout.dart`; updated `_StudentShell` and `_MentorShell` to switch between bottom `NavigationBar` (< 600dp) and themed `NavigationRail` (>= 600dp); framed Student & Mentor single-column flows cleanly with `ResponsiveCenter`, fixed an app-chip Row overflow in `GameLockOverlayScreen`, and added `test/core/layout/tablet_shell_test.dart`; 71 tests pass, `flutter analyze` clean
 - **Phase 6, Task 2 (Multi-Column Tablet Views):** Added `ResponsiveTwoColumn` in `lib/shared/widgets/responsive_layout.dart`; updated `StudentHomeScreen`, `ProfileScreen`, `ArenaScreen`, `MentorDashboardScreen` (2-up student grid + `Wrap` footer overflow fix), and `MentorReviewScreen` (side-by-side zoomed worksheet viewer + grading controls) for panes >= 720dp; added `test/core/layout/tablet_screens_test.dart` covering `1024x768` landscape and `800x1280` portrait tablet viewports; 75 tests pass, `flutter analyze` clean
 - **Phase 7, Task 1 (Weekly Proof Goal & Student XP History):** Added code-only migration `supabase/migrations/0019_phase7_xp_history_and_weekly_progress.sql` (`get_my_xp_history` RPC and weekly approved submission counts in `get_home_summary`), shared `WeeklyGoalCard` & `XpHistoryCard` widgets (reused across Home, Profile, and Mentor Detail), `HomeSummary` weekly goal fields, `ProfileRepository.fetchMyXpHistory` + `myXpHistoryProvider`, and `xp_history_and_goal_test.dart`; 78 tests pass, `flutter analyze` clean
+- **Phase 7, Task 2 (Home Queue Shortcut, Mentor Filters & Router Fallback):** Added offline queued-upload shortcut banner (`Retry All` / `Open Uploads`) on `StudentHomeScreen`, live name/`@nickname` search on `MentorStudentsScreen`, subject `ChoiceChip` filter strip on `MentorQuestionsScreen`, `GoRouter` `errorBuilder` fallback page returning to Home, and `phase7_ux_test.dart`; 82 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 7, Task 2: Offline upload queue Home shortcut, Mentor Students search, Mentor Question Bank subject filter, and router fallback page
+- Client-side Phases 0–7 are complete and pushed. Ready for Supabase project creation, applying migrations `0001`–`0019`, deploying `create-student`, and final tuning of per-student `weekly_submission_target`.
 
 ## Decisions log
 | Date | Decision | Why |

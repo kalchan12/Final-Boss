@@ -15,11 +15,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Mentor screen showing all assigned students and an action to add new ones.
-class MentorStudentsScreen extends ConsumerWidget {
+class MentorStudentsScreen extends ConsumerStatefulWidget {
   const MentorStudentsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MentorStudentsScreen> createState() =>
+      _MentorStudentsScreenState();
+}
+
+class _MentorStudentsScreenState extends ConsumerState<MentorStudentsScreen> {
+  final _searchCtrl = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final studentsAsync = ref.watch(mentorStudentsProvider);
 
     return Scaffold(
@@ -84,40 +99,104 @@ class MentorStudentsScreen extends ConsumerWidget {
               );
             }
 
-            return RefreshIndicator(
-              onRefresh: () =>
-                  ref.read(mentorStudentsProvider.notifier).refresh(),
-              child: ListView.separated(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                itemCount: students.length + 1,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: AppSpacing.md),
-                itemBuilder: (context, index) {
-                  if (index == students.length) {
-                    return Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.sm),
-                      child: Column(
-                        children: [
-                          BigButton(
-                            label: AppStrings.addStudentButton,
-                            icon: Icons.person_add_rounded,
-                            onPressed: () =>
-                                context.push(AppRoutes.mentorAddStudent),
+            final q = _query.trim().toLowerCase();
+            final filtered = q.isEmpty
+                ? students
+                : students
+                      .where(
+                        (s) =>
+                            s.displayName.toLowerCase().contains(q) ||
+                            s.nickname.toLowerCase().contains(q),
+                      )
+                      .toList();
+
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.md,
+                    AppSpacing.lg,
+                    AppSpacing.xs,
+                  ),
+                  child: TextField(
+                    controller: _searchCtrl,
+                    onChanged: (value) => setState(() => _query = value),
+                    decoration: InputDecoration(
+                      hintText: AppStrings.searchStudentsHint,
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: _query.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: AppStrings.clearSearchTooltip,
+                              onPressed: () {
+                                _searchCtrl.clear();
+                                setState(() => _query = '');
+                              },
+                              icon: const Icon(Icons.clear_rounded),
+                            ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: filtered.isEmpty
+                      ? const Padding(
+                          padding: EdgeInsets.all(AppSpacing.lg),
+                          child: Center(
+                            child: EmptyState(
+                              icon: Icons.search_off_rounded,
+                              title: AppStrings.noSearchResultsTitle,
+                              subtitle: AppStrings.noSearchResultsSubtitle,
+                              accentColor: AppColors.info,
+                            ),
                           ),
-                          const SizedBox(height: AppSpacing.md),
-                          OutlinedButton.icon(
-                            onPressed: () =>
-                                context.push(AppRoutes.mentorSubjects),
-                            icon: const Icon(Icons.menu_book_rounded),
-                            label: const Text(AppStrings.manageSubjectsButton),
+                        )
+                      : RefreshIndicator(
+                          onRefresh: () => ref
+                              .read(mentorStudentsProvider.notifier)
+                              .refresh(),
+                          child: ListView.separated(
+                            padding: const EdgeInsets.all(AppSpacing.lg),
+                            itemCount: filtered.length + 1,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: AppSpacing.md),
+                            itemBuilder: (context, index) {
+                              if (index == filtered.length) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: AppSpacing.sm,
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      BigButton(
+                                        label: AppStrings.addStudentButton,
+                                        icon: Icons.person_add_rounded,
+                                        onPressed: () => context.push(
+                                          AppRoutes.mentorAddStudent,
+                                        ),
+                                      ),
+                                      const SizedBox(height: AppSpacing.md),
+                                      OutlinedButton.icon(
+                                        onPressed: () => context.push(
+                                          AppRoutes.mentorSubjects,
+                                        ),
+                                        icon: const Icon(
+                                          Icons.menu_book_rounded,
+                                        ),
+                                        label: const Text(
+                                          AppStrings.manageSubjectsButton,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }
+                              return _StudentRowCard(student: filtered[index]);
+                            },
                           ),
-                        ],
-                      ),
-                    );
-                  }
-                  return _StudentRowCard(student: students[index]);
-                },
-              ),
+                        ),
+                ),
+              ],
             );
           },
         ),
