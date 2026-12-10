@@ -19,6 +19,7 @@ import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/offline_banner.dart';
 import 'package:final_boss/shared/widgets/quest_tile.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/reward_popup.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
@@ -83,9 +84,8 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
           ref.invalidate(arenaLeaderboardProvider);
           await ref.read(homeControllerProvider.notifier).refresh();
         case Failure(:final message):
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(message)));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(message)));
       }
     } finally {
       if (mounted) {
@@ -161,168 +161,174 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
 
     final syncNotice = summary.streakSync;
 
+    final leftChildren = <Widget>[
+      if (hudState.isOffline) ...[
+        const OfflineBanner(),
+        const SizedBox(height: AppSpacing.md),
+      ],
+      if (syncNotice != null &&
+          syncNotice.streakLost &&
+          syncNotice.conversionXp > 0) ...[
+        GameCard(
+          accentColor: AppColors.flame,
+          child: Text(
+            'Streak lost, but your ${syncNotice.oldStreak} days became '
+            '+${syncNotice.conversionXp} XP!',
+            style: AppTextStyles.body,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+      ],
+      GameCard(
+        accentColor: summary.sprintActive ? AppColors.flame : AppColors.xpGold,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.primary.withValues(
+                        alpha: 0.22,
+                      ),
+                      child: Text(
+                        summary.nickname.isNotEmpty
+                            ? summary.nickname[0].toUpperCase()
+                            : '?',
+                        style: AppTextStyles.title.copyWith(
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Flexible(
+                      child: Text(
+                        summary.nickname,
+                        style: AppTextStyles.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                if (summary.daysUntilExam != null)
+                  CountdownPill(daysLeft: summary.daysUntilExam!),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            XpBar(
+              level: summary.level,
+              currentXp: summary.totalXp,
+              nextLevelXp: summary.nextLevelXp,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                StreakFlame(
+                  streakDays: summary.streak,
+                  freezes: summary.freezes,
+                ),
+                if (summary.doubleXpActive)
+                  Chip(
+                    avatar: Icon(
+                      Icons.flash_on_rounded,
+                      size: 16,
+                      color: context.palette.onXpGold,
+                    ),
+                    label: Text(
+                      AppStrings.doubleXpActiveBadge,
+                      style: AppTextStyles.caption.copyWith(
+                        color: context.palette.onXpGold,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    backgroundColor: context.palette.xpGold,
+                    side: BorderSide.none,
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      if (summary.sprintActive) ...[
+        const SizedBox(height: AppSpacing.md),
+        _FinalSprintBanner(
+          doneBlocks: summary.todayDoneBlocks > 0
+              ? summary.todayDoneBlocks
+              : summary.todayBlocks.where((b) => b.isDone).length,
+          targetBlocks: summary.dailyTargetBlocks,
+        ),
+      ],
+      const SizedBox(height: AppSpacing.xl),
+      const Text(AppStrings.homeTodayTitle, style: AppTextStyles.title),
+      const SizedBox(height: AppSpacing.md),
+      if (summary.todayBlocks.isEmpty) ...[
+        const EmptyState(
+          icon: Icons.bolt_rounded,
+          title: AppStrings.homeNoBlocksTitle,
+          subtitle: AppStrings.homeNoBlocksSubtitle,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        BigButton(
+          label: AppStrings.goToPlanButton,
+          icon: Icons.calendar_today_rounded,
+          onPressed: () => context.go(AppRoutes.studentPlan),
+        ),
+      ] else ...[
+        for (final block in summary.todayBlocks) ...[
+          _TodayBlockCard(
+            block: block,
+            isOffline: hudState.isOffline,
+            onStart: () => _startBlock(block),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+      ],
+    ];
+
+    final rightChildren = <Widget>[
+      if (summary.dailyQuests.isNotEmpty) ...[
+        const Text(AppStrings.dailyQuestsTitle, style: AppTextStyles.title),
+        const SizedBox(height: AppSpacing.md),
+        for (final quest in summary.dailyQuests) ...[
+          QuestTile(quest: quest),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        const SizedBox(height: AppSpacing.xs),
+        MysteryChestCard(
+          ready: summary.chestReady,
+          opened: summary.chestOpened,
+          isOpening: _isOpeningChest,
+          onOpen: hudState.isOffline || _isOpeningChest
+              ? null
+              : () => _openDailyChest(summary),
+        ),
+      ],
+    ];
+
     return RefreshIndicator(
       onRefresh: () => ref.read(homeControllerProvider.notifier).refresh(),
-      child: ListView(
+      child: ResponsiveTwoColumn(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
           AppSpacing.lg,
           AppSpacing.lg,
           96,
         ),
-        children: [
-          if (hudState.isOffline) ...[
-            const OfflineBanner(),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          if (syncNotice != null &&
-              syncNotice.streakLost &&
-              syncNotice.conversionXp > 0) ...[
-            GameCard(
-              accentColor: AppColors.flame,
-              child: Text(
-                'Streak lost, but your ${syncNotice.oldStreak} days became '
-                '+${syncNotice.conversionXp} XP!',
-                style: AppTextStyles.body,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          GameCard(
-            accentColor: summary.sprintActive
-                ? AppColors.flame
-                : AppColors.xpGold,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CircleAvatar(
-                          radius: 20,
-                          backgroundColor: AppColors.primary.withValues(
-                            alpha: 0.22,
-                          ),
-                          child: Text(
-                            summary.nickname.isNotEmpty
-                                ? summary.nickname[0].toUpperCase()
-                                : '?',
-                            style: AppTextStyles.title.copyWith(
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Flexible(
-                          child: Text(
-                            summary.nickname,
-                            style: AppTextStyles.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (summary.daysUntilExam != null)
-                      CountdownPill(daysLeft: summary.daysUntilExam!),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                XpBar(
-                  level: summary.level,
-                  currentXp: summary.totalXp,
-                  nextLevelXp: summary.nextLevelXp,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    StreakFlame(
-                      streakDays: summary.streak,
-                      freezes: summary.freezes,
-                    ),
-                    if (summary.doubleXpActive)
-                      Chip(
-                        avatar: Icon(
-                          Icons.flash_on_rounded,
-                          size: 16,
-                          color: context.palette.onXpGold,
-                        ),
-                        label: Text(
-                          AppStrings.doubleXpActiveBadge,
-                          style: AppTextStyles.caption.copyWith(
-                            color: context.palette.onXpGold,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        backgroundColor: context.palette.xpGold,
-                        side: BorderSide.none,
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          if (summary.sprintActive) ...[
-            const SizedBox(height: AppSpacing.md),
-            _FinalSprintBanner(
-              doneBlocks: summary.todayDoneBlocks > 0
-                  ? summary.todayDoneBlocks
-                  : summary.todayBlocks.where((b) => b.isDone).length,
-              targetBlocks: summary.dailyTargetBlocks,
-            ),
-          ],
-          const SizedBox(height: AppSpacing.xl),
-          const Text(AppStrings.homeTodayTitle, style: AppTextStyles.title),
-          const SizedBox(height: AppSpacing.md),
-          if (summary.todayBlocks.isEmpty) ...[
-            const EmptyState(
-              icon: Icons.bolt_rounded,
-              title: AppStrings.homeNoBlocksTitle,
-              subtitle: AppStrings.homeNoBlocksSubtitle,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            BigButton(
-              label: AppStrings.goToPlanButton,
-              icon: Icons.calendar_today_rounded,
-              onPressed: () => context.go(AppRoutes.studentPlan),
-            ),
-          ] else ...[
-            for (final block in summary.todayBlocks) ...[
-              _TodayBlockCard(
-                block: block,
-                isOffline: hudState.isOffline,
-                onStart: () => _startBlock(block),
-              ),
-              const SizedBox(height: AppSpacing.md),
-            ],
-          ],
-          if (summary.dailyQuests.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.lg),
-            const Text(AppStrings.dailyQuestsTitle, style: AppTextStyles.title),
-            const SizedBox(height: AppSpacing.md),
-            for (final quest in summary.dailyQuests) ...[
-              QuestTile(quest: quest),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-            const SizedBox(height: AppSpacing.xs),
-            MysteryChestCard(
-              ready: summary.chestReady,
-              opened: summary.chestOpened,
-              isOpening: _isOpeningChest,
-              onOpen: hudState.isOffline || _isOpeningChest
-                  ? null
-                  : () => _openDailyChest(summary),
-            ),
-          ],
-        ],
+        gap: AppSpacing.lg,
+        leftFlex: 6,
+        rightFlex: 5,
+        leftChildren: leftChildren,
+        rightChildren: rightChildren,
       ),
     );
   }

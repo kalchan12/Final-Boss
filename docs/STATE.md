@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 6 (Responsive phone, foldable & tablet layouts) — Task 1 of 2 done
+- **Phase:** 6 (Responsive phone, foldable & tablet layouts) — COMPLETE (2 of 2 tasks done)
 - **Last updated by:** Lead Engineer Agent / 2026-12-10
-- **Next action:** Phase 6, Task 2 — Multi-column tablet views (Home HUD, Profile, Arena, Mentor Dashboard, Mentor Review side-by-side) + tablet viewport tests
+- **Next action:** Phase 7, Task 1 — Student XP History card on Profile & Weekly Submission Goal tracker (plus code-only SQL `0019`)
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -93,13 +93,14 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 5, Task 2 (Account-Scoped Providers & Upload Queue Lock):** Watched `authControllerProvider` profile ID across all student and mentor providers so account switches automatically reload clean data, added `_isFlushing` concurrency lock to `UploadQueueController.retryAll`, and added `account_switch_test.dart`; 67 tests pass, `flutter analyze` clean
 - **Phase 5, Task 3 (Lifecycle Timer, Chest Guard, Cross-Tab Sync):** Added `WidgetsBindingObserver` resume refresh in `StudySessionScreen`, `_isOpeningChest` double-tap guard in `StudentHomeScreen`, cross-tab XP/badge/leaderboard invalidation on rewards, auth-ready game-lock trigger in `FinalBossApp`, and `chest_guard_test.dart`; 68 tests pass, `flutter analyze` clean
 - **Phase 6, Task 1 (Adaptive NavigationRail & Content Framing):** Added `AppBreakpoints`, `ResponsiveCenter`, `AdaptiveDestination`, and `AdaptiveNavShell` in `lib/shared/widgets/responsive_layout.dart`; updated `_StudentShell` and `_MentorShell` to switch between bottom `NavigationBar` (< 600dp) and themed `NavigationRail` (>= 600dp); framed Student & Mentor single-column flows cleanly with `ResponsiveCenter`, fixed an app-chip Row overflow in `GameLockOverlayScreen`, and added `test/core/layout/tablet_shell_test.dart`; 71 tests pass, `flutter analyze` clean
+- **Phase 6, Task 2 (Multi-Column Tablet Views):** Added `ResponsiveTwoColumn` in `lib/shared/widgets/responsive_layout.dart`; updated `StudentHomeScreen`, `ProfileScreen`, `ArenaScreen`, `MentorDashboardScreen` (2-up student grid + `Wrap` footer overflow fix), and `MentorReviewScreen` (side-by-side zoomed worksheet viewer + grading controls) for panes >= 720dp; added `test/core/layout/tablet_screens_test.dart` covering `1024x768` landscape and `800x1280` portrait tablet viewports; 75 tests pass, `flutter analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-1. Phase 6, Task 2: Multi-column tablet views (Home HUD, Profile, Arena, Mentor Dashboard, Mentor Review side-by-side) + tablet viewport tests
-2. Phase 7, Task 1: Student XP History card on Profile & Weekly Submission Goal tracker (plus code-only SQL `0019`)
+1. Phase 7, Task 1: Student XP History card on Profile & Weekly Submission Goal tracker (plus code-only SQL `0019`)
+2. Phase 7, Task 2: Offline upload queue Home shortcut, Mentor Students search, Mentor Question Bank subject filter, and router fallback page
 
 ## Decisions log
 | Date | Decision | Why |

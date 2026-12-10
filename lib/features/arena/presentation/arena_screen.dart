@@ -6,6 +6,7 @@ import 'package:final_boss/features/arena/presentation/arena_providers.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/rivalry_card.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:flutter/material.dart';
@@ -31,25 +32,32 @@ class ArenaScreen extends ConsumerWidget {
               AppSpacing.lg,
               AppSpacing.sm,
             ),
-            child: SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<LeaderboardPeriod>(
-                segments: const [
-                  ButtonSegment(
-                    value: LeaderboardPeriod.week,
-                    label: Text(AppStrings.arenaThisWeek),
-                    icon: Icon(Icons.calendar_view_week_rounded),
-                  ),
-                  ButtonSegment(
-                    value: LeaderboardPeriod.all,
-                    label: Text(AppStrings.arenaAllTime),
-                    icon: Icon(Icons.emoji_events_rounded),
-                  ),
-                ],
-                selected: {period},
-                onSelectionChanged: (selection) {
-                  ref.read(arenaPeriodProvider.notifier).select(selection.first);
-                },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppBreakpoints.contentMaxWidth,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<LeaderboardPeriod>(
+                  segments: const [
+                    ButtonSegment(
+                      value: LeaderboardPeriod.week,
+                      label: Text(AppStrings.arenaThisWeek),
+                      icon: Icon(Icons.calendar_view_week_rounded),
+                    ),
+                    ButtonSegment(
+                      value: LeaderboardPeriod.all,
+                      label: Text(AppStrings.arenaAllTime),
+                      icon: Icon(Icons.emoji_events_rounded),
+                    ),
+                  ],
+                  selected: {period},
+                  onSelectionChanged: (selection) {
+                    ref
+                        .read(arenaPeriodProvider.notifier)
+                        .select(selection.first);
+                  },
+                ),
               ),
             ),
           ),
@@ -81,28 +89,35 @@ class ArenaScreen extends ConsumerWidget {
                   );
                 }
 
+                final leftChildren = <Widget>[
+                  if (data.prize != null) ...[
+                    _WeeklyPrizeBanner(
+                      prize: data.prize!,
+                      weekEnd: data.weekEnd,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                  if (data.entries.length >= 2)
+                    RivalryCard(entries: data.entries),
+                ];
+
+                final rightChildren = <Widget>[
+                  for (final entry in data.entries) ...[
+                    _LeaderboardRowCard(entry: entry),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                ];
+
                 return RefreshIndicator(
                   onRefresh: () =>
                       ref.read(arenaLeaderboardProvider.notifier).refresh(),
-                  child: ListView(
+                  child: ResponsiveTwoColumn(
                     padding: const EdgeInsets.all(AppSpacing.lg),
-                    children: [
-                      if (data.prize != null) ...[
-                        _WeeklyPrizeBanner(
-                          prize: data.prize!,
-                          weekEnd: data.weekEnd,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                      ],
-                      if (data.entries.length >= 2) ...[
-                        RivalryCard(entries: data.entries),
-                        const SizedBox(height: AppSpacing.lg),
-                      ],
-                      for (final entry in data.entries) ...[
-                        _LeaderboardRowCard(entry: entry),
-                        const SizedBox(height: AppSpacing.md),
-                      ],
-                    ],
+                    gap: AppSpacing.lg,
+                    leftFlex: 4,
+                    rightFlex: 6,
+                    leftChildren: leftChildren,
+                    rightChildren: rightChildren,
                   ),
                 );
               },
@@ -115,10 +130,7 @@ class ArenaScreen extends ConsumerWidget {
 }
 
 class _WeeklyPrizeBanner extends StatelessWidget {
-  const _WeeklyPrizeBanner({
-    required this.prize,
-    this.weekEnd,
-  });
+  const _WeeklyPrizeBanner({required this.prize, this.weekEnd});
 
   final WeeklyPrize prize;
   final String? weekEnd;
@@ -135,7 +147,9 @@ class _WeeklyPrizeBanner extends StatelessWidget {
           CircleAvatar(
             backgroundColor: accent.withValues(alpha: 0.18),
             child: Icon(
-              hasWinner ? Icons.celebration_rounded : Icons.card_giftcard_rounded,
+              hasWinner
+                  ? Icons.celebration_rounded
+                  : Icons.card_giftcard_rounded,
               color: accent,
             ),
           ),
@@ -151,15 +165,9 @@ class _WeeklyPrizeBanner extends StatelessWidget {
                   style: AppTextStyles.subtitle,
                 ),
                 if (hasWinner)
-                  Text(
-                    'Prize: ${prize.title}',
-                    style: AppTextStyles.caption,
-                  )
+                  Text('Prize: ${prize.title}', style: AppTextStyles.caption)
                 else if (weekEnd != null)
-                  Text(
-                    'Ends $weekEnd',
-                    style: AppTextStyles.caption,
-                  ),
+                  Text('Ends $weekEnd', style: AppTextStyles.caption),
               ],
             ),
           ),

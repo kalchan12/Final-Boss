@@ -12,6 +12,7 @@ import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/quest_score_card.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
 import 'package:final_boss/shared/widgets/theme_selector_card.dart';
@@ -46,78 +47,82 @@ class ProfileScreen extends ConsumerWidget {
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(questScoreProvider.notifier).refresh(),
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          children: [
-            if (summary != null) ...[
-              GameCard(
-                accentColor: AppColors.xpGold,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          summary.nickname,
-                          style: AppTextStyles.display,
+        child: Builder(
+          builder: (context) {
+            final headerCard = summary == null
+                ? null
+                : GameCard(
+                    accentColor: AppColors.xpGold,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                summary.nickname,
+                                style: AppTextStyles.display,
+                              ),
+                            ),
+                            Chip(
+                              label: Text(
+                                LevelTitles.titleForLevel(summary.level),
+                                style: AppTextStyles.caption.copyWith(
+                                  color: AppColors.xpGold,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              backgroundColor: AppColors.xpGold.withValues(
+                                alpha: 0.16,
+                              ),
+                              side: BorderSide.none,
+                            ),
+                          ],
                         ),
-                      ),
-                      Chip(
-                        label: Text(
-                          LevelTitles.titleForLevel(summary.level),
-                          style: AppTextStyles.caption.copyWith(
-                            color: AppColors.xpGold,
-                            fontWeight: FontWeight.w800,
+                        if (profile != null) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            profile.displayName,
+                            style: AppTextStyles.caption,
                           ),
+                        ],
+                        const SizedBox(height: AppSpacing.md),
+                        XpBar(
+                          level: summary.level,
+                          currentXp: summary.totalXp,
+                          nextLevelXp: summary.nextLevelXp,
                         ),
-                        backgroundColor: AppColors.xpGold.withValues(alpha: 0.16),
-                        side: BorderSide.none,
-                      ),
-                    ],
-                  ),
-                    if (profile != null) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(profile.displayName, style: AppTextStyles.caption),
-                    ],
-                    const SizedBox(height: AppSpacing.md),
-                    XpBar(
-                      level: summary.level,
-                      currentXp: summary.totalXp,
-                      nextLevelXp: summary.nextLevelXp,
+                        const SizedBox(height: AppSpacing.md),
+                        StreakFlame(
+                          streakDays: summary.streak,
+                          freezes: summary.freezes,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Text(
+                          'Longest streak: ${summary.longestStreak} '
+                          '${AppStrings.streakDaysLabel}',
+                          style: AppTextStyles.caption,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: AppSpacing.md),
-                    StreakFlame(
-                      streakDays: summary.streak,
-                      freezes: summary.freezes,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      'Longest streak: ${summary.longestStreak} '
-                      '${AppStrings.streakDaysLabel}',
-                      style: AppTextStyles.caption,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-            ],
-            questScoreAsync.when(
+                  );
+
+            final questScoreCard = questScoreAsync.when(
               loading: () => const SkeletonCard(lines: 4),
               error: (_, _) => ErrorState(
                 message: AppStrings.loadQuestScoreError,
                 onRetry: () => ref.invalidate(questScoreProvider),
               ),
               data: (score) => QuestScoreCard(score: score),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            badgesAsync.when(
+            );
+
+            final badgesCard = badgesAsync.when(
               loading: () => const SkeletonCard(lines: 2),
               error: (_, _) => const SizedBox.shrink(),
               data: (badges) => BadgesGrid(badges: badges),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            GameCard(
+            );
+
+            final practiceCard = GameCard(
               accentColor: AppColors.primary,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -139,9 +144,9 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            GameCard(
+            );
+
+            final gameLockCard = GameCard(
               accentColor: AppColors.info,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -164,11 +169,9 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            const ThemeSelectorCard(),
-            const SizedBox(height: AppSpacing.lg),
-            GameCard(
+            );
+
+            final soundCard = GameCard(
               child: SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
                 value: soundEnabled,
@@ -185,8 +188,48 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 activeTrackColor: AppColors.primary,
               ),
-            ),
-          ],
+            );
+
+            return ResponsiveTwoColumn(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              gap: AppSpacing.lg,
+              leftChildren: [
+                if (headerCard != null) ...[
+                  headerCard,
+                  const SizedBox(height: AppSpacing.lg),
+                ],
+                practiceCard,
+                const SizedBox(height: AppSpacing.lg),
+                gameLockCard,
+                const SizedBox(height: AppSpacing.lg),
+                const ThemeSelectorCard(),
+                const SizedBox(height: AppSpacing.lg),
+                soundCard,
+              ],
+              rightChildren: [
+                questScoreCard,
+                const SizedBox(height: AppSpacing.lg),
+                badgesCard,
+              ],
+              mobileChildren: [
+                if (headerCard != null) ...[
+                  headerCard,
+                  const SizedBox(height: AppSpacing.lg),
+                ],
+                questScoreCard,
+                const SizedBox(height: AppSpacing.lg),
+                badgesCard,
+                const SizedBox(height: AppSpacing.lg),
+                practiceCard,
+                const SizedBox(height: AppSpacing.lg),
+                gameLockCard,
+                const SizedBox(height: AppSpacing.lg),
+                const ThemeSelectorCard(),
+                const SizedBox(height: AppSpacing.lg),
+                soundCard,
+              ],
+            );
+          },
         ),
       ),
     );

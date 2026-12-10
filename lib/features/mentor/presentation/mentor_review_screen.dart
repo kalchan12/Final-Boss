@@ -7,6 +7,7 @@ import 'package:final_boss/features/mentor/presentation/mentor_review_providers.
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,13 +57,11 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
         final message = approve
             ? 'Approved! Awarded +${data.xpAwarded} XP.'
             : 'Sent back to student.';
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
       case Failure(:final message):
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -116,14 +115,16 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
 
           final current = items.first;
 
-          return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            children: [
-              GameCard(
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide = constraints.maxWidth >= AppBreakpoints.twoColumn;
+              final photoHeight = isWide ? 360.0 : 260.0;
+
+              final photoCard = GameCard(
                 accentColor: AppColors.primary,
                 padding: EdgeInsets.zero,
                 child: SizedBox(
-                  height: 260,
+                  height: photoHeight,
                   child: RepaintBoundary(
                     child: InteractiveViewer(
                       minScale: 1.0,
@@ -139,9 +140,9 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              GameCard(
+              );
+
+              final headerCard = GameCard(
                 accentColor: AppColors.flame,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,9 +175,9 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                     ],
                   ],
                 ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              GameCard(
+              );
+
+              final controlsCard = GameCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -267,8 +268,19 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                     ),
                   ],
                 ),
-              ),
-            ],
+              );
+
+              return ResponsiveTwoColumn(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                gap: AppSpacing.md,
+                leftChildren: [photoCard],
+                rightChildren: [
+                  headerCard,
+                  const SizedBox(height: AppSpacing.md),
+                  controlsCard,
+                ],
+              );
+            },
           );
         },
       ),
@@ -285,11 +297,7 @@ class _PhotoFallback extends StatelessWidget {
     return Container(
       color: p.surfaceHigh,
       alignment: Alignment.center,
-      child: Icon(
-        Icons.image_outlined,
-        size: 56,
-        color: p.textMid,
-      ),
+      child: Icon(Icons.image_outlined, size: 56, color: p.textMid),
     );
   }
 }

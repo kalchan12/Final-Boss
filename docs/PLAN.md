@@ -74,7 +74,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 
 ## Phase 6 — Responsive phone, foldable & tablet layouts
 1. [x] Adaptive NavigationRail (>= 600dp) & max-width content framing across Student and Mentor shells
-2. [ ] Multi-column tablet views (Home HUD, Profile, Arena, Mentor Dashboard, Mentor Review side-by-side) + tablet viewport tests
+2. [x] Multi-column tablet views (Home HUD, Profile, Arena, Mentor Dashboard, Mentor Review side-by-side) + tablet viewport tests
 
 ## Phase 7 — Nice-to-have student & mentor features
 1. [ ] Student XP History card on Profile & Weekly Submission Goal tracker (plus code-only SQL `0019`)

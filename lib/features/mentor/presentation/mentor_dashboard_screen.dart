@@ -9,6 +9,7 @@ import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +19,22 @@ import 'package:go_router/go_router.dart';
 /// Mentor Dashboard: one card per student with Quest Score, streak, weekly XP, and pending dot.
 class MentorDashboardScreen extends ConsumerWidget {
   const MentorDashboardScreen({super.key});
+
+  Widget _buildStudentTile(
+    BuildContext context,
+    MentorStudentOverview student,
+  ) {
+    return GestureDetector(
+      onTap: () => context.push(
+        '${AppRoutes.mentorStudentDetail}/${student.studentId}',
+        extra: student.displayName,
+      ),
+      child: _OverviewStudentCard(
+        student: student,
+        onTapPending: () => context.go(AppRoutes.mentorReview),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -75,20 +92,55 @@ class MentorDashboardScreen extends ConsumerWidget {
           return RefreshIndicator(
             onRefresh: () =>
                 ref.read(mentorDashboardProvider.notifier).refresh(),
-            child: ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              itemCount: students.length,
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-              itemBuilder: (context, index) => GestureDetector(
-                onTap: () => context.push(
-                  '${AppRoutes.mentorStudentDetail}/${students[index].studentId}',
-                  extra: students[index].displayName,
-                ),
-                child: _OverviewStudentCard(
-                  student: students[index],
-                  onTapPending: () => context.go(AppRoutes.mentorReview),
-                ),
-              ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= AppBreakpoints.twoColumn;
+                if (!isWide) {
+                  return ResponsiveCenter(
+                    maxWidth: AppBreakpoints.contentMaxWidth,
+                    child: ListView.separated(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      itemCount: students.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: AppSpacing.md),
+                      itemBuilder: (context, index) =>
+                          _buildStudentTile(context, students[index]),
+                    ),
+                  );
+                }
+
+                final rowCount = (students.length / 2).ceil();
+                return ResponsiveCenter(
+                  maxWidth: AppBreakpoints.wideContentMaxWidth,
+                  child: ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    itemCount: rowCount,
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(height: AppSpacing.md),
+                    itemBuilder: (context, rowIndex) {
+                      final left = students[rowIndex * 2];
+                      final rightIndex = rowIndex * 2 + 1;
+                      final right = rightIndex < students.length
+                          ? students[rightIndex]
+                          : null;
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: _buildStudentTile(context, left)),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: right == null
+                                ? const SizedBox.shrink()
+                                : _buildStudentTile(context, right),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                );
+              },
             ),
           );
         },
@@ -155,10 +207,7 @@ class _OverviewStudentCard extends StatelessWidget {
             runSpacing: AppSpacing.sm,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              StreakFlame(
-                streakDays: student.streak,
-                freezes: student.freezes,
-              ),
+              StreakFlame(streakDays: student.streak, freezes: student.freezes),
               Text(
                 '+${student.xpThisWeek} XP ${AppStrings.xpThisWeekLabel}',
                 style: AppTextStyles.caption.copyWith(
@@ -169,32 +218,38 @@ class _OverviewStudentCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                student.lastActiveDate != null
-                    ? '${AppStrings.lastActiveLabel}: ${student.lastActiveDate}'
-                    : AppStrings.neverActiveLabel,
-                style: AppTextStyles.caption,
-              ),
-              if (hasPending)
-                ActionChip(
-                  onPressed: onTapPending,
-                  avatar: const Icon(
-                    Icons.circle,
-                    size: 10,
-                    color: AppColors.danger,
-                  ),
-                  label: Text('${student.pendingReviews} pending'),
-                  backgroundColor: AppColors.danger.withValues(alpha: 0.16),
-                  side: BorderSide.none,
-                  labelStyle: AppTextStyles.caption.copyWith(
-                    color: AppColors.danger,
-                    fontWeight: FontWeight.w700,
-                  ),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  student.lastActiveDate != null
+                      ? '${AppStrings.lastActiveLabel}: ${student.lastActiveDate}'
+                      : AppStrings.neverActiveLabel,
+                  style: AppTextStyles.caption,
                 ),
-            ],
+                if (hasPending)
+                  ActionChip(
+                    onPressed: onTapPending,
+                    avatar: const Icon(
+                      Icons.circle,
+                      size: 10,
+                      color: AppColors.danger,
+                    ),
+                    label: Text('${student.pendingReviews} pending'),
+                    backgroundColor: AppColors.danger.withValues(alpha: 0.16),
+                    side: BorderSide.none,
+                    labelStyle: AppTextStyles.caption.copyWith(
+                      color: AppColors.danger,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),

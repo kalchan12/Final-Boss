@@ -139,3 +139,86 @@ class AdaptiveNavShell extends StatelessWidget {
     );
   }
 }
+
+/// Renders a single-column centered ListView on phones and a side-by-side
+/// two-column ListView when the available pane width is >= [AppBreakpoints.twoColumn].
+class ResponsiveTwoColumn extends StatelessWidget {
+  const ResponsiveTwoColumn({
+    super.key,
+    required this.leftChildren,
+    required this.rightChildren,
+    this.mobileChildren,
+    this.padding = const EdgeInsets.all(16),
+    this.gap = 16,
+    this.leftFlex = 1,
+    this.rightFlex = 1,
+  });
+
+  final List<Widget> leftChildren;
+  final List<Widget> rightChildren;
+  final List<Widget>? mobileChildren;
+  final EdgeInsetsGeometry padding;
+  final double gap;
+  final int leftFlex;
+  final int rightFlex;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final useTwoColumn =
+            constraints.maxWidth >= AppBreakpoints.twoColumn &&
+            leftChildren.isNotEmpty &&
+            rightChildren.isNotEmpty;
+
+        if (!useTwoColumn) {
+          return ResponsiveCenter(
+            maxWidth: AppBreakpoints.contentMaxWidth,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: padding,
+              children:
+                  mobileChildren ??
+                  [
+                    ...leftChildren,
+                    if (leftChildren.isNotEmpty && rightChildren.isNotEmpty)
+                      SizedBox(height: gap),
+                    ...rightChildren,
+                  ],
+            ),
+          );
+        }
+
+        return ResponsiveCenter(
+          maxWidth: AppBreakpoints.wideContentMaxWidth,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: padding,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: leftFlex,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: leftChildren,
+                    ),
+                  ),
+                  SizedBox(width: gap),
+                  Expanded(
+                    flex: rightFlex,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: rightChildren,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
