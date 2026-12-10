@@ -1,5 +1,6 @@
 import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/practice/data/practice_repository.dart';
 import 'package:final_boss/features/practice/domain/practice_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +29,7 @@ class PracticeQuestionsController
     extends AsyncNotifier<List<PracticeQuestion>> {
   @override
   Future<List<PracticeQuestion>> build() async {
+    ref.watch(authControllerProvider.select((s) => s.profile?.id));
     final subjectId = ref.watch(practiceSubjectFilterProvider);
     return _load(subjectId);
   }
@@ -74,7 +76,10 @@ final practiceQuestionsProvider =
 
 class MentorQuestionsController extends AsyncNotifier<List<PracticeQuestion>> {
   @override
-  Future<List<PracticeQuestion>> build() => _load();
+  Future<List<PracticeQuestion>> build() {
+    ref.watch(authControllerProvider.select((s) => s.profile?.id));
+    return _load();
+  }
 
   Future<List<PracticeQuestion>> _load() async {
     final res = await ref

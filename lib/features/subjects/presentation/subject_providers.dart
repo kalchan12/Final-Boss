@@ -1,5 +1,6 @@
 import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/subjects/data/subject_repository.dart';
 import 'package:final_boss/features/subjects/domain/subject.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,7 +15,10 @@ final subjectRepositoryProvider = Provider<SubjectRepository>((ref) {
 
 class SubjectsController extends AsyncNotifier<List<Subject>> {
   @override
-  Future<List<Subject>> build() => _load();
+  Future<List<Subject>> build() {
+    ref.watch(authControllerProvider.select((s) => s.profile?.id));
+    return _load();
+  }
 
   Future<List<Subject>> _load() async {
     final repo = ref.read(subjectRepositoryProvider);

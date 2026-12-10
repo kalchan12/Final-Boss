@@ -69,7 +69,7 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 
 ## Phase 5 — State, lifecycle & bug fixes
 1. [x] Sign-out cache hygiene (preserve theme & sound prefs) + disable Riverpod silent retry across screen providers
-2. [ ] Account-scoped provider invalidation + upload queue flush concurrency lock
+2. [x] Account-scoped provider invalidation + upload queue flush concurrency lock
 3. [ ] StudySession resume timer sync, MysteryChest double-tap guard, cross-tab XP/badge refresh, and auth-ready game-lock check
 
 ## Phase 6 — Responsive phone, foldable & tablet layouts

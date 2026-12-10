@@ -1,6 +1,7 @@
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/submissions/data/image_processor.dart';
 import 'package:final_boss/features/submissions/data/submissions_repository.dart';
 import 'package:final_boss/features/submissions/data/upload_queue.dart';
@@ -24,8 +25,11 @@ final submissionsRepositoryProvider = Provider<SubmissionsRepository>((ref) {
 });
 
 class UploadQueueController extends AsyncNotifier<List<QueuedSubmission>> {
+  bool _isFlushing = false;
+
   @override
   Future<List<QueuedSubmission>> build() {
+    ref.watch(authControllerProvider.select((s) => s.profile?.id));
     return ref.read(uploadQueueStoreProvider).loadQueue();
   }
 
@@ -82,17 +86,23 @@ class UploadQueueController extends AsyncNotifier<List<QueuedSubmission>> {
   }
 
   Future<int> retryAll() async {
-    final items = List<QueuedSubmission>.from(
-      state.asData?.value ?? const <QueuedSubmission>[],
-    );
-    var succeeded = 0;
-    for (final item in items) {
-      final res = await retryItem(item);
-      if (res is Success<Submission>) {
-        succeeded++;
+    if (_isFlushing) return 0;
+    _isFlushing = true;
+    try {
+      final items = List<QueuedSubmission>.from(
+        state.asData?.value ?? const <QueuedSubmission>[],
+      );
+      var succeeded = 0;
+      for (final item in items) {
+        final res = await retryItem(item);
+        if (res is Success<Submission>) {
+          succeeded++;
+        }
       }
+      return succeeded;
+    } finally {
+      _isFlushing = false;
     }
-    return succeeded;
   }
 
   Future<void> discard(String queueId) async {
@@ -106,11 +116,15 @@ class UploadQueueController extends AsyncNotifier<List<QueuedSubmission>> {
 final uploadQueueProvider =
     AsyncNotifierProvider<UploadQueueController, List<QueuedSubmission>>(
       UploadQueueController.new,
+      retry: (_, _) => null,
     );
 
 class MySubmissionsController extends AsyncNotifier<List<Submission>> {
   @override
-  Future<List<Submission>> build() => _load();
+  Future<List<Submission>> build() {
+    ref.watch(authControllerProvider.select((s) => s.profile?.id));
+    return _load();
+  }
 
   Future<List<Submission>> _load() async {
     final repo = ref.read(submissionsRepositoryProvider);

@@ -1,5 +1,6 @@
 import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/profile/data/profile_repository.dart';
 import 'package:final_boss/features/profile/domain/badge_item.dart';
 import 'package:final_boss/features/profile/domain/quest_score.dart';
@@ -15,7 +16,10 @@ final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
 
 class QuestScoreController extends AsyncNotifier<QuestScore> {
   @override
-  Future<QuestScore> build() => _load();
+  Future<QuestScore> build() {
+    ref.watch(authControllerProvider.select((s) => s.profile?.id));
+    return _load();
+  }
 
   Future<QuestScore> _load() async {
     final repo = ref.read(profileRepositoryProvider);
@@ -41,6 +45,7 @@ final questScoreProvider =
     );
 
 final studentBadgesProvider = FutureProvider<List<BadgeItem>>((ref) async {
+  ref.watch(authControllerProvider.select((s) => s.profile?.id));
   final repo = ref.read(profileRepositoryProvider);
   final result = await repo.fetchBadges();
   switch (result) {

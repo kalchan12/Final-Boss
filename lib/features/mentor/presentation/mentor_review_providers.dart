@@ -1,5 +1,6 @@
 import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/mentor/data/mentor_review_repository.dart';
 import 'package:final_boss/features/mentor/domain/review_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +16,10 @@ final mentorReviewRepositoryProvider = Provider<MentorReviewRepository>((ref) {
 class MentorReviewQueueController
     extends AsyncNotifier<List<PendingReviewItem>> {
   @override
-  Future<List<PendingReviewItem>> build() => _load();
+  Future<List<PendingReviewItem>> build() {
+    ref.watch(authControllerProvider.select((s) => s.profile?.id));
+    return _load();
+  }
 
   Future<List<PendingReviewItem>> _load() async {
     final repo = ref.read(mentorReviewRepositoryProvider);

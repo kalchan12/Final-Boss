@@ -2,6 +2,7 @@ import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/arena/data/arena_repository.dart';
 import 'package:final_boss/features/arena/domain/leaderboard_models.dart';
+import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -27,6 +28,7 @@ final arenaPeriodProvider =
 class ArenaController extends AsyncNotifier<LeaderboardData> {
   @override
   Future<LeaderboardData> build() {
+    ref.watch(authControllerProvider.select((s) => s.profile?.id));
     final period = ref.watch(arenaPeriodProvider);
     return _load(period);
   }

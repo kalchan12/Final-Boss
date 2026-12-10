@@ -1,5 +1,6 @@
 import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/mentor/data/mentor_dashboard_repository.dart';
 import 'package:final_boss/features/mentor/domain/mentor_overview_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,7 +18,10 @@ final mentorDashboardRepositoryProvider = Provider<MentorDashboardRepository>(
 class MentorDashboardController
     extends AsyncNotifier<List<MentorStudentOverview>> {
   @override
-  Future<List<MentorStudentOverview>> build() => _load();
+  Future<List<MentorStudentOverview>> build() {
+    ref.watch(authControllerProvider.select((s) => s.profile?.id));
+    return _load();
+  }
 
   Future<List<MentorStudentOverview>> _load() async {
     final repo = ref.read(mentorDashboardRepositoryProvider);

@@ -1,6 +1,7 @@
 import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/date_helpers.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/plan/data/plan_repository.dart';
 import 'package:final_boss/features/plan/domain/study_block.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,6 +36,7 @@ final selectedPlanDayProvider = NotifierProvider<SelectedDayNotifier, DateTime>(
 class PlanWeekController extends AsyncNotifier<List<StudyBlock>> {
   @override
   Future<List<StudyBlock>> build() async {
+    ref.watch(authControllerProvider.select((s) => s.profile?.id));
     final selectedDay = ref.watch(selectedPlanDayProvider);
     final monday = DateHelpers.mondayOfWeek(selectedDay);
     return _loadWeek(monday);
