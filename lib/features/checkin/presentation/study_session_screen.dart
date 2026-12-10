@@ -4,8 +4,10 @@ import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/arena/presentation/arena_providers.dart';
 import 'package:final_boss/features/checkin/domain/checkin_models.dart';
 import 'package:final_boss/features/checkin/presentation/checkin_providers.dart';
+import 'package:final_boss/features/profile/presentation/profile_providers.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/reward_popup.dart';
@@ -43,7 +45,8 @@ class StudySessionScreen extends ConsumerStatefulWidget {
   ConsumerState<StudySessionScreen> createState() => _StudySessionScreenState();
 }
 
-class _StudySessionScreenState extends ConsumerState<StudySessionScreen> {
+class _StudySessionScreenState extends ConsumerState<StudySessionScreen>
+    with WidgetsBindingObserver {
   CheckInSession? _session;
   Duration _serverOffset = Duration.zero;
   Timer? _ticker;
@@ -54,13 +57,22 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     Future.microtask(_startSession);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _session != null && mounted) {
+      setState(() {});
+    }
   }
 
   Future<void> _startSession() async {
@@ -104,6 +116,9 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen> {
     switch (result) {
       case Success(:final data):
         _ticker?.cancel();
+        ref.invalidate(questScoreProvider);
+        ref.invalidate(studentBadgesProvider);
+        ref.invalidate(arenaLeaderboardProvider);
         await RewardPopup.show(context, data);
         if (mounted) {
           context.pop(true);

@@ -3,11 +3,13 @@ import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/arena/presentation/arena_providers.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/checkin/domain/checkin_models.dart';
 import 'package:final_boss/features/checkin/presentation/study_session_screen.dart';
 import 'package:final_boss/features/home/domain/home_summary.dart';
 import 'package:final_boss/features/home/presentation/home_providers.dart';
+import 'package:final_boss/features/profile/presentation/profile_providers.dart';
 import 'package:final_boss/features/quests/data/quests_repository.dart';
 import 'package:final_boss/features/quests/presentation/mystery_chest_card.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
@@ -26,14 +28,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Student Home HUD: cache-first XP, streak, exam countdown, and today's blocks.
-class StudentHomeScreen extends ConsumerWidget {
+class StudentHomeScreen extends ConsumerStatefulWidget {
   const StudentHomeScreen({super.key});
 
-  Future<void> _startBlock(
-    BuildContext context,
-    WidgetRef ref,
-    TodayStudyBlock block,
-  ) async {
+  @override
+  ConsumerState<StudentHomeScreen> createState() => _StudentHomeScreenState();
+}
+
+class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
+  bool _isOpeningChest = false;
+
+  Future<void> _startBlock(TodayStudyBlock block) async {
     final completed = await context.push<bool>(
       AppRoutes.studentSession,
       extra: StudySessionArgs(
@@ -44,13 +49,53 @@ class StudentHomeScreen extends ConsumerWidget {
         accentColor: block.accentColor,
       ),
     );
-    if (completed == true && context.mounted) {
+    if (completed == true && mounted) {
       await ref.read(homeControllerProvider.notifier).refresh();
     }
   }
 
+  Future<void> _openDailyChest(HomeSummary summary) async {
+    if (_isOpeningChest) return;
+    setState(() => _isOpeningChest = true);
+
+    try {
+      final res = await ref.read(questsRepositoryProvider).openDailyChest();
+      if (!mounted) return;
+      switch (res) {
+        case Success(:final data):
+          await RewardPopup.show(
+            context,
+            CheckInCompletionSummary(
+              xpGained: data.xpGained,
+              blockXp: data.xpGained,
+              streakXp: 0,
+              totalXp: data.totalXp,
+              level: data.level,
+              levelUp: data.levelUp,
+              streak: summary.streak,
+              freezes: summary.freezes,
+              freezeEarned: false,
+            ),
+          );
+          if (!mounted) return;
+          ref.invalidate(questScoreProvider);
+          ref.invalidate(studentBadgesProvider);
+          ref.invalidate(arenaLeaderboardProvider);
+          await ref.read(homeControllerProvider.notifier).refresh();
+        case Failure(:final message):
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(message)));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isOpeningChest = false);
+      }
+    }
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final hudState = ref.watch(homeControllerProvider);
     final summary = hudState.summary;
 
@@ -254,7 +299,7 @@ class StudentHomeScreen extends ConsumerWidget {
               _TodayBlockCard(
                 block: block,
                 isOffline: hudState.isOffline,
-                onStart: () => _startBlock(context, ref, block),
+                onStart: () => _startBlock(block),
               ),
               const SizedBox(height: AppSpacing.md),
             ],
@@ -271,39 +316,10 @@ class StudentHomeScreen extends ConsumerWidget {
             MysteryChestCard(
               ready: summary.chestReady,
               opened: summary.chestOpened,
-              isOpening: false,
-              onOpen: hudState.isOffline
+              isOpening: _isOpeningChest,
+              onOpen: hudState.isOffline || _isOpeningChest
                   ? null
-                  : () async {
-                      final res = await ref
-                          .read(questsRepositoryProvider)
-                          .openDailyChest();
-                      if (!context.mounted) return;
-                      switch (res) {
-                        case Success(:final data):
-                          await RewardPopup.show(
-                            context,
-                            CheckInCompletionSummary(
-                              xpGained: data.xpGained,
-                              blockXp: data.xpGained,
-                              streakXp: 0,
-                              totalXp: data.totalXp,
-                              level: data.level,
-                              levelUp: data.levelUp,
-                              streak: summary.streak,
-                              freezes: summary.freezes,
-                              freezeEarned: false,
-                            ),
-                          );
-                          await ref
-                              .read(homeControllerProvider.notifier)
-                              .refresh();
-                        case Failure(:final message):
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(message)),
-                          );
-                      }
-                    },
+                  : () => _openDailyChest(summary),
             ),
           ],
         ],

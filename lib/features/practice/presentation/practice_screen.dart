@@ -3,9 +3,11 @@ import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/utils/app_feedback.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/arena/presentation/arena_providers.dart';
 import 'package:final_boss/features/home/presentation/home_providers.dart';
 import 'package:final_boss/features/practice/domain/practice_models.dart';
 import 'package:final_boss/features/practice/presentation/practice_providers.dart';
+import 'package:final_boss/features/profile/presentation/profile_providers.dart';
 import 'package:final_boss/features/subjects/presentation/subject_providers.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
@@ -65,6 +67,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
             .markAttempted(q.id, correct: data.correct);
         if (data.xpGained > 0) {
           AppFeedback.celebrate(levelUp: false, soundEnabled: soundEnabled);
+          ref.invalidate(questScoreProvider);
+          ref.invalidate(arenaLeaderboardProvider);
           ref.read(homeControllerProvider.notifier).refresh();
         }
       case Failure(:final message):

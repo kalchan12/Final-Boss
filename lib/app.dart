@@ -59,6 +59,12 @@ class _FinalBossAppState extends ConsumerState<FinalBossApp>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<AuthSessionState>(authControllerProvider, (prev, next) {
+      if (prev?.role != AppRole.student && next.role == AppRole.student) {
+        _openOverlayIfNeeded();
+      }
+    });
+
     final router = ref.watch(appRouterProvider);
     final preset = ref.watch(themePresetProvider);
 
