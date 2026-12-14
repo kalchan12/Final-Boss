@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/auth/data/auth_repository.dart';
@@ -67,6 +68,19 @@ class AuthController extends Notifier<AuthSessionState> {
 
   Future<void> _restoreSession() async {
     final repo = ref.read(authRepositoryProvider);
+
+    UserProfile? cachedProfile;
+    if (repo is CachedAuthProfileReader) {
+      cachedProfile = await (repo as CachedAuthProfileReader).readCachedProfile();
+      if (!ref.mounted) return;
+      if (cachedProfile != null) {
+        state = AuthSessionState(
+          isBootstrapping: false,
+          profile: cachedProfile,
+        );
+      }
+    }
+
     final result = await repo.loadCurrentProfile();
     if (!ref.mounted) return;
 
@@ -77,6 +91,9 @@ class AuthController extends Notifier<AuthSessionState> {
           profile: data,
         );
       case Failure(:final message):
+        if (cachedProfile != null && message == AppStrings.networkOfflineError) {
+          return;
+        }
         state = AuthSessionState(
           isBootstrapping: false,
           errorMessage: message,

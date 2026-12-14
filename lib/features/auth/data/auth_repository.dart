@@ -1,11 +1,19 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/core/utils/startup_cache.dart';
 import 'package:final_boss/features/auth/domain/user_profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Optional fast cache reader implemented by [SupabaseAuthRepository].
+abstract interface class CachedAuthProfileReader {
+  Future<UserProfile?> readCachedProfile();
+}
 
 /// Contract for authentication and current user profile loading.
 abstract class AuthRepository {
@@ -22,14 +30,43 @@ abstract class AuthRepository {
 }
 
 /// Supabase-backed implementation of [AuthRepository].
-class SupabaseAuthRepository implements AuthRepository {
+class SupabaseAuthRepository
+    implements AuthRepository, CachedAuthProfileReader {
   SupabaseAuthRepository(this._client);
+
+  static const String _cachedProfileKey = 'cached_user_profile_v1';
 
   final SupabaseClient _client;
 
   @override
   Stream<bool> get onAuthStateChanged =>
       _client.auth.onAuthStateChange.map((event) => event.session != null);
+
+  @override
+  Future<UserProfile?> readCachedProfile() async {
+    final user = _client.auth.currentUser;
+    if (user == null) return null;
+    try {
+      final prefs = await AppStartupCache.getPrefs();
+      final raw = prefs.getString(_cachedProfileKey);
+      if (raw == null || raw.isEmpty) return null;
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        final profile = UserProfile.fromJson(decoded);
+        if (profile.id == user.id) return profile;
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _cacheProfile(UserProfile profile) async {
+    try {
+      final prefs = await AppStartupCache.getPrefs();
+      await prefs.setString(_cachedProfileKey, jsonEncode(profile.toJson()));
+    } catch (_) {}
+  }
 
   @override
   Future<Result<UserProfile?>> loadCurrentProfile() async {
@@ -39,11 +76,14 @@ class SupabaseAuthRepository implements AuthRepository {
     }
 
     try {
-      final profile = await _fetchProfile(user.id);
+      final profile = await _fetchProfile(user.id).timeout(
+        const Duration(seconds: 6),
+      );
       if (profile == null) {
         await _clearLocalSessionAndCache();
         return const Failure(AppStrings.authProfileMissing);
       }
+      await _cacheProfile(profile);
       return Success(profile);
     } catch (error) {
       return Failure(_mapFriendlyError(error));
@@ -70,6 +110,7 @@ class SupabaseAuthRepository implements AuthRepository {
         await _clearLocalSessionAndCache();
         return const Failure(AppStrings.authProfileMissing);
       }
+      await _cacheProfile(profile);
 
       return Success(profile);
     } catch (error) {
@@ -133,7 +174,7 @@ class SupabaseAuthRepository implements AuthRepository {
       }
       return AppStrings.authGenericError;
     }
-    if (error is SocketException) {
+    if (error is SocketException || error is TimeoutException) {
       return AppStrings.networkOfflineError;
     }
     if (error is PostgrestException) {

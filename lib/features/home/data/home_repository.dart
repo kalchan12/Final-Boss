@@ -1,11 +1,12 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/core/utils/startup_cache.dart';
 import 'package:final_boss/features/home/domain/home_summary.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Contract for loading and caching the student Home HUD summary.
@@ -26,7 +27,7 @@ class SupabaseHomeRepository implements HomeRepository {
   @override
   Future<HomeSummary?> readCachedSummary(String userId) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await AppStartupCache.getPrefs();
       final raw = prefs.getString(_cacheKey(userId));
       if (raw == null || raw.isEmpty) return null;
       final decoded = jsonDecode(raw);
@@ -42,15 +43,17 @@ class SupabaseHomeRepository implements HomeRepository {
   @override
   Future<Result<HomeSummary>> fetchHomeSummary(String userId) async {
     try {
-      final raw = await _client.rpc<Map<String, dynamic>>('get_home_summary');
+      final raw = await _client
+          .rpc<Map<String, dynamic>>('get_home_summary')
+          .timeout(const Duration(seconds: 8));
       final summary = HomeSummary.fromJson(raw);
 
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await AppStartupCache.getPrefs();
       await prefs.setString(_cacheKey(userId), jsonEncode(summary.toJson()));
 
       return Success(summary);
     } catch (error) {
-      if (error is SocketException) {
+      if (error is SocketException || error is TimeoutException) {
         return const Failure(AppStrings.networkOfflineError);
       }
       return const Failure(AppStrings.loadHomeError);

@@ -1,6 +1,6 @@
 import 'package:final_boss/core/theme/app_tokens.dart';
+import 'package:final_boss/core/utils/startup_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// Persists active Gen-Z theme preset (Navy Dark, Clean Light, or Pinkish).
 class ThemePresetNotifier extends Notifier<AppThemePreset> {
@@ -8,24 +8,29 @@ class ThemePresetNotifier extends Notifier<AppThemePreset> {
 
   @override
   AppThemePreset build() {
-    Future.microtask(_load);
-    return AppThemePreset.navyDark;
+    if (AppStartupCache.prefsIfReady == null) {
+      Future.microtask(_load);
+    }
+    return AppStartupCache.initialTheme;
   }
 
   Future<void> _load() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await AppStartupCache.getPrefs();
       final saved = prefs.getString(_prefsKey);
       if (saved != null && ref.mounted) {
-        state = AppThemePreset.fromStorage(saved);
+        final preset = AppThemePreset.fromStorage(saved);
+        AppStartupCache.initialTheme = preset;
+        state = preset;
       }
     } catch (_) {}
   }
 
   Future<void> select(AppThemePreset preset) async {
+    AppStartupCache.initialTheme = preset;
     state = preset;
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await AppStartupCache.getPrefs();
       await prefs.setString(_prefsKey, preset.storageKey);
     } catch (_) {}
   }

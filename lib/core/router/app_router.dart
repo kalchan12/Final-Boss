@@ -21,6 +21,7 @@ import 'package:final_boss/features/plan/presentation/plan_screen.dart';
 import 'package:final_boss/features/practice/presentation/practice_screen.dart';
 import 'package:final_boss/features/profile/presentation/profile_screen.dart';
 import 'package:final_boss/features/submissions/presentation/upload_work_screen.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/responsive_layout.dart';
@@ -283,8 +284,26 @@ class _SessionLoadingScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(color: p.primary),
+            AppIconBadge(
+              icon: Icons.shield_rounded,
+              color: p.primary,
+              size: 64,
+              iconSize: 32,
+              filled: true,
+            ),
             const SizedBox(height: AppSpacing.lg),
+            SizedBox(
+              width: 140,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.chip),
+                child: LinearProgressIndicator(
+                  minHeight: 5,
+                  backgroundColor: p.surfaceHigh,
+                  valueColor: AlwaysStoppedAnimation<Color>(p.primary),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
             const Text(AppStrings.loadingSession, style: AppTextStyles.caption),
           ],
         ),

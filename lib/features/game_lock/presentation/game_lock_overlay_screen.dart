@@ -25,6 +25,15 @@ class _GameLockOverlayScreenState extends ConsumerState<GameLockOverlayScreen> {
   bool _showFallbackCode = false;
 
   @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (!mounted) return;
+      ref.read(gameLockProvider.notifier).loadOverlayChallenge();
+    });
+  }
+
+  @override
   void dispose() {
     _codeCtrl.dispose();
     super.dispose();

@@ -90,10 +90,7 @@ class GameLockController extends Notifier<GameLockState> {
 
   @override
   GameLockState build() {
-    final role = ref.watch(authControllerProvider.select((s) => s.role));
-    if (role == AppRole.student) {
-      Future.microtask(loadOverlayChallenge);
-    }
+    ref.watch(authControllerProvider.select((s) => s.role));
     return GameLockState(
       challenge: BuiltInLockQuestions.forDate(DateTime.now()),
     );
