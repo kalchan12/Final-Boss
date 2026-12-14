@@ -111,6 +111,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
           if (!mounted) return;
           ref.invalidate(questScoreProvider);
           ref.invalidate(studentBadgesProvider);
+          ref.invalidate(myXpHistoryProvider);
           ref.invalidate(arenaLeaderboardProvider);
           await ref.read(homeControllerProvider.notifier).refresh();
         case Failure(:final message):
@@ -236,7 +237,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
           syncNotice.streakLost &&
           syncNotice.conversionXp > 0) ...[
         GameCard(
-          accentColor: AppColors.flame,
+          accentColor: context.palette.flame,
           child: Text(
             'Streak lost, but your ${syncNotice.oldStreak} days became '
             '+${syncNotice.conversionXp} XP!',
@@ -246,7 +247,9 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
         const SizedBox(height: AppSpacing.md),
       ],
       GameCard(
-        accentColor: summary.sprintActive ? AppColors.flame : AppColors.xpGold,
+        accentColor: summary.sprintActive
+            ? context.palette.flame
+            : context.palette.xpGold,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -260,7 +263,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                   children: [
                     CircleAvatar(
                       radius: 20,
-                      backgroundColor: AppColors.primary.withValues(
+                      backgroundColor: context.palette.primary.withValues(
                         alpha: 0.22,
                       ),
                       child: Text(
@@ -268,7 +271,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                             ? summary.nickname[0].toUpperCase()
                             : '?',
                         style: AppTextStyles.title.copyWith(
-                          color: AppColors.primary,
+                          color: context.palette.primary,
                         ),
                       ),
                     ),
@@ -291,6 +294,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
             XpBar(
               level: summary.level,
               currentXp: summary.totalXp,
+              levelStartXp: summary.levelStartXp,
               nextLevelXp: summary.nextLevelXp,
             ),
             const SizedBox(height: AppSpacing.md),
@@ -422,12 +426,13 @@ class _FinalSprintBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final progress = targetBlocks > 0
         ? (doneBlocks / targetBlocks).clamp(0.0, 1.0)
         : 0.0;
 
     return GameCard(
-      accentColor: AppColors.flame,
+      accentColor: p.flame,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -442,17 +447,17 @@ class _FinalSprintBanner extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.bolt_rounded,
                       size: 18,
-                      color: AppColors.flame,
+                      color: p.flame,
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     Flexible(
                       child: Text(
                         AppStrings.finalSprintTitle,
                         style: AppTextStyles.subtitle.copyWith(
-                          color: AppColors.flame,
+                          color: p.flame,
                         ),
                       ),
                     ),
@@ -499,7 +504,10 @@ class _TodayBlockCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = block.accentColor;
+    final p = context.palette;
+    final accent = block.subjectColorHex == null
+        ? p.primary
+        : AppColors.fromSubjectHex(block.subjectColorHex!);
 
     return GameCard(
       accentColor: accent,
@@ -527,19 +535,19 @@ class _TodayBlockCard extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           if (block.isDone)
             Chip(
-              avatar: const Icon(
+              avatar: Icon(
                 Icons.check_circle_rounded,
                 size: 18,
-                color: AppColors.success,
+                color: p.success,
               ),
               label: Text(
                 '+${block.xpAwarded} XP',
                 style: AppTextStyles.caption.copyWith(
-                  color: AppColors.success,
+                  color: p.success,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              backgroundColor: AppColors.success.withValues(alpha: 0.14),
+              backgroundColor: p.success.withValues(alpha: 0.14),
               side: BorderSide.none,
             )
           else

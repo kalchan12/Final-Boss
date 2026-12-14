@@ -1,6 +1,8 @@
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/auth/domain/user_profile.dart';
+import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/game_lock/data/game_lock_channel.dart';
 import 'package:final_boss/features/game_lock/data/game_lock_repository.dart';
 import 'package:final_boss/features/game_lock/data/parent_pin_store.dart';
@@ -88,7 +90,10 @@ class GameLockController extends Notifier<GameLockState> {
 
   @override
   GameLockState build() {
-    Future.microtask(loadOverlayChallenge);
+    final role = ref.watch(authControllerProvider.select((s) => s.role));
+    if (role == AppRole.student) {
+      Future.microtask(loadOverlayChallenge);
+    }
     return GameLockState(
       challenge: BuiltInLockQuestions.forDate(DateTime.now()),
     );
@@ -144,8 +149,9 @@ class GameLockController extends Notifier<GameLockState> {
     );
 
     final status = await ref.read(gameLockBridgeProvider).getStatus();
+    final isStudent = ref.read(authControllerProvider).role == AppRole.student;
     final practiceRepo = ref.read(practiceRepositoryProvider);
-    if (practiceRepo is! UnconfiguredPracticeRepository) {
+    if (isStudent && practiceRepo is! UnconfiguredPracticeRepository) {
       final onlineRes = await practiceRepo.fetchPracticeQuestions();
       if (!ref.mounted) return;
       if (onlineRes case Success(:final data) when data.isNotEmpty) {

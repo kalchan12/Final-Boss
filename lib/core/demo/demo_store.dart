@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:final_boss/core/utils/date_helpers.dart';
 import 'package:final_boss/features/arena/domain/leaderboard_models.dart';
 import 'package:final_boss/features/auth/domain/user_profile.dart';
@@ -53,9 +55,11 @@ class DemoStore {
   bool chestOpened = false;
   bool doubleXpEnabled = false;
   String weeklyPrizeTitle = 'Pizza & Study Break';
+  String? weeklyPrizeWinnerNickname;
   int weeklyTarget = 3;
   int weeklyApproved = 2;
   double baselineReadiness = 68;
+  double? finalExamScore;
   String? examDateIso;
 
   bool lockEnabled = false;
@@ -264,20 +268,14 @@ class DemoStore {
   }
 
   static int levelForXp(int xp) {
-    if (xp < 50) return 1;
-    if (xp < 150) return 2;
-    if (xp < 450) return 3;
-    if (xp < 900) return 4;
-    return 5 + ((xp - 900) ~/ 500);
+    final safeXp = math.max(xp, 0);
+    return math.sqrt(safeXp / 50.0).floor() + 1;
   }
 
-  static int startXpForLevel(int lvl) => switch (lvl) {
-    1 => 0,
-    2 => 50,
-    3 => 150,
-    4 => 450,
-    _ => 900 + (lvl - 5) * 500,
-  };
+  static int startXpForLevel(int lvl) {
+    final safe = math.max(lvl, 1) - 1;
+    return 50 * safe * safe;
+  }
 
   static int nextXpForLevel(int lvl) => startXpForLevel(lvl + 1);
 
@@ -323,13 +321,43 @@ class DemoStore {
       );
     }).toList();
 
+    final today = DateHelpers.dateOnly(DateTime.now());
+    final tomorrowIso = DateHelpers.toIsoDate(
+      today.add(const Duration(days: 1)),
+    );
+    final tomorrowCount = blocks
+        .where((b) => b.plannedDate == tomorrowIso)
+        .length;
+    final submittedToday = submissions.any(
+      (s) =>
+          s.studentId == _studentProfile.id &&
+          DateHelpers.toIsoDate(s.createdAt) == todayIso,
+    );
+    final approvedToday = submissions.any(
+      (s) =>
+          s.studentId == _studentProfile.id &&
+          s.status == SubmissionStatus.approved &&
+          s.reviewedAt != null &&
+          DateHelpers.toIsoDate(s.reviewedAt!) == todayIso,
+    );
+
     final doneCount = todayBlocksList.where((b) => b.isDone).length;
     final daysLeft = examDateIso == null
         ? null
         : DateHelpers.parseIsoDate(examDateIso!)
-              .difference(DateHelpers.dateOnly(DateTime.now()))
+              .difference(today)
               .inDays
               .clamp(0, 999);
+
+    final q1Done = doneCount >= 1;
+    final q2Done = approvedToday;
+    final q3PlanTomorrow = todayBlocksList.isEmpty;
+    final q3Target = q3PlanTomorrow ? 1 : todayBlocksList.length;
+    final q3Progress = q3PlanTomorrow
+        ? (tomorrowCount >= 1 ? 1 : 0)
+        : doneCount.clamp(0, q3Target);
+    final q3Done = q3Progress >= q3Target;
+    final allQuestsDone = q1Done && q2Done && q3Done;
 
     return HomeSummary(
       nickname: _studentProfile.nickname,
@@ -354,28 +382,29 @@ class DemoStore {
           id: 'dq-1',
           kind: 'first_block',
           target: 1,
-          progress: doneCount >= 1 ? 1 : 0,
-          xp: 15,
-          completed: doneCount >= 1,
+          progress: q1Done ? 1 : 0,
+          xp: 10,
+          completed: q1Done,
         ),
         DailyQuest(
           id: 'dq-2',
           kind: 'submit_one',
           target: 1,
-          progress: 1,
-          xp: 20,
-          completed: true,
+          progress: (submittedToday || approvedToday) ? 1 : 0,
+          xp: 10,
+          completed: q2Done,
         ),
         DailyQuest(
           id: 'dq-3',
           kind: 'finish_all_blocks',
-          target: 2,
-          progress: doneCount.clamp(0, 2),
-          xp: 25,
-          completed: doneCount >= 2,
+          target: q3Target,
+          progress: q3Progress,
+          xp: 15,
+          completed: q3Done,
+          planTomorrowMode: q3PlanTomorrow,
         ),
       ],
-      chestReady: !chestOpened,
+      chestReady: allQuestsDone && !chestOpened,
       chestOpened: chestOpened,
     );
   }
@@ -615,33 +644,76 @@ class DemoStore {
       weekEnd: DateHelpers.toIsoDate(
         DateHelpers.mondayOfWeek(DateTime.now()).add(const Duration(days: 6)),
       ),
-      prize: WeeklyPrize(title: weeklyPrizeTitle),
+      prize: WeeklyPrize(
+        title: weeklyPrizeTitle,
+        winnerNickname: weeklyPrizeWinnerNickname,
+      ),
     );
+  }
+
+  void awardDemoPrize(String studentId) {
+    final stu = students.where((s) => s.id == studentId).firstOrNull;
+    if (stu != null) {
+      weeklyPrizeWinnerNickname = stu.nickname;
+    }
+  }
+
+  void deleteDemoStudent(String studentId) {
+    students.removeWhere((s) => s.id == studentId);
+    reviewQueue.removeWhere((r) => r.studentId == studentId);
   }
 
   List<BadgeItem> buildBadges() => [
     const BadgeItem(
       code: 'first_blood',
       title: 'First Blood',
-      description: 'Finish your first study check-in.',
+      description: 'Complete your first study check-in.',
       earned: true,
     ),
     BadgeItem(
       code: 'streak_7',
       title: '7-Day Flame',
-      description: 'Hold a 7-day study streak.',
-      earned: studentStreak >= 7,
+      description: 'Reach a 7-day study streak.',
+      earned: longestStreak >= 7,
+    ),
+    BadgeItem(
+      code: 'streak_14',
+      title: '14-Day Flame',
+      description: 'Reach a 14-day study streak.',
+      earned: longestStreak >= 14,
+    ),
+    BadgeItem(
+      code: 'streak_30',
+      title: '30-Day Flame',
+      description: 'Reach a 30-day study streak.',
+      earned: longestStreak >= 30,
+    ),
+    BadgeItem(
+      code: 'photo_pro',
+      title: 'Photo Pro',
+      description: 'Get 10 worksheet photos approved.',
+      earned:
+          submissions
+              .where((s) => s.status == SubmissionStatus.approved)
+              .length >=
+          10,
     ),
     const BadgeItem(
-      code: 'proof_pro',
-      title: 'Proof Pro',
-      description: 'Get 3 worksheets approved.',
-      earned: true,
+      code: 'comeback',
+      title: 'Comeback',
+      description: 'Rebuild to a 3-day streak after losing a streak.',
+      earned: false,
     ),
     const BadgeItem(
-      code: 'boss_bonus',
+      code: 'early_bird',
+      title: 'Early Bird',
+      description: 'Finish 5 check-ins before 07:00 local time.',
+      earned: false,
+    ),
+    const BadgeItem(
+      code: 'boss_slayer',
       title: 'Boss Slayer',
-      description: 'Beat your previous mock test score.',
+      description: 'Beat your previous mock test score 3 times.',
       earned: false,
     ),
   ];

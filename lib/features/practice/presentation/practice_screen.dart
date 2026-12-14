@@ -69,6 +69,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
         if (data.xpGained > 0) {
           AppFeedback.celebrate(levelUp: false, soundEnabled: soundEnabled);
           ref.invalidate(questScoreProvider);
+          ref.invalidate(studentBadgesProvider);
+          ref.invalidate(myXpHistoryProvider);
           ref.invalidate(arenaLeaderboardProvider);
           ref.read(homeControllerProvider.notifier).refresh();
         }
@@ -93,6 +95,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final selectedSubjectId = ref.watch(practiceSubjectFilterProvider);
     final subjectsAsync = ref.watch(subjectsProvider);
     final questionsAsync = ref.watch(practiceQuestionsProvider);
@@ -153,14 +156,14 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                 ),
                 data: (questions) {
                   if (questions.isEmpty) {
-                    return const Padding(
-                      padding: EdgeInsets.all(AppSpacing.lg),
+                    return Padding(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
                       child: Center(
                         child: EmptyState(
                           icon: Icons.quiz_rounded,
                           title: AppStrings.practiceEmptyTitle,
                           subtitle: AppStrings.practiceEmptySubtitle,
-                          accentColor: AppColors.primary,
+                          accentColor: p.primary,
                         ),
                       ),
                     );
@@ -170,7 +173,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                   final q = questions[safeIndex];
                   final subjectColor = q.subjectColor != null
                       ? AppColors.fromSubjectHex(q.subjectColor!)
-                      : AppColors.primary;
+                      : p.primary;
                   final outcome = _outcome;
 
                   return ListView(
@@ -209,7 +212,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.success.withValues(
+                                color: p.success.withValues(
                                   alpha: 0.16,
                                 ),
                                 borderRadius: BorderRadius.circular(
@@ -219,7 +222,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                               child: Text(
                                 AppStrings.alreadyMasteredTag,
                                 style: AppTextStyles.caption.copyWith(
-                                  color: AppColors.success,
+                                  color: p.success,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -262,8 +265,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                         const SizedBox(height: AppSpacing.md),
                         GameCard(
                           accentColor: outcome.correct
-                              ? AppColors.success
-                              : AppColors.danger,
+                              ? p.success
+                              : p.danger,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -274,8 +277,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                                         ? Icons.check_circle_rounded
                                         : Icons.cancel_rounded,
                                     color: outcome.correct
-                                        ? AppColors.success
-                                        : AppColors.danger,
+                                        ? p.success
+                                        : p.danger,
                                   ),
                                   const SizedBox(width: AppSpacing.sm),
                                   Expanded(
@@ -285,8 +288,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                                           : AppStrings.wrongAnswerBanner,
                                       style: AppTextStyles.subtitle.copyWith(
                                         color: outcome.correct
-                                            ? AppColors.success
-                                            : AppColors.danger,
+                                            ? p.success
+                                            : p.danger,
                                       ),
                                     ),
                                   ),
@@ -297,7 +300,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                                         vertical: AppSpacing.xs,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.xpGold.withValues(
+                                        color: p.xpGold.withValues(
                                           alpha: 0.2,
                                         ),
                                         borderRadius: BorderRadius.circular(
@@ -307,7 +310,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                                       child: Text(
                                         '+${outcome.xpGained} XP',
                                         style: AppTextStyles.caption.copyWith(
-                                          color: AppColors.xpGold,
+                                          color: p.xpGold,
                                           fontWeight: FontWeight.w800,
                                         ),
                                       ),

@@ -55,10 +55,11 @@ class ProfileScreen extends ConsumerWidget {
         },
         child: Builder(
           builder: (context) {
+            final p = context.palette;
             final headerCard = summary == null
                 ? null
                 : GameCard(
-                    accentColor: AppColors.xpGold,
+                    accentColor: p.xpGold,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -74,11 +75,11 @@ class ProfileScreen extends ConsumerWidget {
                               label: Text(
                                 LevelTitles.titleForLevel(summary.level),
                                 style: AppTextStyles.caption.copyWith(
-                                  color: AppColors.xpGold,
+                                  color: p.xpGold,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
-                              backgroundColor: AppColors.xpGold.withValues(
+                              backgroundColor: p.xpGold.withValues(
                                 alpha: 0.16,
                               ),
                               side: BorderSide.none,
@@ -96,6 +97,7 @@ class ProfileScreen extends ConsumerWidget {
                         XpBar(
                           level: summary.level,
                           currentXp: summary.totalXp,
+                          levelStartXp: summary.levelStartXp,
                           nextLevelXp: summary.nextLevelXp,
                         ),
                         const SizedBox(height: AppSpacing.md),
@@ -146,7 +148,7 @@ class ProfileScreen extends ConsumerWidget {
             );
 
             final practiceCard = GameCard(
-              accentColor: AppColors.primary,
+              accentColor: p.primary,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -170,7 +172,7 @@ class ProfileScreen extends ConsumerWidget {
             );
 
             final gameLockCard = GameCard(
-              accentColor: AppColors.info,
+              accentColor: p.info,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -209,7 +211,7 @@ class ProfileScreen extends ConsumerWidget {
                   AppStrings.soundEffectsSubtitle,
                   style: AppTextStyles.caption,
                 ),
-                activeTrackColor: AppColors.primary,
+                activeTrackColor: p.primary,
               ),
             );
 

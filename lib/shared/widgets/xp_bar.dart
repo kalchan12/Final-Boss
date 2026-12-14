@@ -10,17 +10,20 @@ class XpBar extends StatelessWidget {
     required this.level,
     required this.currentXp,
     required this.nextLevelXp,
+    this.levelStartXp = 0,
   });
 
   final int level;
   final int currentXp;
   final int nextLevelXp;
+  final int levelStartXp;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final targetProgress = nextLevelXp > 0
-        ? (currentXp / nextLevelXp).clamp(0.0, 1.0)
+    final span = nextLevelXp - levelStartXp;
+    final targetProgress = span > 0
+        ? ((currentXp - levelStartXp) / span).clamp(0.0, 1.0)
         : 0.0;
     final reduceMotion = MediaQuery.of(context).disableAnimations;
 

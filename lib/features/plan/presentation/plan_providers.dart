@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:final_boss/core/supabase/client.dart';
 import 'package:final_boss/core/utils/date_helpers.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/auth/domain/user_profile.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
+import 'package:final_boss/features/home/presentation/home_providers.dart';
 import 'package:final_boss/features/plan/data/plan_repository.dart';
 import 'package:final_boss/features/plan/domain/study_block.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,6 +64,12 @@ class PlanWeekController extends AsyncNotifier<List<StudyBlock>> {
     state = await AsyncValue.guard(() => _loadWeek(monday));
   }
 
+  void _syncHomeIfStudent() {
+    if (ref.read(authControllerProvider).role == AppRole.student) {
+      unawaited(ref.read(homeControllerProvider.notifier).refresh());
+    }
+  }
+
   Future<Result<List<StudyBlock>>> createBlock(StudyBlockDraft draft) async {
     final repo = ref.read(planRepositoryProvider);
     final result = await repo.createBlock(draft);
@@ -67,6 +77,7 @@ class PlanWeekController extends AsyncNotifier<List<StudyBlock>> {
 
     if (result is Success<List<StudyBlock>>) {
       await refresh();
+      if (ref.mounted) _syncHomeIfStudent();
     }
     return result;
   }
@@ -81,6 +92,7 @@ class PlanWeekController extends AsyncNotifier<List<StudyBlock>> {
 
     if (result is Success<StudyBlock>) {
       await refresh();
+      if (ref.mounted) _syncHomeIfStudent();
     }
     return result;
   }
@@ -93,6 +105,7 @@ class PlanWeekController extends AsyncNotifier<List<StudyBlock>> {
     if (result is Success<void>) {
       final current = state.asData?.value ?? const <StudyBlock>[];
       state = AsyncData(current.where((b) => b.id != blockId).toList());
+      _syncHomeIfStudent();
     }
     return result;
   }

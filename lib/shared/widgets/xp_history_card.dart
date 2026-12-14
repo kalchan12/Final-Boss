@@ -11,6 +11,20 @@ class XpHistoryCard extends StatelessWidget {
 
   final List<XpHistoryEntry> entries;
 
+  static String formatReason(String rawReason) {
+    return switch (rawReason) {
+      'checkin' => 'Study check-in',
+      'streak_daily' => 'Daily streak bonus',
+      'streak_conversion' => 'Streak conversion',
+      'submission' => 'Worksheet approved',
+      'mock_test' => 'Mock test',
+      'quest' => 'Quest / Practice XP',
+      'chest' => 'Mystery chest',
+      'bonus' => 'Mentor bonus',
+      _ => rawReason,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -32,7 +46,7 @@ class XpHistoryCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        '${e.reason} · ${e.localDay}',
+                        '${formatReason(e.reason)} · ${e.localDay}',
                         style: AppTextStyles.caption,
                       ),
                     ),
