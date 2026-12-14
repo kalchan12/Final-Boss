@@ -77,11 +77,13 @@ class StudentDetailSettings {
     this.examDate,
     this.weeklySubmissionTarget = 3,
     this.baselineReadiness = 0,
+    this.finalExamScore,
   });
 
   final String? examDate;
   final int weeklySubmissionTarget;
   final double baselineReadiness;
+  final double? finalExamScore;
 
   factory StudentDetailSettings.fromJson(Map<String, dynamic> json) {
     return StudentDetailSettings(
@@ -90,6 +92,7 @@ class StudentDetailSettings {
           (json['weekly_submission_target'] as num?)?.toInt() ?? 3,
       baselineReadiness:
           (json['baseline_readiness'] as num?)?.toDouble() ?? 0,
+      finalExamScore: (json['final_exam_score'] as num?)?.toDouble(),
     );
   }
 }

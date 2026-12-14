@@ -11,9 +11,16 @@ abstract class MentorStudentRepository {
   Future<Result<List<StudentSummary>>> fetchStudents();
 
   Future<Result<StudentSummary>> createStudent(CreateStudentInput input);
+
+  Future<Result<void>> resetStudentPassword({
+    required String studentId,
+    required String newPassword,
+  });
+
+  Future<Result<void>> deleteStudent(String studentId);
 }
 
-/// Supabase-backed repository calling `profiles` and the `create-student` Edge Function.
+/// Supabase-backed repository calling `profiles` and the `create-student` / `manage-student` Edge Functions.
 class SupabaseMentorStudentRepository implements MentorStudentRepository {
   SupabaseMentorStudentRepository(this._client);
 
@@ -67,6 +74,60 @@ class SupabaseMentorStudentRepository implements MentorStudentRepository {
     }
   }
 
+  @override
+  Future<Result<void>> resetStudentPassword({
+    required String studentId,
+    required String newPassword,
+  }) async {
+    try {
+      final response = await _client.functions.invoke(
+        'manage-student',
+        body: {
+          'action': 'reset_password',
+          'student_id': studentId,
+          'password': newPassword,
+        },
+      );
+      final data = response.data;
+      if (data is Map<String, dynamic>) {
+        final serverError = data['error'];
+        if (serverError is String && serverError.isNotEmpty) {
+          return Failure(serverError);
+        }
+      }
+      return const Success(null);
+    } catch (error) {
+      return Failure(
+        _mapError(error, fallback: AppStrings.resetPasswordError),
+      );
+    }
+  }
+
+  @override
+  Future<Result<void>> deleteStudent(String studentId) async {
+    try {
+      final response = await _client.functions.invoke(
+        'manage-student',
+        body: {
+          'action': 'delete_student',
+          'student_id': studentId,
+        },
+      );
+      final data = response.data;
+      if (data is Map<String, dynamic>) {
+        final serverError = data['error'];
+        if (serverError is String && serverError.isNotEmpty) {
+          return Failure(serverError);
+        }
+      }
+      return const Success(null);
+    } catch (error) {
+      return Failure(
+        _mapError(error, fallback: AppStrings.deleteStudentError),
+      );
+    }
+  }
+
   String _mapError(Object error, {required String fallback}) {
     if (error is SocketException) {
       return AppStrings.networkOfflineError;
@@ -105,5 +166,22 @@ class UnconfiguredMentorStudentRepository implements MentorStudentRepository {
     );
     DemoStore.instance.students.add(created);
     return Success(created);
+  }
+
+  @override
+  Future<Result<void>> resetStudentPassword({
+    required String studentId,
+    required String newPassword,
+  }) async {
+    if (newPassword.length < 8) {
+      return const Failure(AppStrings.passwordTooShortError);
+    }
+    return const Success(null);
+  }
+
+  @override
+  Future<Result<void>> deleteStudent(String studentId) async {
+    DemoStore.instance.deleteDemoStudent(studentId);
+    return const Success(null);
   }
 }

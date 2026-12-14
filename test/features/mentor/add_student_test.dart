@@ -84,6 +84,18 @@ class _FakeMentorStudentRepository implements MentorStudentRepository {
     students.add(created);
     return Success(created);
   }
+
+  @override
+  Future<Result<void>> resetStudentPassword({
+    required String studentId,
+    required String newPassword,
+  }) async => const Success(null);
+
+  @override
+  Future<Result<void>> deleteStudent(String studentId) async {
+    students.removeWhere((s) => s.id == studentId);
+    return const Success(null);
+  }
 }
 
 void main() {

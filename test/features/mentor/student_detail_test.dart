@@ -70,6 +70,8 @@ class _FakeMockRepo implements MockTestRepository {
 
 class _FakeDetailRepo implements StudentDetailRepository {
   double? savedBaseline;
+  int? savedWeeklyTarget;
+  double? savedFinalExamScore;
 
   @override
   Future<Result<StudentDetailData>> fetchDetail(String studentId) async {
@@ -106,8 +108,11 @@ class _FakeDetailRepo implements StudentDetailRepository {
     String? examDate,
     required int weeklySubmissionTarget,
     required double baselineReadiness,
+    double? finalExamScore,
   }) async {
     savedBaseline = baselineReadiness;
+    savedWeeklyTarget = weeklySubmissionTarget;
+    savedFinalExamScore = finalExamScore;
     return const Success(null);
   }
 }

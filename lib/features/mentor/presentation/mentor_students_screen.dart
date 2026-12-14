@@ -74,11 +74,11 @@ class _MentorStudentsScreenState extends ConsumerState<MentorStudentsScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const EmptyState(
+                      EmptyState(
                         icon: Icons.groups_rounded,
                         title: AppStrings.mentorStudentsEmptyTitle,
                         subtitle: AppStrings.mentorStudentsSubtitle,
-                        accentColor: AppColors.info,
+                        accentColor: context.palette.info,
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       BigButton(
@@ -140,14 +140,14 @@ class _MentorStudentsScreenState extends ConsumerState<MentorStudentsScreen> {
                 ),
                 Expanded(
                   child: filtered.isEmpty
-                      ? const Padding(
-                          padding: EdgeInsets.all(AppSpacing.lg),
+                      ? Padding(
+                          padding: const EdgeInsets.all(AppSpacing.lg),
                           child: Center(
                             child: EmptyState(
                               icon: Icons.search_off_rounded,
                               title: AppStrings.noSearchResultsTitle,
                               subtitle: AppStrings.noSearchResultsSubtitle,
-                              accentColor: AppColors.info,
+                              accentColor: context.palette.info,
                             ),
                           ),
                         )
@@ -191,7 +191,13 @@ class _MentorStudentsScreenState extends ConsumerState<MentorStudentsScreen> {
                                   ),
                                 );
                               }
-                              return _StudentRowCard(student: filtered[index]);
+                              return _StudentRowCard(
+                                student: filtered[index],
+                                onTap: () => context.push(
+                                  '${AppRoutes.mentorStudentDetail}/${filtered[index].id}',
+                                  extra: filtered[index].displayName,
+                                ),
+                              );
                             },
                           ),
                         ),
@@ -206,44 +212,54 @@ class _MentorStudentsScreenState extends ConsumerState<MentorStudentsScreen> {
 }
 
 class _StudentRowCard extends StatelessWidget {
-  const _StudentRowCard({required this.student});
+  const _StudentRowCard({required this.student, required this.onTap});
 
   final StudentSummary student;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return GameCard(
-      accentColor: AppColors.primary,
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: AppColors.primary.withValues(alpha: 0.2),
-            child: Text(
-              student.nickname.isNotEmpty
-                  ? student.nickname[0].toUpperCase()
-                  : '?',
-              style: AppTextStyles.title.copyWith(color: AppColors.primary),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(student.displayName, style: AppTextStyles.subtitle),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  '@${student.nickname}',
-                  style: AppTextStyles.caption.copyWith(
-                    color: AppColors.xpGold,
-                  ),
+      accentColor: p.primary,
+      padding: EdgeInsets.zero,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: p.primary.withValues(alpha: 0.2),
+                child: Text(
+                  student.nickname.isNotEmpty
+                      ? student.nickname[0].toUpperCase()
+                      : '?',
+                  style: AppTextStyles.title.copyWith(color: p.primary),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(student.displayName, style: AppTextStyles.subtitle),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      '@${student.nickname}',
+                      style: AppTextStyles.caption.copyWith(
+                        color: p.xpGold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: p.textMid),
+            ],
           ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.textMid),
-        ],
+        ),
       ),
     );
   }

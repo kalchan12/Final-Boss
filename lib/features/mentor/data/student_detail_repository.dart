@@ -17,6 +17,7 @@ abstract class StudentDetailRepository {
     String? examDate,
     required int weeklySubmissionTarget,
     required double baselineReadiness,
+    double? finalExamScore,
   });
 }
 
@@ -47,6 +48,7 @@ class SupabaseStudentDetailRepository implements StudentDetailRepository {
     String? examDate,
     required int weeklySubmissionTarget,
     required double baselineReadiness,
+    double? finalExamScore,
   }) async {
     try {
       await _client.rpc<Map<String, dynamic>>(
@@ -56,6 +58,7 @@ class SupabaseStudentDetailRepository implements StudentDetailRepository {
           'p_exam_date': examDate,
           'p_weekly_submission_target': weeklySubmissionTarget,
           'p_baseline_readiness': baselineReadiness,
+          'p_final_exam_score': finalExamScore,
         },
       );
       return const Success(null);
@@ -82,11 +85,13 @@ class UnconfiguredStudentDetailRepository implements StudentDetailRepository {
     String? examDate,
     required int weeklySubmissionTarget,
     required double baselineReadiness,
+    double? finalExamScore,
   }) async {
     final store = DemoStore.instance;
     store.examDateIso = examDate;
     store.weeklyTarget = weeklySubmissionTarget;
     store.baselineReadiness = baselineReadiness;
+    store.finalExamScore = finalExamScore;
     return const Success(null);
   }
 }

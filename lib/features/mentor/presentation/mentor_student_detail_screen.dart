@@ -10,6 +10,7 @@ import 'package:final_boss/features/mentor/domain/mock_test_models.dart';
 import 'package:final_boss/features/mentor/domain/student_detail_models.dart';
 import 'package:final_boss/features/mentor/presentation/add_mock_test_sheet.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_dashboard_providers.dart';
+import 'package:final_boss/features/mentor/presentation/mentor_student_providers.dart';
 import 'package:final_boss/features/mentor/presentation/mock_test_providers.dart';
 import 'package:final_boss/features/mentor/presentation/student_detail_charts.dart';
 import 'package:final_boss/features/profile/domain/quest_score.dart';
@@ -24,6 +25,7 @@ import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:final_boss/shared/widgets/xp_history_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 final studentQuestScoreProvider = FutureProvider.family<QuestScore, String>((
   ref,
@@ -52,10 +54,11 @@ class MentorStudentDetailScreen extends ConsumerWidget {
   final String? studentName;
 
   Future<void> _openAddMock(BuildContext context, WidgetRef ref) async {
+    final p = context.palette;
     final outcome = await showModalBottomSheet<MockTestOutcome>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: p.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppRadius.card),
@@ -139,12 +142,13 @@ class MentorStudentDetailScreen extends ConsumerWidget {
                       ref.invalidate(studentMockTestsProvider(studentId)),
                 ),
                 data: (mocks) {
+                  final p = context.palette;
                   if (mocks.isEmpty) {
-                    return const EmptyState(
+                    return EmptyState(
                       icon: Icons.assessment_rounded,
                       title: AppStrings.mockTestsTitle,
                       subtitle: AppStrings.noMockTestsYet,
-                      accentColor: AppColors.info,
+                      accentColor: p.info,
                     );
                   }
 
@@ -154,7 +158,7 @@ class MentorStudentDetailScreen extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.md),
                       for (final m in mocks) ...[
                         GameCard(
-                          accentColor: AppColors.info,
+                          accentColor: p.info,
                           child: Row(
                             children: [
                               Expanded(
@@ -176,7 +180,7 @@ class MentorStudentDetailScreen extends ConsumerWidget {
                               Text(
                                 '${m.scorePct.toStringAsFixed(0)}%',
                                 style: AppTextStyles.statNumber.copyWith(
-                                  color: AppColors.xpGold,
+                                  color: p.xpGold,
                                 ),
                               ),
                             ],
@@ -200,6 +204,11 @@ class MentorStudentDetailScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 _MentorGameLockCard(studentId: studentId),
+                const SizedBox(height: AppSpacing.lg),
+                _StudentAccountActionsCard(
+                  studentId: studentId,
+                  studentName: studentName ?? AppStrings.studentDetailTitle,
+                ),
               ],
             ],
           ),
@@ -255,7 +264,9 @@ class _MentorGameLockCardState extends ConsumerState<_MentorGameLockCard> {
             title: const Text(AppStrings.gameLockFallbackCodeDialogTitle),
             content: SelectableText(
               data,
-              style: AppTextStyles.display.copyWith(color: AppColors.xpGold),
+              style: AppTextStyles.display.copyWith(
+                color: Theme.of(ctx).colorScheme.secondary,
+              ),
             ),
             actions: [
               TextButton(
@@ -273,10 +284,11 @@ class _MentorGameLockCardState extends ConsumerState<_MentorGameLockCard> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final s = _settings;
 
     return GameCard(
-      accentColor: AppColors.primary,
+      accentColor: p.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -360,15 +372,36 @@ class _StudentSettingsCard extends ConsumerStatefulWidget {
 class _StudentSettingsCardState extends ConsumerState<_StudentSettingsCard> {
   late final TextEditingController _baselineController;
   String? _examDate;
+  late int _weeklyTarget;
+  double? _finalExamScore;
   bool _saving = false;
 
   @override
   void initState() {
     super.initState();
     _examDate = widget.initial.examDate;
+    _weeklyTarget = widget.initial.weeklySubmissionTarget.clamp(1, 14);
+    _finalExamScore = widget.initial.finalExamScore;
     _baselineController = TextEditingController(
       text: widget.initial.baselineReadiness.toStringAsFixed(0),
     );
+  }
+
+  @override
+  void didUpdateWidget(covariant _StudentSettingsCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initial.examDate != widget.initial.examDate ||
+        oldWidget.initial.weeklySubmissionTarget !=
+            widget.initial.weeklySubmissionTarget ||
+        oldWidget.initial.baselineReadiness !=
+            widget.initial.baselineReadiness ||
+        oldWidget.initial.finalExamScore != widget.initial.finalExamScore) {
+      _examDate = widget.initial.examDate;
+      _weeklyTarget = widget.initial.weeklySubmissionTarget.clamp(1, 14);
+      _finalExamScore = widget.initial.finalExamScore;
+      _baselineController.text =
+          widget.initial.baselineReadiness.toStringAsFixed(0);
+    }
   }
 
   @override
@@ -393,6 +426,59 @@ class _StudentSettingsCardState extends ConsumerState<_StudentSettingsCard> {
     }
   }
 
+  Future<void> _editFinalExamScore() async {
+    final scoreCtrl = TextEditingController(
+      text: _finalExamScore != null ? _finalExamScore!.toStringAsFixed(0) : '',
+    );
+    final result = await showDialog<double?>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text(AppStrings.setFinalExamButton),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              AppStrings.finalExamLockHint,
+              style: AppTextStyles.caption,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TextField(
+              controller: scoreCtrl,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: AppStrings.finalExamScoreLabel,
+                hintText: '0 - 100',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text(AppStrings.cancelButton),
+          ),
+          FilledButton(
+            onPressed: () {
+              final parsed = double.tryParse(scoreCtrl.text.trim());
+              if (parsed != null && parsed >= 0 && parsed <= 100) {
+                Navigator.of(ctx).pop(parsed);
+              }
+            },
+            child: const Text(AppStrings.confirmButton),
+          ),
+        ],
+      ),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => scoreCtrl.dispose());
+    if (result != null && mounted) {
+      setState(() => _finalExamScore = result);
+      await _save();
+    }
+  }
+
   Future<void> _save() async {
     setState(() => _saving = true);
     final baseline =
@@ -404,8 +490,9 @@ class _StudentSettingsCardState extends ConsumerState<_StudentSettingsCard> {
         .updateSettings(
           studentId: widget.studentId,
           examDate: _examDate,
-          weeklySubmissionTarget: widget.initial.weeklySubmissionTarget,
+          weeklySubmissionTarget: _weeklyTarget,
           baselineReadiness: baseline.clamp(0, 100),
+          finalExamScore: _finalExamScore,
         );
 
     if (!mounted) return;
@@ -427,8 +514,9 @@ class _StudentSettingsCardState extends ConsumerState<_StudentSettingsCard> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return GameCard(
-      accentColor: AppColors.primary,
+      accentColor: p.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -445,6 +533,44 @@ class _StudentSettingsCardState extends ConsumerState<_StudentSettingsCard> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      AppStrings.weeklyTargetLabel,
+                      style: AppTextStyles.body,
+                    ),
+                    Text(
+                      AppStrings.weeklyTargetHint,
+                      style: AppTextStyles.caption.copyWith(color: p.textMid),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Decrease target',
+                onPressed: _saving || _weeklyTarget <= 1
+                    ? null
+                    : () => setState(() => _weeklyTarget--),
+                icon: const Icon(Icons.remove_circle_outline_rounded),
+              ),
+              Text(
+                '$_weeklyTarget',
+                style: AppTextStyles.statNumber.copyWith(color: p.primary),
+              ),
+              IconButton(
+                tooltip: 'Increase target',
+                onPressed: _saving || _weeklyTarget >= 14
+                    ? null
+                    : () => setState(() => _weeklyTarget++),
+                icon: const Icon(Icons.add_circle_outline_rounded),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
           TextField(
             controller: _baselineController,
             enabled: !_saving,
@@ -454,9 +580,219 @@ class _StudentSettingsCardState extends ConsumerState<_StudentSettingsCard> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
+          if (_finalExamScore != null) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${AppStrings.finalExamScoreLabel}: '
+                    '${_finalExamScore!.toStringAsFixed(0)}%',
+                    style: AppTextStyles.caption.copyWith(
+                      color: p.xpGold,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _saving
+                      ? null
+                      : () async {
+                          setState(() => _finalExamScore = null);
+                          await _save();
+                        },
+                  child: const Text(AppStrings.clearFinalExamButton),
+                ),
+              ],
+            ),
+          ] else
+            OutlinedButton.icon(
+              onPressed: _saving ? null : _editFinalExamScore,
+              icon: const Icon(Icons.lock_outline_rounded),
+              label: const Text(AppStrings.setFinalExamButton),
+            ),
+          const SizedBox(height: AppSpacing.md),
           BigButton(
             label: AppStrings.saveSettingsButton,
             onPressed: _saving ? null : _save,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StudentAccountActionsCard extends ConsumerStatefulWidget {
+  const _StudentAccountActionsCard({
+    required this.studentId,
+    required this.studentName,
+  });
+
+  final String studentId;
+  final String studentName;
+
+  @override
+  ConsumerState<_StudentAccountActionsCard> createState() =>
+      _StudentAccountActionsCardState();
+}
+
+class _StudentAccountActionsCardState
+    extends ConsumerState<_StudentAccountActionsCard> {
+  bool _isBusy = false;
+
+  Future<void> _resetPassword() async {
+    final formKey = GlobalKey<FormState>();
+    final pwdCtrl = TextEditingController();
+    var obscure = true;
+
+    final newPassword = await showDialog<String>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text(AppStrings.resetPasswordTitle),
+          content: Form(
+            key: formKey,
+            child: TextFormField(
+              controller: pwdCtrl,
+              obscureText: obscure,
+              decoration: InputDecoration(
+                labelText: AppStrings.passwordLabel,
+                hintText: AppStrings.passwordHint,
+                suffixIcon: IconButton(
+                  tooltip: obscure
+                      ? AppStrings.showPasswordTooltip
+                      : AppStrings.hidePasswordTooltip,
+                  onPressed: () => setDialogState(() => obscure = !obscure),
+                  icon: Icon(
+                    obscure
+                        ? Icons.visibility_rounded
+                        : Icons.visibility_off_rounded,
+                  ),
+                ),
+              ),
+              validator: (v) {
+                if ((v ?? '').length < 8) {
+                  return AppStrings.passwordTooShortError;
+                }
+                return null;
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text(AppStrings.cancelButton),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (formKey.currentState?.validate() ?? false) {
+                  Navigator.of(ctx).pop(pwdCtrl.text);
+                }
+              },
+              child: const Text(AppStrings.confirmButton),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => pwdCtrl.dispose());
+    if (newPassword == null || !mounted) return;
+
+    setState(() => _isBusy = true);
+    final res = await ref
+        .read(mentorStudentsProvider.notifier)
+        .resetPassword(
+          studentId: widget.studentId,
+          newPassword: newPassword,
+        );
+    if (!mounted) return;
+    setState(() => _isBusy = false);
+
+    switch (res) {
+      case Success():
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text(AppStrings.resetPasswordSuccess)),
+        );
+      case Failure(:final message):
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  Future<void> _deleteStudent() async {
+    final p = context.palette;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text(AppStrings.deleteStudentTitle),
+        content: Text(
+          '${widget.studentName}: ${AppStrings.deleteStudentWarning}',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text(AppStrings.cancelButton),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(
+              AppStrings.deleteButton,
+              style: TextStyle(color: p.danger),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isBusy = true);
+    final res = await ref
+        .read(mentorStudentsProvider.notifier)
+        .deleteStudent(widget.studentId);
+    if (!mounted) return;
+
+    switch (res) {
+      case Success():
+        ref.invalidate(mentorDashboardProvider);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text(AppStrings.deleteStudentSuccess)),
+        );
+        context.pop();
+      case Failure(:final message):
+        setState(() => _isBusy = false);
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return GameCard(
+      accentColor: p.danger,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            AppStrings.studentAccountTitle,
+            style: AppTextStyles.subtitle,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          OutlinedButton.icon(
+            onPressed: _isBusy ? null : _resetPassword,
+            icon: const Icon(Icons.lock_reset_rounded),
+            label: const Text(AppStrings.resetPasswordButton),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton.icon(
+            onPressed: _isBusy ? null : _deleteStudent,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: p.danger,
+              side: BorderSide(color: p.danger),
+            ),
+            icon: const Icon(Icons.delete_forever_rounded),
+            label: const Text(AppStrings.deleteStudentButton),
           ),
         ],
       ),

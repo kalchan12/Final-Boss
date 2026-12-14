@@ -3,6 +3,7 @@ import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/arena/presentation/arena_providers.dart';
 import 'package:final_boss/features/mentor/data/mentor_settings_repository.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_student_providers.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
@@ -26,21 +27,32 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
   final _prizeController = TextEditingController();
   bool _isSaving = false;
   bool _doubleXpEnabled = false;
+  String? _currentPrizeTitle;
+  String? _currentWinnerNickname;
 
   @override
   void initState() {
     super.initState();
-    Future.microtask(_loadDoubleXp);
+    Future.microtask(_loadInitialSettings);
   }
 
-  Future<void> _loadDoubleXp() async {
-    final res = await ref
-        .read(mentorSettingsRepositoryProvider)
-        .fetchDoubleXpEnabled();
+  Future<void> _loadInitialSettings() async {
+    final repo = ref.read(mentorSettingsRepositoryProvider);
+    final doubleXpRes = await repo.fetchDoubleXpEnabled();
+    final prizeRes = await repo.fetchWeeklyPrizeStatus();
     if (!mounted) return;
-    if (res case Success(:final data)) {
-      setState(() => _doubleXpEnabled = data);
-    }
+    setState(() {
+      if (doubleXpRes case Success(:final data)) {
+        _doubleXpEnabled = data;
+      }
+      if (prizeRes case Success(:final data)) {
+        _currentPrizeTitle = data.title;
+        _currentWinnerNickname = data.winnerNickname;
+        if (data.title != null && _prizeController.text.isEmpty) {
+          _prizeController.text = data.title!;
+        }
+      }
+    });
   }
 
   Future<void> _toggleDoubleXp(bool value) async {
@@ -80,6 +92,8 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
 
     switch (res) {
       case Success():
+        setState(() => _currentPrizeTitle = title);
+        ref.invalidate(arenaLeaderboardProvider);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text(AppStrings.prizeSavedMessage)),
         );
@@ -90,6 +104,25 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
   }
 
   Future<void> _awardWinner(String studentId, String nickname) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text(AppStrings.confirmWinnerTitle),
+        content: Text('${AppStrings.confirmWinnerBodyPrefix}$nickname?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text(AppStrings.cancelButton),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text(AppStrings.confirmButton),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
     setState(() => _isSaving = true);
     final res = await ref
         .read(mentorSettingsRepositoryProvider)
@@ -99,6 +132,8 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
 
     switch (res) {
       case Success():
+        setState(() => _currentWinnerNickname = nickname);
+        ref.invalidate(arenaLeaderboardProvider);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Winner announced: @$nickname!')),
         );
@@ -110,55 +145,73 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final studentsAsync = ref.watch(mentorStudentsProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.mentorSettingsTitle)),
       body: ResponsiveCenter(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          children: [
-            GameCard(
-              accentColor: AppColors.xpGold,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text(
-                    AppStrings.weeklyPrizeTitle,
-                    style: AppTextStyles.title,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextField(
-                    controller: _prizeController,
-                    enabled: !_isSaving,
-                    decoration: const InputDecoration(
-                      labelText: AppStrings.prizeTitleLabel,
-                      hintText: AppStrings.prizeTitleHint,
+        child: RefreshIndicator(
+          onRefresh: _loadInitialSettings,
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            children: [
+              GameCard(
+                accentColor: p.xpGold,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      AppStrings.weeklyPrizeTitle,
+                      style: AppTextStyles.title,
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  BigButton(
-                    label: AppStrings.savePrizeButton,
-                    icon: Icons.card_giftcard_rounded,
-                    onPressed: _isSaving ? null : _savePrize,
-                  ),
-                ],
+                    if (_currentPrizeTitle != null &&
+                        _currentPrizeTitle!.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        '${AppStrings.currentPrizeLabel}: $_currentPrizeTitle',
+                        style: AppTextStyles.caption.copyWith(color: p.xpGold),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.md),
+                    TextField(
+                      controller: _prizeController,
+                      enabled: !_isSaving,
+                      decoration: const InputDecoration(
+                        labelText: AppStrings.prizeTitleLabel,
+                        hintText: AppStrings.prizeTitleHint,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    BigButton(
+                      label: AppStrings.savePrizeButton,
+                      icon: Icons.card_giftcard_rounded,
+                      onPressed: _isSaving ? null : _savePrize,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            GameCard(
-              accentColor: AppColors.success,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    AppStrings.announceWinnerTitle,
-                    style: AppTextStyles.title,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.lg),
+              GameCard(
+                accentColor: p.success,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      AppStrings.announceWinnerTitle,
+                      style: AppTextStyles.title,
+                    ),
+                    if (_currentWinnerNickname != null) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        '${AppStrings.currentWinnerLabel}: @$_currentWinnerNickname',
+                        style: AppTextStyles.caption.copyWith(color: p.success),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.sm),
                   studentsAsync.when(
                     loading: () =>
-                        const LinearProgressIndicator(color: AppColors.primary),
+                        LinearProgressIndicator(color: p.primary),
                     error: (_, _) => const Text(
                       AppStrings.loadStudentsError,
                       style: AppTextStyles.caption,
@@ -176,10 +229,10 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
                         children: [
                           for (final s in students)
                             ActionChip(
-                              avatar: const Icon(
+                              avatar: Icon(
                                 Icons.emoji_events_rounded,
                                 size: 16,
-                                color: AppColors.xpGold,
+                                color: p.xpGold,
                               ),
                               label: Text('${s.displayName} (@${s.nickname})'),
                               onPressed: _isSaving
@@ -195,7 +248,7 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
             GameCard(
-              accentColor: AppColors.primary,
+              accentColor: p.primary,
               child: SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
                 value: _doubleXpEnabled,
@@ -208,7 +261,7 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
                   AppStrings.doubleXpSubtitle,
                   style: AppTextStyles.caption,
                 ),
-                activeTrackColor: AppColors.xpGold,
+                activeTrackColor: p.xpGold,
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -226,6 +279,7 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
               label: const Text(AppStrings.manageQuestionsButton),
             ),
           ],
+        ),
         ),
       ),
     );

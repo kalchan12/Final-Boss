@@ -49,6 +49,29 @@ class MentorStudentsController extends AsyncNotifier<List<StudentSummary>> {
     }
     return result;
   }
+
+  Future<Result<void>> resetPassword({
+    required String studentId,
+    required String newPassword,
+  }) async {
+    final repo = ref.read(mentorStudentRepositoryProvider);
+    return repo.resetStudentPassword(
+      studentId: studentId,
+      newPassword: newPassword,
+    );
+  }
+
+  Future<Result<void>> deleteStudent(String studentId) async {
+    final repo = ref.read(mentorStudentRepositoryProvider);
+    final result = await repo.deleteStudent(studentId);
+    if (!ref.mounted) return result;
+
+    if (result is Success<void>) {
+      final current = state.asData?.value ?? const <StudentSummary>[];
+      state = AsyncData(current.where((s) => s.id != studentId).toList());
+    }
+    return result;
+  }
 }
 
 final mentorStudentsProvider =

@@ -69,6 +69,10 @@ class _FakeSettingsRepo implements MentorSettingsRepository {
   bool doubleXp = false;
 
   @override
+  Future<Result<WeeklyPrizeStatus>> fetchWeeklyPrizeStatus() async =>
+      Success(WeeklyPrizeStatus(title: savedPrize));
+
+  @override
   Future<Result<void>> awardWeeklyPrize(String winnerId) async {
     awardedWinnerId = winnerId;
     return const Success(null);
@@ -106,6 +110,16 @@ class _FakeStudentsRepo implements MentorStudentRepository {
       timezone: 'Africa/Addis_Ababa',
     ),
   ]);
+
+  @override
+  Future<Result<void>> resetStudentPassword({
+    required String studentId,
+    required String newPassword,
+  }) async => const Success(null);
+
+  @override
+  Future<Result<void>> deleteStudent(String studentId) async =>
+      const Success(null);
 }
 
 void main() {
@@ -171,6 +185,9 @@ void main() {
     expect(settingsRepo.savedPrize, 'Physics Guidebook');
 
     await tester.tap(find.text('Sara T. (@AceSara)'));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.confirmWinnerTitle), findsOneWidget);
+    await tester.tap(find.text(AppStrings.confirmButton));
     await tester.pumpAndSettle();
     expect(settingsRepo.awardedWinnerId, 'stu-2');
 

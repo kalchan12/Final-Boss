@@ -477,4 +477,40 @@ class AppStrings {
       'Offline Preview Mode — tap a role or sign in with any email.';
   static const String demoStudentButton = 'Preview Student';
   static const String demoMentorButton = 'Preview Mentor';
+
+  // Phase 8 — Mentor student controls, prize status & UX polish
+  static const String weeklyTargetLabel = 'Weekly worksheet target';
+  static const String weeklyTargetHint = 'Approved proofs/week';
+  static const String finalExamScoreLabel = 'Final Exam Score (%)';
+  static const String finalExamLockHint =
+      'Set after the final exam to lock Quest Score as the final record.';
+  static const String setFinalExamButton = 'Record Final Exam Score';
+  static const String clearFinalExamButton = 'Unlock Final Score';
+  static const String studentAccountTitle = 'Account & Privacy';
+  static const String resetPasswordButton = 'Reset Password';
+  static const String resetPasswordTitle = 'Reset Student Password';
+  static const String resetPasswordSuccess = 'Student password updated.';
+  static const String resetPasswordError =
+      'Could not reset password right now.';
+  static const String deleteStudentButton = 'Delete Student Data';
+  static const String deleteStudentTitle = 'Delete student permanently?';
+  static const String deleteStudentWarning =
+      'This deletes the student account, study plan, XP, and all uploaded worksheet photos.';
+  static const String deleteStudentSuccess = 'Student deleted.';
+  static const String deleteStudentError =
+      'Could not delete student right now.';
+  static const String confirmWinnerTitle = 'Announce weekly winner?';
+  static const String confirmWinnerBodyPrefix = 'Award this week\'s prize to @';
+  static const String confirmButton = 'Confirm';
+  static const String currentPrizeLabel = 'Current prize';
+  static const String currentWinnerLabel = 'Winner announced';
+  static const String deleteBlockConfirmTitle = 'Delete study block?';
+  static const String deleteBlockConfirmBody =
+      'This removes the scheduled block from the study plan.';
+  static const String leaveSessionTitle = 'Leave study session?';
+  static const String leaveSessionBody =
+      'Your timer keeps running on the server until you come back or finish.';
+  static const String stayButton = 'Stay';
+  static const String leaveButton = 'Leave';
+  static const String refreshTooltip = 'Refresh';
 }

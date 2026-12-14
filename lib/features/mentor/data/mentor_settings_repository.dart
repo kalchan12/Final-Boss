@@ -7,8 +7,31 @@ import 'package:final_boss/core/utils/result.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+/// Snapshot of the mentor's current week prize and optional winner.
+class WeeklyPrizeStatus {
+  const WeeklyPrizeStatus({
+    this.title,
+    this.winnerId,
+    this.winnerNickname,
+  });
+
+  final String? title;
+  final String? winnerId;
+  final String? winnerNickname;
+
+  factory WeeklyPrizeStatus.fromJson(Map<String, dynamic> json) {
+    return WeeklyPrizeStatus(
+      title: json['title'] as String?,
+      winnerId: json['winner_id'] as String?,
+      winnerNickname: json['winner_nickname'] as String?,
+    );
+  }
+}
+
 /// Contract for mentor settings actions (weekly prizes, etc.).
 abstract class MentorSettingsRepository {
+  Future<Result<WeeklyPrizeStatus>> fetchWeeklyPrizeStatus();
+
   Future<Result<void>> setWeeklyPrize(String title);
 
   Future<Result<void>> awardWeeklyPrize(String winnerId);
@@ -22,6 +45,21 @@ class SupabaseMentorSettingsRepository implements MentorSettingsRepository {
   SupabaseMentorSettingsRepository(this._client);
 
   final SupabaseClient _client;
+
+  @override
+  Future<Result<WeeklyPrizeStatus>> fetchWeeklyPrizeStatus() async {
+    try {
+      final raw = await _client.rpc<Map<String, dynamic>>(
+        'get_weekly_prize_status',
+      );
+      return Success(WeeklyPrizeStatus.fromJson(raw));
+    } catch (error) {
+      if (error is SocketException) {
+        return const Failure(AppStrings.networkOfflineError);
+      }
+      return const Success(WeeklyPrizeStatus());
+    }
+  }
 
   @override
   Future<Result<void>> setWeeklyPrize(String title) async {
@@ -97,14 +135,27 @@ class UnconfiguredMentorSettingsRepository implements MentorSettingsRepository {
   const UnconfiguredMentorSettingsRepository();
 
   @override
+  Future<Result<WeeklyPrizeStatus>> fetchWeeklyPrizeStatus() async {
+    final store = DemoStore.instance;
+    return Success(
+      WeeklyPrizeStatus(
+        title: store.weeklyPrizeTitle,
+        winnerNickname: store.weeklyPrizeWinnerNickname,
+      ),
+    );
+  }
+
+  @override
   Future<Result<void>> setWeeklyPrize(String title) async {
     DemoStore.instance.weeklyPrizeTitle = title.trim();
     return const Success(null);
   }
 
   @override
-  Future<Result<void>> awardWeeklyPrize(String winnerId) async =>
-      const Success(null);
+  Future<Result<void>> awardWeeklyPrize(String winnerId) async {
+    DemoStore.instance.awardDemoPrize(winnerId);
+    return const Success(null);
+  }
 
   @override
   Future<Result<bool>> fetchDoubleXpEnabled() async =>

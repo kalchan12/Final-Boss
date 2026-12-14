@@ -61,6 +61,16 @@ class _EmptyStudentsRepo implements MentorStudentRepository {
   @override
   Future<Result<List<StudentSummary>>> fetchStudents() async =>
       const Success([]);
+
+  @override
+  Future<Result<void>> resetStudentPassword({
+    required String studentId,
+    required String newPassword,
+  }) async => const Success(null);
+
+  @override
+  Future<Result<void>> deleteStudent(String studentId) async =>
+      const Success(null);
 }
 
 class _FakeSubjectRepository implements SubjectRepository {

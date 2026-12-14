@@ -134,6 +134,16 @@ class _FakeStudentsRepo implements MentorStudentRepository {
   Future<Result<StudentSummary>> createStudent(
     CreateStudentInput input,
   ) async => throw UnimplementedError();
+
+  @override
+  Future<Result<void>> resetStudentPassword({
+    required String studentId,
+    required String newPassword,
+  }) async => const Success(null);
+
+  @override
+  Future<Result<void>> deleteStudent(String studentId) async =>
+      const Success(null);
 }
 
 class _FakeSubjectsRepo implements SubjectRepository {
