@@ -54,7 +54,8 @@ class DemoStore {
   int freezes = 2;
   bool chestOpened = false;
   bool doubleXpEnabled = false;
-  String weeklyPrizeTitle = 'Pizza & Study Break';
+  String weeklyPrizeTitle = 'Weekly Cash Prize';
+  int weeklyPrizeAmountEtb = 200;
   String? weeklyPrizeWinnerNickname;
   int weeklyTarget = 3;
   int weeklyApproved = 2;
@@ -376,6 +377,14 @@ class DemoStore {
       doubleXpActive: doubleXpEnabled,
       weeklySubmissionTarget: weeklyTarget,
       weeklyApprovedSubmissions: weeklyApproved,
+      weeklyPrize: WeeklyPrize(
+        title: weeklyPrizeTitle,
+        rewardAmountEtb: weeklyPrizeAmountEtb,
+        weekEnd: DateHelpers.toIsoDate(
+          DateHelpers.mondayOfWeek(today).add(const Duration(days: 6)),
+        ),
+        winnerNickname: weeklyPrizeWinnerNickname,
+      ),
       todayBlocks: todayBlocksList,
       dailyQuests: [
         DailyQuest(
@@ -646,6 +655,7 @@ class DemoStore {
       ),
       prize: WeeklyPrize(
         title: weeklyPrizeTitle,
+        rewardAmountEtb: weeklyPrizeAmountEtb,
         winnerNickname: weeklyPrizeWinnerNickname,
       ),
     );

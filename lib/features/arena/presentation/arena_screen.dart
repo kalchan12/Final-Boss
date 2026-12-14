@@ -10,6 +10,7 @@ import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/rivalry_card.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
+import 'package:final_boss/shared/widgets/weekly_prize_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -92,7 +93,7 @@ class ArenaScreen extends ConsumerWidget {
 
                 final leftChildren = <Widget>[
                   if (data.prize != null) ...[
-                    _WeeklyPrizeBanner(
+                    WeeklyPrizeCard(
                       prize: data.prize!,
                       weekEnd: data.weekEnd,
                     ),
@@ -122,56 +123,6 @@ class ArenaScreen extends ConsumerWidget {
                   ),
                 );
               },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _WeeklyPrizeBanner extends StatelessWidget {
-  const _WeeklyPrizeBanner({required this.prize, this.weekEnd});
-
-  final WeeklyPrize prize;
-  final String? weekEnd;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final hasWinner = prize.winnerNickname != null;
-    final accent = hasWinner ? p.success : p.xpGold;
-
-    return GameCard(
-      accentColor: accent,
-      hero: true,
-      child: Row(
-        children: [
-          AppIconBadge(
-            icon: hasWinner
-                ? Icons.celebration_rounded
-                : Icons.card_giftcard_rounded,
-            color: accent,
-            size: 46,
-            iconSize: 22,
-            filled: !hasWinner,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  hasWinner
-                      ? '${AppStrings.winnerAnnouncedPrefix} @${prize.winnerNickname}'
-                      : '${AppStrings.winnerBannerPrefix} ${prize.title}',
-                  style: AppTextStyles.subtitle,
-                ),
-                if (hasWinner)
-                  Text('Prize: ${prize.title}', style: AppTextStyles.caption)
-                else if (weekEnd != null)
-                  Text('Ends $weekEnd', style: AppTextStyles.caption),
-              ],
             ),
           ),
         ],

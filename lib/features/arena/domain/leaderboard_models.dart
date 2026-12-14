@@ -52,28 +52,46 @@ class LeaderboardEntry {
   }
 }
 
-/// Weekly prize info shown on the Arena leaderboard.
+/// Weekly prize info shown on Home and the Arena leaderboard.
 class WeeklyPrize {
   const WeeklyPrize({
     required this.title,
+    this.rewardAmountEtb = 0,
     this.weekStart,
+    this.weekEnd,
     this.winnerNickname,
     this.awardedAt,
   });
 
   final String title;
+  final int rewardAmountEtb;
   final String? weekStart;
+  final String? weekEnd;
   final String? winnerNickname;
   final String? awardedAt;
 
+  bool get hasMoney => rewardAmountEtb > 0;
+  String get formattedMoney => '$rewardAmountEtb Birr';
+
   factory WeeklyPrize.fromJson(Map<String, dynamic> json) {
     return WeeklyPrize(
-      title: json['title'] as String,
+      title: (json['title'] as String?) ?? 'Weekly Prize',
+      rewardAmountEtb: (json['reward_amount_etb'] as num?)?.toInt() ?? 0,
       weekStart: json['week_start'] as String?,
+      weekEnd: json['week_end'] as String?,
       winnerNickname: json['winner_nickname'] as String?,
       awardedAt: json['awarded_at'] as String?,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'title': title,
+    'reward_amount_etb': rewardAmountEtb,
+    'week_start': weekStart,
+    'week_end': weekEnd,
+    'winner_nickname': winnerNickname,
+    'awarded_at': awardedAt,
+  };
 }
 
 /// Leaderboard payload returned by `get_leaderboard(period)`.

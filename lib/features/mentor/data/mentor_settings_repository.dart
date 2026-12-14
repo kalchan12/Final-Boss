@@ -11,17 +11,20 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class WeeklyPrizeStatus {
   const WeeklyPrizeStatus({
     this.title,
+    this.rewardAmountEtb = 0,
     this.winnerId,
     this.winnerNickname,
   });
 
   final String? title;
+  final int rewardAmountEtb;
   final String? winnerId;
   final String? winnerNickname;
 
   factory WeeklyPrizeStatus.fromJson(Map<String, dynamic> json) {
     return WeeklyPrizeStatus(
       title: json['title'] as String?,
+      rewardAmountEtb: (json['reward_amount_etb'] as num?)?.toInt() ?? 0,
       winnerId: json['winner_id'] as String?,
       winnerNickname: json['winner_nickname'] as String?,
     );
@@ -32,7 +35,10 @@ class WeeklyPrizeStatus {
 abstract class MentorSettingsRepository {
   Future<Result<WeeklyPrizeStatus>> fetchWeeklyPrizeStatus();
 
-  Future<Result<void>> setWeeklyPrize(String title);
+  Future<Result<void>> setWeeklyPrize(
+    String title, {
+    int rewardAmountEtb = 0,
+  });
 
   Future<Result<void>> awardWeeklyPrize(String winnerId);
 
@@ -62,11 +68,17 @@ class SupabaseMentorSettingsRepository implements MentorSettingsRepository {
   }
 
   @override
-  Future<Result<void>> setWeeklyPrize(String title) async {
+  Future<Result<void>> setWeeklyPrize(
+    String title, {
+    int rewardAmountEtb = 0,
+  }) async {
     try {
       await _client.rpc<Map<String, dynamic>>(
         'set_weekly_prize',
-        params: {'p_title': title.trim()},
+        params: {
+          'p_title': title.trim(),
+          'p_reward_amount_etb': rewardAmountEtb < 0 ? 0 : rewardAmountEtb,
+        },
       );
       return const Success(null);
     } catch (error) {
@@ -140,14 +152,20 @@ class UnconfiguredMentorSettingsRepository implements MentorSettingsRepository {
     return Success(
       WeeklyPrizeStatus(
         title: store.weeklyPrizeTitle,
+        rewardAmountEtb: store.weeklyPrizeAmountEtb,
         winnerNickname: store.weeklyPrizeWinnerNickname,
       ),
     );
   }
 
   @override
-  Future<Result<void>> setWeeklyPrize(String title) async {
+  Future<Result<void>> setWeeklyPrize(
+    String title, {
+    int rewardAmountEtb = 0,
+  }) async {
     DemoStore.instance.weeklyPrizeTitle = title.trim();
+    DemoStore.instance.weeklyPrizeAmountEtb =
+        rewardAmountEtb < 0 ? 0 : rewardAmountEtb;
     return const Success(null);
   }
 

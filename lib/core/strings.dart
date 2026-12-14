@@ -296,9 +296,14 @@ class AppStrings {
 
   // Weekly Prizes & Mentor Settings (Phase 2)
   static const String mentorSettingsTitle = 'Mentor Settings';
-  static const String weeklyPrizeTitle = 'This Week\'s Prize';
+  static const String weeklyPrizeTitle = 'This Week\'s Cash Prize';
   static const String prizeTitleLabel = 'Prize title';
-  static const String prizeTitleHint = 'e.g. Weekend Treat or Book';
+  static const String prizeTitleHint = 'e.g. Weekly Cash Prize';
+  static const String prizeMoneyLabel = 'Cash reward (Birr)';
+  static const String prizeMoneyHint = 'e.g. 200';
+  static const String prizeMoneyQuickPick = 'Quick cash pot';
+  static const String weeklyWinnerTakesLabel = 'Weekly #1 takes home';
+  static const String viewArenaButton = 'Arena';
   static const String savePrizeButton = 'Save Weekly Prize';
   static const String prizeSavedMessage = 'Weekly prize saved!';
   static const String announceWinnerTitle = 'Announce Weekly Winner';

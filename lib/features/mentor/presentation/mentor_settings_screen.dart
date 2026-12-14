@@ -26,9 +26,11 @@ class MentorSettingsScreen extends ConsumerStatefulWidget {
 
 class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
   final _prizeController = TextEditingController();
+  final _amountController = TextEditingController();
   bool _isSaving = false;
   bool _doubleXpEnabled = false;
   String? _currentPrizeTitle;
+  int _currentPrizeAmountEtb = 0;
   String? _currentWinnerNickname;
 
   @override
@@ -39,8 +41,12 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
 
   Future<void> _loadInitialSettings() async {
     final repo = ref.read(mentorSettingsRepositoryProvider);
-    final doubleXpRes = await repo.fetchDoubleXpEnabled();
-    final prizeRes = await repo.fetchWeeklyPrizeStatus();
+    final results = await Future.wait<Object?>([
+      repo.fetchDoubleXpEnabled(),
+      repo.fetchWeeklyPrizeStatus(),
+    ]);
+    final doubleXpRes = results[0]! as Result<bool>;
+    final prizeRes = results[1]! as Result<WeeklyPrizeStatus>;
     if (!mounted) return;
     setState(() {
       if (doubleXpRes case Success(:final data)) {
@@ -48,9 +54,13 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
       }
       if (prizeRes case Success(:final data)) {
         _currentPrizeTitle = data.title;
+        _currentPrizeAmountEtb = data.rewardAmountEtb;
         _currentWinnerNickname = data.winnerNickname;
         if (data.title != null && _prizeController.text.isEmpty) {
           _prizeController.text = data.title!;
+        }
+        if (data.rewardAmountEtb > 0 && _amountController.text.isEmpty) {
+          _amountController.text = '${data.rewardAmountEtb}';
         }
       }
     });
@@ -77,23 +87,28 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
   @override
   void dispose() {
     _prizeController.dispose();
+    _amountController.dispose();
     super.dispose();
   }
 
   Future<void> _savePrize() async {
     final title = _prizeController.text.trim();
     if (title.length < 2) return;
+    final amountEtb = int.tryParse(_amountController.text.trim()) ?? 0;
 
     setState(() => _isSaving = true);
     final res = await ref
         .read(mentorSettingsRepositoryProvider)
-        .setWeeklyPrize(title);
+        .setWeeklyPrize(title, rewardAmountEtb: amountEtb < 0 ? 0 : amountEtb);
     if (!mounted) return;
     setState(() => _isSaving = false);
 
     switch (res) {
       case Success():
-        setState(() => _currentPrizeTitle = title);
+        setState(() {
+          _currentPrizeTitle = title;
+          _currentPrizeAmountEtb = amountEtb < 0 ? 0 : amountEtb;
+        });
         ref.invalidate(arenaLeaderboardProvider);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text(AppStrings.prizeSavedMessage)),
@@ -164,14 +179,22 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
                   children: [
                     SectionHeader(
                       title: AppStrings.weeklyPrizeTitle,
-                      icon: Icons.card_giftcard_rounded,
+                      icon: Icons.payments_rounded,
                       accent: p.xpGold,
+                      trailing: _currentPrizeAmountEtb > 0
+                          ? StatusPill(
+                              label: '$_currentPrizeAmountEtb Birr',
+                              color: p.xpGold,
+                              solid: true,
+                            )
+                          : null,
                     ),
                     if (_currentPrizeTitle != null &&
                         _currentPrizeTitle!.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        '${AppStrings.currentPrizeLabel}: $_currentPrizeTitle',
+                        '${AppStrings.currentPrizeLabel}: $_currentPrizeTitle'
+                        '${_currentPrizeAmountEtb > 0 ? ' ($_currentPrizeAmountEtb Birr)' : ''}',
                         style: AppTextStyles.caption.copyWith(color: p.xpGold),
                       ),
                     ],
@@ -185,9 +208,44 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
+                    TextField(
+                      controller: _amountController,
+                      enabled: !_isSaving,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: AppStrings.prizeMoneyLabel,
+                        hintText: AppStrings.prizeMoneyHint,
+                        prefixIcon: Icon(Icons.payments_rounded),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        for (final preset in const [100, 200, 500, 1000])
+                          ActionChip(
+                            label: Text('$preset Birr'),
+                            onPressed: _isSaving
+                                ? null
+                                : () {
+                                    setState(() {
+                                      _amountController.text = '$preset';
+                                      if (_prizeController.text
+                                          .trim()
+                                          .isEmpty) {
+                                        _prizeController.text =
+                                            'Weekly Cash Prize';
+                                      }
+                                    });
+                                  },
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
                     BigButton(
                       label: AppStrings.savePrizeButton,
-                      icon: Icons.card_giftcard_rounded,
+                      icon: Icons.payments_rounded,
                       onPressed: _isSaving ? null : _savePrize,
                     ),
                   ],

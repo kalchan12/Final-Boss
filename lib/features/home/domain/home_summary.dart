@@ -1,5 +1,6 @@
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/utils/date_helpers.dart';
+import 'package:final_boss/features/arena/domain/leaderboard_models.dart';
 import 'package:final_boss/features/quests/domain/daily_quest.dart';
 import 'package:final_boss/features/subjects/domain/subject.dart';
 import 'package:flutter/material.dart';
@@ -128,6 +129,7 @@ class HomeSummary {
     this.chestOpened = false,
     this.weeklySubmissionTarget = 3,
     this.weeklyApprovedSubmissions = 0,
+    this.weeklyPrize,
   });
 
   final String nickname;
@@ -151,6 +153,7 @@ class HomeSummary {
   final bool chestOpened;
   final int weeklySubmissionTarget;
   final int weeklyApprovedSubmissions;
+  final WeeklyPrize? weeklyPrize;
 
   bool get sprintActive =>
       isFinalSprint || (daysUntilExam != null && daysUntilExam! <= 14);
@@ -161,6 +164,7 @@ class HomeSummary {
     final rawQuests = (json['daily_quests'] as List<dynamic>? ?? const [])
         .cast<Map<String, dynamic>>();
     final rawSync = json['streak_sync'];
+    final rawPrize = json['weekly_prize'];
 
     return HomeSummary(
       nickname: (json['nickname'] as String?) ?? 'Player',
@@ -188,6 +192,9 @@ class HomeSummary {
           (json['weekly_submission_target'] as num?)?.toInt() ?? 3,
       weeklyApprovedSubmissions:
           (json['weekly_approved_submissions'] as num?)?.toInt() ?? 0,
+      weeklyPrize: rawPrize is Map<String, dynamic>
+          ? WeeklyPrize.fromJson(rawPrize)
+          : null,
     );
   }
 
@@ -213,5 +220,6 @@ class HomeSummary {
     'chest_opened': chestOpened,
     'weekly_submission_target': weeklySubmissionTarget,
     'weekly_approved_submissions': weeklyApprovedSubmissions,
+    'weekly_prize': weeklyPrize?.toJson(),
   };
 }
