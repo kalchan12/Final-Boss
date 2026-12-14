@@ -411,6 +411,7 @@ class _PlanBlockCard extends StatelessWidget {
 
     return GameCard(
       accentColor: accent,
+      style: isPast ? GameCardStyle.tonal : GameCardStyle.action,
       accentPlacement: GameCardAccent.leftBar,
       child: Row(
         children: [

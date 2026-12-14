@@ -167,9 +167,10 @@ class _OverviewStudentCard extends StatelessWidget {
 
     return GameCard(
       accentColor: accent,
+      style: hasPending ? GameCardStyle.action : GameCardStyle.tonal,
       accentPlacement: hasPending
           ? GameCardAccent.leftBar
-          : GameCardAccent.topGlow,
+          : GameCardAccent.none,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

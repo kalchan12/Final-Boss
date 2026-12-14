@@ -170,6 +170,7 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
             children: [
               GameCard(
                 accentColor: p.info,
+                style: GameCardStyle.tonal,
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.md,
                   vertical: AppSpacing.sm,
@@ -208,7 +209,7 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
               ],
               GameCard(
                 accentColor: p.primary,
-                hero: true,
+                style: GameCardStyle.action,
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -478,8 +479,15 @@ class _SubmissionHistoryCard extends StatelessWidget {
       ),
     };
 
+    final style = switch (submission.status) {
+      SubmissionStatus.approved => GameCardStyle.tonal,
+      SubmissionStatus.rejected => GameCardStyle.action,
+      SubmissionStatus.pending => GameCardStyle.standard,
+    };
+
     return GameCard(
       accentColor: color,
+      style: style,
       accentPlacement: GameCardAccent.leftBar,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

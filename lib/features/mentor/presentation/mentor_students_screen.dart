@@ -222,7 +222,7 @@ class _StudentRowCard extends StatelessWidget {
     final p = context.palette;
     return GameCard(
       accentColor: p.primary,
-      accentPlacement: GameCardAccent.leftBar,
+      style: GameCardStyle.tonal,
       onTap: onTap,
       child: Row(
         children: [

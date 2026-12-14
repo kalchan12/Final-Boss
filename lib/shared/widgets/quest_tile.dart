@@ -38,8 +38,12 @@ class QuestTile extends StatelessWidget {
 
     return GameCard(
       accentColor: accent,
+      style: quest.completed ? GameCardStyle.tonal : GameCardStyle.standard,
       accentPlacement: GameCardAccent.leftBar,
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
       child: Row(
         children: [
           AppIconBadge(

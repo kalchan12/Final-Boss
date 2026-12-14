@@ -159,6 +159,7 @@ class MentorStudentDetailScreen extends ConsumerWidget {
                       for (final m in mocks) ...[
                         GameCard(
                           accentColor: p.info,
+                          style: GameCardStyle.tonal,
                           child: Row(
                             children: [
                               Expanded(
@@ -325,6 +326,7 @@ class _UpcomingScheduleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GameCard(
+      style: GameCardStyle.tonal,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

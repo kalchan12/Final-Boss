@@ -28,7 +28,9 @@ class MysteryChestCard extends StatelessWidget {
 
     return GameCard(
       accentColor: accent,
-      hero: isReady,
+      style: isReady
+          ? GameCardStyle.spotlight
+          : (opened ? GameCardStyle.tonal : GameCardStyle.standard),
       child: Row(
         children: [
           AppIconBadge(
