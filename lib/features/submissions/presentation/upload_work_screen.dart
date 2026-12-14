@@ -147,6 +147,7 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final submissionsAsync = ref.watch(mySubmissionsProvider);
     final queuedItems =
         ref.watch(uploadQueueProvider).asData?.value ??
@@ -156,23 +157,27 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
       appBar: AppBar(title: const Text(AppStrings.uploadTitle)),
       body: SafeArea(
         child: ResponsiveCenter(
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+          child: RefreshIndicator(
+            onRefresh: () =>
+                ref.read(mySubmissionsProvider.notifier).refresh(),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
               GameCard(
-                accentColor: AppColors.info,
+                accentColor: p.info,
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.privacy_tip_outlined,
-                      color: AppColors.info,
+                      color: p.info,
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Text(
                         AppStrings.uploadPrivacyNote,
                         style: AppTextStyles.caption.copyWith(
-                          color: AppColors.info,
+                          color: p.info,
                         ),
                       ),
                     ),
@@ -182,18 +187,18 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
               const SizedBox(height: AppSpacing.lg),
               if (_errorMessage != null) ...[
                 GameCard(
-                  accentColor: AppColors.danger,
+                  accentColor: p.danger,
                   child: Text(
                     _errorMessage!,
                     style: AppTextStyles.caption.copyWith(
-                      color: AppColors.danger,
+                      color: p.danger,
                     ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
               ],
               GameCard(
-                accentColor: AppColors.primary,
+                accentColor: p.primary,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -294,12 +299,12 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 for (final item in queuedItems) ...[
                   GameCard(
-                    accentColor: AppColors.flame,
+                    accentColor: p.flame,
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.cloud_off_rounded,
-                          color: AppColors.flame,
+                          color: p.flame,
                         ),
                         const SizedBox(width: AppSpacing.md),
                         Expanded(
@@ -357,11 +362,11 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
                 ),
                 data: (items) {
                   if (items.isEmpty) {
-                    return const EmptyState(
+                    return EmptyState(
                       icon: Icons.photo_library_rounded,
                       title: AppStrings.recentSubmissionsTitle,
                       subtitle: AppStrings.noSubmissionsYet,
-                      accentColor: AppColors.info,
+                      accentColor: p.info,
                     );
                   }
 
@@ -373,6 +378,7 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
                           onTryAgain: () {
                             setState(() {
                               _selectedSubjectId = item.subjectId;
+                              _selectedSubjectName = item.subjectName;
                             });
                             _pick(ImageSource.camera);
                           },
@@ -384,6 +390,7 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
                 },
               ),
             ],
+          ),
           ),
         ),
       ),
@@ -402,15 +409,16 @@ class _SubmissionHistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final (label, color) = switch (submission.status) {
-      SubmissionStatus.pending => (AppStrings.statusPending, AppColors.info),
+      SubmissionStatus.pending => (AppStrings.statusPending, p.info),
       SubmissionStatus.approved => (
         '${AppStrings.statusApproved} (+${20 + submission.bonusXp} XP)',
-        AppColors.success,
+        p.success,
       ),
       SubmissionStatus.rejected => (
         AppStrings.statusRejected,
-        AppColors.danger,
+        p.danger,
       ),
     };
 

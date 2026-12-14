@@ -23,14 +23,14 @@ class StudySessionArgs {
     required this.title,
     required this.durationMin,
     this.subjectName,
-    this.accentColor = AppColors.primary,
+    this.accentColor,
   });
 
   final String blockId;
   final String title;
   final int durationMin;
   final String? subjectName;
-  final Color accentColor;
+  final Color? accentColor;
 }
 
 /// Full-screen study timer enforcing the server-synced 80% completion rule.
@@ -50,6 +50,7 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen>
   Timer? _ticker;
   bool _isStarting = true;
   bool _isCompleting = false;
+  bool _allowPop = false;
   String? _errorMessage;
 
   @override
@@ -116,9 +117,11 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen>
         _ticker?.cancel();
         ref.invalidate(questScoreProvider);
         ref.invalidate(studentBadgesProvider);
+        ref.invalidate(myXpHistoryProvider);
         ref.invalidate(arenaLeaderboardProvider);
         await RewardPopup.show(context, data);
         if (mounted) {
+          _allowPop = true;
           context.pop(true);
         }
       case Failure(:final message):
@@ -142,31 +145,64 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen>
     return '$mins:$secs';
   }
 
+  Future<void> _confirmLeave() async {
+    final shouldLeave = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text(AppStrings.leaveSessionTitle),
+        content: const Text(AppStrings.leaveSessionBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text(AppStrings.stayButton),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text(AppStrings.leaveButton),
+          ),
+        ],
+      ),
+    );
+    if (shouldLeave == true && mounted) {
+      setState(() => _allowPop = true);
+      Navigator.of(context).pop(false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final accent = widget.args.accentColor;
+    final p = context.palette;
+    final accent = widget.args.accentColor ?? p.primary;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.sessionTitle)),
-      body: SafeArea(
-        child: ResponsiveCenter(
-          maxWidth: AppBreakpoints.formMaxWidth,
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: _buildBody(accent),
+    return PopScope(
+      canPop: _allowPop || _session == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _session != null && !_isCompleting) {
+          _confirmLeave();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(title: const Text(AppStrings.sessionTitle)),
+        body: SafeArea(
+          child: ResponsiveCenter(
+            maxWidth: AppBreakpoints.formMaxWidth,
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: _buildBody(p, accent),
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildBody(Color accent) {
+  Widget _buildBody(AppPalette p, Color accent) {
     if (_isStarting) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(color: AppColors.primary),
-            SizedBox(height: AppSpacing.lg),
-            Text(AppStrings.startingSession, style: AppTextStyles.caption),
+            CircularProgressIndicator(color: p.primary),
+            const SizedBox(height: AppSpacing.lg),
+            const Text(AppStrings.startingSession, style: AppTextStyles.caption),
           ],
         ),
       );
@@ -176,14 +212,14 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen>
     if (session == null) {
       return Center(
         child: GameCard(
-          accentColor: AppColors.danger,
+          accentColor: p.danger,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.timer_off_rounded,
                 size: 44,
-                color: AppColors.danger,
+                color: p.danger,
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
@@ -278,7 +314,7 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen>
         if (_errorMessage != null) ...[
           Text(
             _errorMessage!,
-            style: AppTextStyles.caption.copyWith(color: AppColors.danger),
+            style: AppTextStyles.caption.copyWith(color: p.danger),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.md),

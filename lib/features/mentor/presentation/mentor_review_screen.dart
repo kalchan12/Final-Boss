@@ -1,8 +1,10 @@
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
+import 'package:final_boss/core/utils/date_helpers.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/mentor/domain/review_models.dart';
+import 'package:final_boss/features/mentor/presentation/mentor_dashboard_providers.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_review_providers.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
@@ -54,6 +56,7 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
 
     switch (result) {
       case Success(:final data):
+        ref.invalidate(mentorDashboardProvider);
         final message = approve
             ? 'Approved! Awarded +${data.xpAwarded} XP.'
             : 'Sent back to student.';
@@ -65,8 +68,15 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
     }
   }
 
+  String _formatSubmittedAt(DateTime dt) {
+    final addis = dt.toUtc().add(const Duration(hours: 3));
+    return '${DateHelpers.monthShort(addis.month)} ${addis.day} · '
+        '${DateHelpers.formatTime24(addis.hour, addis.minute)}';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final queueAsync = ref.watch(mentorReviewQueueProvider);
     final pendingItems =
         queueAsync.asData?.value ?? const <PendingReviewItem>[];
@@ -77,13 +87,21 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
         actions: [
           if (pendingItems.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.md),
+              padding: const EdgeInsets.only(right: AppSpacing.xs),
               child: Chip(
                 label: Text('${pendingItems.length} pending'),
-                backgroundColor: AppColors.flame.withValues(alpha: 0.2),
+                backgroundColor: p.flame.withValues(alpha: 0.2),
                 side: BorderSide.none,
               ),
             ),
+          IconButton(
+            tooltip: AppStrings.refreshTooltip,
+            onPressed: _isSubmitting
+                ? null
+                : () =>
+                      ref.read(mentorReviewQueueProvider.notifier).refresh(),
+            icon: const Icon(Icons.refresh_rounded),
+          ),
         ],
       ),
       body: queueAsync.when(
@@ -100,14 +118,14 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
         ),
         data: (items) {
           if (items.isEmpty) {
-            return const Padding(
-              padding: EdgeInsets.all(AppSpacing.lg),
+            return Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
               child: Center(
                 child: EmptyState(
                   icon: Icons.fact_check_rounded,
                   title: AppStrings.reviewQueueEmptyTitle,
                   subtitle: AppStrings.reviewQueueEmptySubtitle,
-                  accentColor: AppColors.success,
+                  accentColor: p.success,
                 ),
               ),
             );
@@ -121,7 +139,7 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
               final photoHeight = isWide ? 360.0 : 260.0;
 
               final photoCard = GameCard(
-                accentColor: AppColors.primary,
+                accentColor: p.primary,
                 padding: EdgeInsets.zero,
                 child: SizedBox(
                   height: photoHeight,
@@ -143,7 +161,7 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
               );
 
               final headerCard = GameCard(
-                accentColor: AppColors.flame,
+                accentColor: p.flame,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -164,9 +182,10 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                       ],
                     ),
                     Text(
-                      '@${current.studentNickname}',
+                      '@${current.studentNickname} · '
+                      '${_formatSubmittedAt(current.createdAt)}',
                       style: AppTextStyles.caption.copyWith(
-                        color: AppColors.xpGold,
+                        color: p.xpGold,
                       ),
                     ),
                     if (current.note != null && current.note!.isNotEmpty) ...[
@@ -191,7 +210,7 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                         Text(
                           '+${_bonusXp.round()} XP',
                           style: AppTextStyles.statNumber.copyWith(
-                            color: AppColors.xpGold,
+                            color: p.xpGold,
                           ),
                         ),
                       ],
@@ -202,7 +221,7 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                       max: 30,
                       divisions: 6,
                       label: '+${_bonusXp.round()}',
-                      activeColor: AppColors.xpGold,
+                      activeColor: p.xpGold,
                       onChanged: _isSubmitting
                           ? null
                           : (value) => setState(() => _bonusXp = value),
@@ -243,8 +262,8 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                                 ? null
                                 : () => _submitReview(current, false),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.danger,
-                              side: const BorderSide(color: AppColors.danger),
+                              foregroundColor: p.danger,
+                              side: BorderSide(color: p.danger),
                             ),
                             icon: const Icon(Icons.close_rounded),
                             label: const Text(AppStrings.rejectButton),

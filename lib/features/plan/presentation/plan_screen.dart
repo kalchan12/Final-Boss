@@ -25,10 +25,11 @@ class PlanScreen extends ConsumerWidget {
     DateTime selectedDay, {
     StudyBlock? existing,
   }) async {
+    final p = context.palette;
     await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: p.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppRadius.card),
@@ -41,8 +42,48 @@ class PlanScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    StudyBlock block,
+  ) async {
+    final p = context.palette;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text(AppStrings.deleteBlockConfirmTitle),
+        content: Text('${block.title}: ${AppStrings.deleteBlockConfirmBody}'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text(AppStrings.cancelButton),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(
+              AppStrings.deleteButton,
+              style: TextStyle(color: p.danger),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    final res = await ref
+        .read(planWeekProvider.notifier)
+        .deleteBlock(block.id);
+    if (context.mounted) {
+      if (res case Failure(:final message)) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
     final today = ref.watch(todayDateProvider);
     final selectedDay = ref.watch(selectedPlanDayProvider);
     final monday = DateHelpers.mondayOfWeek(selectedDay);
@@ -67,8 +108,8 @@ class PlanScreen extends ConsumerWidget {
           ? null
           : FloatingActionButton.extended(
               onPressed: () => _openEditor(context, selectedDay),
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.textHigh,
+              backgroundColor: p.primary,
+              foregroundColor: p.onPrimary,
               icon: const Icon(Icons.add_rounded),
               label: const Text(AppStrings.addBlockButton),
             ),
@@ -89,14 +130,14 @@ class PlanScreen extends ConsumerWidget {
             if (isPast)
               Container(
                 width: double.infinity,
-                color: AppColors.surfaceHigh,
+                color: p.surfaceHigh,
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.lg,
                   vertical: AppSpacing.sm,
                 ),
-                child: const Text(
+                child: Text(
                   AppStrings.planPastReadOnly,
-                  style: AppTextStyles.caption,
+                  style: AppTextStyles.caption.copyWith(color: p.textMid),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -121,57 +162,76 @@ class PlanScreen extends ConsumerWidget {
                       .toList();
 
                   if (dayBlocks.isEmpty) {
-                    return Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
-                      child: Center(
-                        child: EmptyState(
-                          icon: Icons.calendar_month_rounded,
-                          title: AppStrings.planEmptyTitle,
-                          subtitle: isPast
-                              ? AppStrings.planPastReadOnly
-                              : AppStrings.planEmptySubtitle,
-                          accentColor: AppColors.info,
-                        ),
+                    return RefreshIndicator(
+                      onRefresh: () =>
+                          ref.read(planWeekProvider.notifier).refresh(),
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.all(AppSpacing.lg),
+                        children: [
+                          const SizedBox(height: AppSpacing.xl),
+                          EmptyState(
+                            icon: Icons.calendar_month_rounded,
+                            title: AppStrings.planEmptyTitle,
+                            subtitle: isPast
+                                ? AppStrings.planPastReadOnly
+                                : AppStrings.planEmptySubtitle,
+                            accentColor: p.info,
+                          ),
+                        ],
                       ),
                     );
                   }
 
-                  return ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      AppSpacing.lg,
-                      AppSpacing.lg,
-                      96,
-                    ),
-                    itemCount: dayBlocks.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.md),
-                    itemBuilder: (context, index) {
-                      final block = dayBlocks[index];
-                      final subject = block.subjectId == null
-                          ? null
-                          : subjectById[block.subjectId!];
+                  final totalMins = dayBlocks.fold<int>(
+                    0,
+                    (sum, b) => sum + b.durationMin,
+                  );
 
-                      return _PlanBlockCard(
-                        block: block,
-                        subject: subject,
-                        isPast: isPast,
-                        onEdit: () =>
-                            _openEditor(context, selectedDay, existing: block),
-                        onDelete: () async {
-                          final res = await ref
-                              .read(planWeekProvider.notifier)
-                              .deleteBlock(block.id);
-                          if (context.mounted) {
-                            if (res case Failure(:final message)) {
-                              ScaffoldMessenger.of(
-                                context,
-                              ).showSnackBar(SnackBar(content: Text(message)));
-                            }
-                          }
-                        },
-                      );
-                    },
+                  return RefreshIndicator(
+                    onRefresh: () =>
+                        ref.read(planWeekProvider.notifier).refresh(),
+                    child: ListView.separated(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.lg,
+                        AppSpacing.lg,
+                        96,
+                      ),
+                      itemCount: dayBlocks.length + 1,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: AppSpacing.md),
+                      itemBuilder: (context, index) {
+                        if (index == 0) {
+                          return Text(
+                            '${dayBlocks.length} '
+                            'block${dayBlocks.length == 1 ? '' : 's'} · '
+                            '$totalMins min planned',
+                            style: AppTextStyles.caption.copyWith(
+                              color: p.textMid,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          );
+                        }
+                        final block = dayBlocks[index - 1];
+                        final subject = block.subjectId == null
+                            ? null
+                            : subjectById[block.subjectId!];
+
+                        return _PlanBlockCard(
+                          block: block,
+                          subject: subject,
+                          isPast: isPast,
+                          onEdit: () => _openEditor(
+                            context,
+                            selectedDay,
+                            existing: block,
+                          ),
+                          onDelete: () => _confirmDelete(context, ref, block),
+                        );
+                      },
+                    ),
                   );
                 },
               ),
@@ -333,7 +393,8 @@ class _PlanBlockCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = subject?.color ?? AppColors.primary;
+    final p = context.palette;
+    final accent = subject?.color ?? p.primary;
 
     return GameCard(
       accentColor: accent,
@@ -363,10 +424,10 @@ class _PlanBlockCard extends StatelessWidget {
                     ),
                     if (block.seriesId != null) ...[
                       const SizedBox(width: AppSpacing.xs),
-                      const Icon(
+                      Icon(
                         Icons.repeat_rounded,
                         size: 14,
-                        color: AppColors.textMid,
+                        color: p.textMid,
                       ),
                     ],
                   ],
@@ -380,14 +441,14 @@ class _PlanBlockCard extends StatelessWidget {
             IconButton(
               tooltip: 'Edit',
               onPressed: onEdit,
-              icon: const Icon(Icons.edit_outlined, color: AppColors.textMid),
+              icon: Icon(Icons.edit_outlined, color: p.textMid),
             ),
             IconButton(
               tooltip: 'Delete',
               onPressed: onDelete,
-              icon: const Icon(
+              icon: Icon(
                 Icons.delete_outline_rounded,
-                color: AppColors.danger,
+                color: p.danger,
               ),
             ),
           ],
