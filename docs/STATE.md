@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 7 (Nice-to-have student & mentor features) — COMPLETE (Phases 0–7 client-side refinement finished)
-- **Last updated by:** Lead Engineer Agent / 2026-12-10
-- **Next action:** Create Supabase project, apply migrations `0001`–`0019` + Edge Function, and test on an Android device/tablet
+- **Phase:** 8 (Bug fixes, full theme audit, mentor security controls & UX polish) — COMPLETE
+- **Last updated by:** Lead Engineer Agent / 2026-12-14
+- **Next action:** Create Supabase project, apply migrations `0001`–`0020` + Edge Functions (`create-student`, `manage-student`), and test on an Android device/tablet
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -35,8 +35,9 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
   17. `supabase/migrations/0017_phase3_question_bank.sql`
   18. `supabase/migrations/0018_phase4_game_lock.sql`
   19. `supabase/migrations/0019_phase7_xp_history_and_weekly_progress.sql`
-  20. Deploy Edge Function `supabase/functions/create-student/index.ts` and turn **OFF** public email sign-ups in Supabase Auth settings.
-  21. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql` and `supabase/tests/0002_phase3_and_phase4_rls_test.sql` to verify RLS and RPG rules (roll back automatically).
+  20. `supabase/migrations/0020_phase8_mentor_controls.sql`
+  21. Deploy Edge Functions `supabase/functions/create-student/index.ts` and `supabase/functions/manage-student/index.ts`, and turn **OFF** public email sign-ups in Supabase Auth settings.
+  22. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql`, `0002_phase3_and_phase4_rls_test.sql`, and `0003_phase8_mentor_controls_test.sql` to verify RLS and RPG rules (roll back automatically).
 
 ## Done
 - Updated project docs (`AGENT.md`, `ARCHITECTURE.md`, `MASTER_PROMPT.md`, `PLAN.md`, `STATE.md`) to use the app name **Final Boss**
@@ -97,12 +98,19 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Phase 6, Task 2 (Multi-Column Tablet Views):** Added `ResponsiveTwoColumn` in `lib/shared/widgets/responsive_layout.dart`; updated `StudentHomeScreen`, `ProfileScreen`, `ArenaScreen`, `MentorDashboardScreen` (2-up student grid + `Wrap` footer overflow fix), and `MentorReviewScreen` (side-by-side zoomed worksheet viewer + grading controls) for panes >= 720dp; added `test/core/layout/tablet_screens_test.dart` covering `1024x768` landscape and `800x1280` portrait tablet viewports; 75 tests pass, `flutter analyze` clean
 - **Phase 7, Task 1 (Weekly Proof Goal & Student XP History):** Added code-only migration `supabase/migrations/0019_phase7_xp_history_and_weekly_progress.sql` (`get_my_xp_history` RPC and weekly approved submission counts in `get_home_summary`), shared `WeeklyGoalCard` & `XpHistoryCard` widgets (reused across Home, Profile, and Mentor Detail), `HomeSummary` weekly goal fields, `ProfileRepository.fetchMyXpHistory` + `myXpHistoryProvider`, and `xp_history_and_goal_test.dart`; 78 tests pass, `flutter analyze` clean
 - **Phase 7, Task 2 (Home Queue Shortcut, Mentor Filters & Router Fallback):** Added offline queued-upload shortcut banner (`Retry All` / `Open Uploads`) on `StudentHomeScreen`, live name/`@nickname` search on `MentorStudentsScreen`, subject `ChoiceChip` filter strip on `MentorQuestionsScreen`, `GoRouter` `errorBuilder` fallback page returning to Home, and `phase7_ux_test.dart`; 82 tests pass, `flutter analyze` clean
+- **Phase 8 (Audit Fixes, Theme Migration, Security Controls & UX Polish):**
+  - Migrated all remaining hardcoded `AppColors.*` references across `lib/features/**` and `app_router.dart` to `context.palette.*` so Clean Light and Pinkish themes maintain >= 4.5:1 contrast everywhere
+  - Fixed cross-tab state sync (`PlanWeekController` now refreshes `HomeController`, XP-earning flows invalidate `myXpHistoryProvider`, `UploadWorkScreen` Try Again preserves `subjectName`, `GameLockController` skips unauthenticated online fetches on login screen)
+  - Fixed `DemoStore` level formula (`floor(sqrt(xp/50)) + 1`), quest XP (`10/10/15`), dynamic quest/chest completion, all 8 starter badges, and weekly winner state
+  - Formatted raw Postgres `xp_ledger.reason` tokens in `XpHistoryCard` while keeping descriptive strings intact
+  - Added `supabase/migrations/0020_phase8_mentor_controls.sql` (`final_exam_score` lock in `update_student_settings` + `get_student_detail`, `get_weekly_prize_status` RPC, `prizes.winner_id` `ON DELETE SET NULL`), Edge Function `supabase/functions/manage-student/index.ts` (mentor password reset + cascade student/storage deletion per `SECURITY.md` §§2 & 8), and `supabase/tests/0003_phase8_mentor_controls_test.sql`
+  - Made `MentorStudentsScreen` cards tappable to open `MentorStudentDetailScreen`; added weekly worksheet target stepper, final exam score lock UI, password reset, and student deletion in `MentorStudentDetailScreen`; added current prize/winner display + confirmation dialog in `MentorSettingsScreen`; added true within-level `XpBar` progress, `PlanScreen` delete confirmation & pull-to-refresh, `MentorReviewScreen` refresh button & timestamp, `UploadWorkScreen` pull-to-refresh, and `StudySessionScreen` leave confirmation
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-- Client-side Phases 0–7 are complete and pushed. Ready for Supabase project creation, applying migrations `0001`–`0019`, deploying `create-student`, and final tuning of per-student `weekly_submission_target`.
+- Client-side Phases 0–8 are complete and pushed. Ready for Supabase project creation, applying migrations `0001`–`0020`, and deploying `create-student` + `manage-student`.
 
 ## Decisions log
 | Date | Decision | Why |
@@ -146,3 +154,4 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 ## Security log
 - 2026-12-08: Created `0001_init.sql` with RLS enabled on every table, private `submissions` bucket (5 MB, JPEG/PNG), and `image_hash` deduplication. No secrets committed.
 - 2026-12-08: Verified Phase 4 Game Lock against `SECURITY.md` section 9 (`canRetrieveWindowContent="false"`, `TYPE_WINDOW_STATE_CHANGED` only, empty `<device-admin />` uninstall guard, ongoing notification, salted SHA-256 device-only Parent PIN, `allowBackup="false"`, `usesCleartextTraffic="false"`, zero analytics/ads SDKs); automated via `privacy_review_test.dart`.
+- 2026-12-14: Added `manage-student` Edge Function (mentor-verified JWT + `mentor_id` ownership check for password reset and storage+auth deletion) and `0020_phase8_mentor_controls.sql` (`prizes.winner_id` `ON DELETE SET NULL`), fulfilling `SECURITY.md` sections 2 & 8.
