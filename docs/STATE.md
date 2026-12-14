@@ -118,6 +118,7 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **Profile Remake, Bigger Arena Stage & Declutter:**
   - Remade `ProfileScreen` (`lib/features/profile/presentation/profile_screen.dart`) with a centered hero crest + 3-stat strip (`Total XP`, `Streak`, `Best`), consolidated Practice/Game Lock/Sound into one grouped list card, compacted `BadgesGrid` into a unified trophy shelf, and made `XpHistoryCard` collapsible (4 rows by default)
   - Enlarged `RivalryCard` (`lib/shared/widgets/rivalry_card.dart`) into a full Arena stage with large fighter crests, gold leader crown, proportional tug-of-war XP battle bar, and simplified `ArenaScreen` standings below into one clean hairline list card (`_SimpleStandingRow`); trimmed redundant pills on `QuestTile` and `MentorDashboardScreen`; 91 tests pass, `dart analyze` clean
+- **Final Boss Branding Cleanup:** Replaced `'Student HUD'` / `'Home HUD'` user-facing copy with `'Final Boss'` across `AppStrings` and added the shield crest emblem next to `'Final Boss'` in `StudentHomeScreen` AppBar (`lib/core/strings.dart`, `lib/features/home/presentation/student_home_screen.dart`); updated `home_test.dart`; 91 tests pass, `dart analyze` clean
 
 ## In progress
 - (none)

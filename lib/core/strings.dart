@@ -18,7 +18,7 @@ class AppStrings {
   static const String loginButton = 'Log In';
   static const String loggingIn = 'Signing in...';
   static const String signOut = 'Sign out';
-  static const String loadingSession = 'Checking your quest log...';
+  static const String loadingSession = 'Loading Final Boss...';
 
   // Auth validation & friendly errors
   static const String emailRequiredError = 'Enter your email address.';
@@ -54,7 +54,7 @@ class AppStrings {
   static const String navSettings = 'Settings';
 
   // Placeholder screen copy
-  static const String studentHomeTitle = 'Student HUD';
+  static const String studentHomeTitle = 'Final Boss';
   static const String studentHomeSubtitle =
       'Daily XP, streak, and today\'s study blocks will live here.';
   static const String planTitle = 'Study Plan';
@@ -175,7 +175,7 @@ class AppStrings {
   static const String offlineBannerText =
       'Offline mode: showing saved info. Connect to start or upload.';
   static const String loadHomeError =
-      'Could not refresh your Home HUD right now.';
+      'Could not refresh Final Boss right now.';
   static const String examCountdownPrefix = 'Exam in';
   static const String examCountdownDays = 'days';
 

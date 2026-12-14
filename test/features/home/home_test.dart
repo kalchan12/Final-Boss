@@ -135,6 +135,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('Final Boss'), findsOneWidget);
     expect(find.text('FlashAbebe'), findsOneWidget);
     expect(find.text('LVL 3'), findsOneWidget);
     expect(find.text('240 / 450 XP'), findsOneWidget);

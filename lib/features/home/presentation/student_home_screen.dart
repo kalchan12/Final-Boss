@@ -137,7 +137,25 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(AppStrings.studentHomeTitle),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppIconBadge(
+              icon: Icons.shield_rounded,
+              color: context.palette.primary,
+              size: 30,
+              iconSize: 16,
+              filled: true,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            const Flexible(
+              child: Text(
+                AppStrings.studentHomeTitle,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: AppStrings.practiceTitle,
