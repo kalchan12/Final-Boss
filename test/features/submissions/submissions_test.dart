@@ -65,6 +65,7 @@ class _FakeSubmissionsRepository implements SubmissionsRepository {
 
   final List<Submission> items;
   ProcessedPhoto? lastPhoto;
+  WorkSource? lastWorkSource;
 
   @override
   Future<Result<List<Submission>>> fetchMySubmissions() async =>
@@ -76,8 +77,10 @@ class _FakeSubmissionsRepository implements SubmissionsRepository {
     String? subjectId,
     String? blockId,
     String? note,
+    WorkSource workSource = WorkSource.schoolWorksheet,
   }) async {
     lastPhoto = photo;
+    lastWorkSource = workSource;
     final sub = Submission(
       id: 'sub-${items.length + 1}',
       studentId: 'student-1',
@@ -88,6 +91,7 @@ class _FakeSubmissionsRepository implements SubmissionsRepository {
       subjectId: subjectId,
       subjectName: 'Chemistry',
       note: note,
+      workSource: workSource,
     );
     items.insert(0, sub);
     return Success(sub);
@@ -148,10 +152,11 @@ void main() {
     expect(find.text('Unclear photo'), findsOneWidget);
     expect(find.text(AppStrings.tryAgainButton), findsOneWidget);
 
-    // Pick photo, choose Chemistry, add note, and submit
+    // Pick photo, choose work source + Chemistry, add note, and submit
     await tester.tap(find.text(AppStrings.pickGalleryButton));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text(WorkSource.studentQuestion.studentLabel));
     await tester.tap(find.text('Chemistry'));
     await tester.enterText(find.byType(TextField), 'Solved worksheet #2');
 
@@ -161,6 +166,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(submissionsRepo.lastPhoto?.sha256Hex.length, 64);
+    expect(submissionsRepo.lastWorkSource, WorkSource.studentQuestion);
+    expect(find.text(WorkSource.studentQuestion.studentLabel), findsWidgets);
     expect(find.text(AppStrings.statusPending), findsOneWidget);
     expect(find.text('Solved worksheet #2'), findsOneWidget);
   });

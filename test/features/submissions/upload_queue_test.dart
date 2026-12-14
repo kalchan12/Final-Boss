@@ -27,6 +27,7 @@ class _MemoryQueueStore implements UploadQueueStore {
     String? subjectId,
     String? subjectName,
     String? note,
+    WorkSource workSource = WorkSource.schoolWorksheet,
     String? lastError,
   }) async {
     final id = 'q-${_entries.length + 1}';
@@ -38,6 +39,7 @@ class _MemoryQueueStore implements UploadQueueStore {
       subjectId: subjectId,
       subjectName: subjectName,
       note: note,
+      workSource: workSource,
       lastError: lastError,
     );
     _entries.add(entry);
@@ -113,6 +115,7 @@ class _ToggleableSubmissionsRepo implements SubmissionsRepository {
     String? subjectId,
     String? blockId,
     String? note,
+    WorkSource workSource = WorkSource.schoolWorksheet,
   }) async {
     if (isOffline) {
       return const Failure(AppStrings.networkOfflineError);
@@ -127,6 +130,7 @@ class _ToggleableSubmissionsRepo implements SubmissionsRepository {
       subjectId: subjectId,
       subjectName: 'Math',
       note: note,
+      workSource: workSource,
     );
     uploaded.insert(0, sub);
     return Success(sub);

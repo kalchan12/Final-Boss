@@ -87,6 +87,7 @@ class _InMemoryQueueStore implements UploadQueueStore {
     String? subjectId,
     String? subjectName,
     String? note,
+    WorkSource workSource = WorkSource.schoolWorksheet,
     String? lastError,
   }) async {
     final item = QueuedSubmission(
@@ -96,6 +97,7 @@ class _InMemoryQueueStore implements UploadQueueStore {
       subjectId: subjectId,
       subjectName: subjectName,
       note: note,
+      workSource: workSource,
       lastError: lastError,
     );
     _items.add(item);
@@ -121,6 +123,7 @@ class _SlowSubmissionsRepo implements SubmissionsRepository {
     String? subjectId,
     String? blockId,
     String? note,
+    WorkSource workSource = WorkSource.schoolWorksheet,
   }) async {
     submitCount++;
     await Future<void>.delayed(const Duration(milliseconds: 25));

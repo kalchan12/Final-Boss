@@ -5,6 +5,7 @@ import 'package:final_boss/features/mentor/data/mentor_review_repository.dart';
 import 'package:final_boss/features/mentor/domain/review_models.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_review_providers.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_review_screen.dart';
+import 'package:final_boss/features/submissions/domain/submission.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,6 +66,7 @@ void main() {
           storagePath: 'stu-2/b.jpg',
           createdAt: DateTime(2026, 12, 8),
           subjectName: 'Math',
+          workSource: WorkSource.studentQuestion,
         ),
       ]);
 
@@ -94,9 +96,14 @@ void main() {
       expect(repo.lastBonusXp, 0);
       expect(repo.lastFeedback, 'Great work');
 
-      // Queue automatically advances to Sara T.
+      // Queue automatically advances to Sara T. with synced Student Question badge
       expect(find.text('1 pending'), findsOneWidget);
       expect(find.text('Sara T.'), findsOneWidget);
+      expect(
+        find.text(WorkSource.studentQuestion.mentorLabel),
+        findsOneWidget,
+      );
+      expect(find.text(AppStrings.questionReviewHint), findsOneWidget);
 
       // Reject second item -> shows empty caught up state
       await tester.tap(find.text(AppStrings.rejectButton));

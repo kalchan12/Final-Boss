@@ -70,6 +70,7 @@ class _InMemoryQueueStore implements UploadQueueStore {
     String? subjectId,
     String? subjectName,
     String? note,
+    WorkSource workSource = WorkSource.schoolWorksheet,
     String? lastError,
   }) async => throw UnimplementedError();
 
@@ -96,6 +97,7 @@ class _SuccessfulSubRepo implements SubmissionsRepository {
     String? subjectId,
     String? blockId,
     String? note,
+    WorkSource workSource = WorkSource.schoolWorksheet,
   }) async {
     uploadCount++;
     return Success(

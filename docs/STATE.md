@@ -5,7 +5,7 @@
 ## Current status
 - **Phase:** 10 (Weekly cash prize tracking & cache-first fast launch) — COMPLETE
 - **Last updated by:** Lead Engineer Agent / 2026-12-14
-- **Next action:** Create Supabase project, apply migrations `0001`–`0021` + Edge Functions (`create-student`, `manage-student`), and test on an Android device/tablet
+- **Next action:** Create Supabase project, apply migrations `0001`–`0022` + Edge Functions (`create-student`, `manage-student`), and test on an Android device/tablet
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -37,8 +37,9 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
   19. `supabase/migrations/0019_phase7_xp_history_and_weekly_progress.sql`
   20. `supabase/migrations/0020_phase8_mentor_controls.sql`
   21. `supabase/migrations/0021_weekly_prize_money.sql`
-  22. Deploy Edge Functions `supabase/functions/create-student/index.ts` and `supabase/functions/manage-student/index.ts`, and turn **OFF** public email sign-ups in Supabase Auth settings.
-  23. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql`, `0002_phase3_and_phase4_rls_test.sql`, and `0003_phase8_mentor_controls_test.sql` to verify RLS and RPG rules (roll back automatically).
+  22. `supabase/migrations/0022_submission_work_source.sql`
+  23. Deploy Edge Functions `supabase/functions/create-student/index.ts` and `supabase/functions/manage-student/index.ts`, and turn **OFF** public email sign-ups in Supabase Auth settings.
+  24. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql`, `0002_phase3_and_phase4_rls_test.sql`, and `0003_phase8_mentor_controls_test.sql` to verify RLS and RPG rules (roll back automatically).
 
 ## Done
 - Updated project docs (`AGENT.md`, `ARCHITECTURE.md`, `MASTER_PROMPT.md`, `PLAN.md`, `STATE.md`) to use the app name **Final Boss**
@@ -119,12 +120,13 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
   - Remade `ProfileScreen` (`lib/features/profile/presentation/profile_screen.dart`) with a centered hero crest + 3-stat strip (`Total XP`, `Streak`, `Best`), consolidated Practice/Game Lock/Sound into one grouped list card, compacted `BadgesGrid` into a unified trophy shelf, and made `XpHistoryCard` collapsible (4 rows by default)
   - Enlarged `RivalryCard` (`lib/shared/widgets/rivalry_card.dart`) into a full Arena stage with large fighter crests, gold leader crown, proportional tug-of-war XP battle bar, and simplified `ArenaScreen` standings below into one clean hairline list card (`_SimpleStandingRow`); trimmed redundant pills on `QuestTile` and `MentorDashboardScreen`; 91 tests pass, `dart analyze` clean
 - **Final Boss Branding Cleanup:** Replaced `'Student HUD'` / `'Home HUD'` user-facing copy with `'Final Boss'` across `AppStrings` and added the shield crest emblem next to `'Final Boss'` in `StudentHomeScreen` AppBar (`lib/core/strings.dart`, `lib/features/home/presentation/student_home_screen.dart`); updated `home_test.dart`; 91 tests pass, `dart analyze` clean
+- **Submission Work Source Sync:** Added `WorkSource` (`school_worksheet`, `mentor_worksheet`, `student_question`) in `supabase/migrations/0022_submission_work_source.sql`, `Submission`, `QueuedSubmission`, `UploadWorkScreen` (source `ChoiceChip` selector + adaptive note hint + history badge + Try Again restore), `PendingReviewItem`, `MentorReviewScreen` (synced color-coded `StatusPill` badge + question help prompt), and `DemoStore`; updated submission and review tests; 91 tests pass, `dart analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-- Client-side Phases 0–10 are complete and pushed. Ready for Supabase project creation, applying migrations `0001`–`0021`, and deploying `create-student` + `manage-student`.
+- Client-side Phases 0–10 are complete and pushed. Ready for Supabase project creation, applying migrations `0001`–`0022`, and deploying `create-student` + `manage-student`.
 
 ## Decisions log
 | Date | Decision | Why |
