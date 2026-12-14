@@ -8,6 +8,7 @@ import 'package:final_boss/features/home/presentation/home_providers.dart';
 import 'package:final_boss/features/profile/domain/level_titles.dart';
 import 'package:final_boss/features/profile/presentation/badges_grid.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
@@ -60,39 +61,66 @@ class ProfileScreen extends ConsumerWidget {
                 ? null
                 : GameCard(
                     accentColor: p.xpGold,
+                    hero: true,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            Expanded(
-                              child: Text(
-                                summary.nickname,
-                                style: AppTextStyles.display,
-                              ),
-                            ),
-                            Chip(
-                              label: Text(
-                                LevelTitles.titleForLevel(summary.level),
-                                style: AppTextStyles.caption.copyWith(
-                                  color: p.xpGold,
-                                  fontWeight: FontWeight.w800,
+                            Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    p.xpGold,
+                                    Color.lerp(p.xpGold, p.flame, 0.25)!,
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.card,
                                 ),
                               ),
-                              backgroundColor: p.xpGold.withValues(
-                                alpha: 0.16,
+                              child: Center(
+                                child: Text(
+                                  summary.nickname.isNotEmpty
+                                      ? summary.nickname[0].toUpperCase()
+                                      : '?',
+                                  style: AppTextStyles.title.copyWith(
+                                    color: p.onXpGold,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
                               ),
-                              side: BorderSide.none,
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    summary.nickname,
+                                    style: AppTextStyles.title,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  if (profile != null)
+                                    Text(
+                                      profile.displayName,
+                                      style: AppTextStyles.caption,
+                                    ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            StatusPill(
+                              label: LevelTitles.titleForLevel(summary.level),
+                              icon: Icons.auto_awesome_rounded,
+                              color: p.xpGold,
                             ),
                           ],
                         ),
-                        if (profile != null) ...[
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            profile.displayName,
-                            style: AppTextStyles.caption,
-                          ),
-                        ],
                         const SizedBox(height: AppSpacing.md),
                         XpBar(
                           level: summary.level,
@@ -152,11 +180,24 @@ class ProfileScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    AppStrings.practiceCardTitle,
-                    style: AppTextStyles.subtitle,
+                  Row(
+                    children: [
+                      AppIconBadge(
+                        icon: Icons.quiz_rounded,
+                        color: p.primary,
+                        size: 40,
+                        iconSize: 20,
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      const Expanded(
+                        child: Text(
+                          AppStrings.practiceCardTitle,
+                          style: AppTextStyles.subtitle,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: AppSpacing.sm),
                   const Text(
                     AppStrings.practiceCardSubtitle,
                     style: AppTextStyles.caption,
@@ -176,11 +217,24 @@ class ProfileScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    AppStrings.gameLockSetupTitle,
-                    style: AppTextStyles.subtitle,
+                  Row(
+                    children: [
+                      AppIconBadge(
+                        icon: Icons.shield_rounded,
+                        color: p.info,
+                        size: 40,
+                        iconSize: 20,
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      const Expanded(
+                        child: Text(
+                          AppStrings.gameLockSetupTitle,
+                          style: AppTextStyles.subtitle,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: AppSpacing.sm),
                   const Text(
                     AppStrings.gameLockSetupProfileSubtitle,
                     style: AppTextStyles.caption,

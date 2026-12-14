@@ -7,6 +7,7 @@ import 'package:final_boss/features/submissions/data/image_processor.dart';
 import 'package:final_boss/features/submissions/data/upload_queue.dart';
 import 'package:final_boss/features/submissions/domain/submission.dart';
 import 'package:final_boss/features/submissions/presentation/submissions_providers.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
@@ -199,32 +200,69 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
               ],
               GameCard(
                 accentColor: p.primary,
+                hero: true,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _isBusy
-                                ? null
-                                : () => _pick(ImageSource.camera),
-                            icon: const Icon(Icons.camera_alt_rounded),
-                            label: const Text(AppStrings.takePhotoButton),
+                    if (_photo == null) ...[
+                      Container(
+                        padding: const EdgeInsets.all(AppSpacing.sm),
+                        decoration: BoxDecoration(
+                          color: p.surfaceHigh.withValues(alpha: 0.7),
+                          borderRadius: BorderRadius.circular(AppRadius.button),
+                          border: Border.all(
+                            color: p.primary.withValues(alpha: 0.25),
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _isBusy
-                                ? null
-                                : () => _pick(ImageSource.gallery),
-                            icon: const Icon(Icons.photo_library_rounded),
-                            label: const Text(AppStrings.pickGalleryButton),
-                          ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: _isBusy
+                                    ? null
+                                    : () => _pick(ImageSource.camera),
+                                icon: const Icon(Icons.camera_alt_rounded),
+                                label: const Text(AppStrings.takePhotoButton),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: _isBusy
+                                    ? null
+                                    : () => _pick(ImageSource.gallery),
+                                icon: const Icon(Icons.photo_library_rounded),
+                                label: const Text(AppStrings.pickGalleryButton),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ] else ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: _isBusy
+                                  ? null
+                                  : () => _pick(ImageSource.camera),
+                              icon: const Icon(Icons.camera_alt_rounded),
+                              label: const Text(AppStrings.takePhotoButton),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: _isBusy
+                                  ? null
+                                  : () => _pick(ImageSource.gallery),
+                              icon: const Icon(Icons.photo_library_rounded),
+                              label: const Text(AppStrings.pickGalleryButton),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                     if (_photo != null) ...[
                       const SizedBox(height: AppSpacing.md),
                       ClipRRect(
@@ -424,6 +462,7 @@ class _SubmissionHistoryCard extends StatelessWidget {
 
     return GameCard(
       accentColor: color,
+      accentPlacement: GameCardAccent.leftBar,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -435,17 +474,8 @@ class _SubmissionHistoryCard extends StatelessWidget {
                   style: AppTextStyles.subtitle,
                 ),
               ),
-              Chip(
-                label: Text(
-                  label,
-                  style: AppTextStyles.caption.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                backgroundColor: color.withValues(alpha: 0.16),
-                side: BorderSide.none,
-              ),
+              const SizedBox(width: AppSpacing.sm),
+              StatusPill(label: label, color: color),
             ],
           ),
           if (submission.note != null && submission.note!.isNotEmpty) ...[

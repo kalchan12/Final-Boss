@@ -3,6 +3,7 @@ import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/responsive_layout.dart';
@@ -67,10 +68,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(
-                      Icons.shield_rounded,
-                      size: 64,
-                      color: p.primary,
+                    Center(
+                      child: AppIconBadge(
+                        icon: Icons.shield_rounded,
+                        color: p.primary,
+                        size: 72,
+                        iconSize: 36,
+                        filled: true,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     const Text(
@@ -79,12 +84,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      AppStrings.appTagline,
-                      style: AppTextStyles.subtitle.copyWith(
+                    Center(
+                      child: StatusPill(
+                        label: AppStrings.appTagline,
+                        icon: Icons.bolt_rounded,
                         color: p.xpGold,
                       ),
-                      textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     if (!envConfigured) ...[
@@ -135,6 +140,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ],
                     GameCard(
                       accentColor: p.primary,
+                      hero: true,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [

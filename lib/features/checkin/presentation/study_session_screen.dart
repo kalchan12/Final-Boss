@@ -8,6 +8,7 @@ import 'package:final_boss/features/arena/presentation/arena_providers.dart';
 import 'package:final_boss/features/checkin/domain/checkin_models.dart';
 import 'package:final_boss/features/checkin/presentation/checkin_providers.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/responsive_layout.dart';
@@ -252,62 +253,74 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen>
         ? (elapsedSec / totalSec).clamp(0.0, 1.0)
         : 0.0;
 
+    final ringAccent = canComplete ? p.success : accent;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.args.subjectName != null)
-          Text(
-            widget.args.subjectName!,
-            style: AppTextStyles.subtitle.copyWith(color: accent),
-            textAlign: TextAlign.center,
-          ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          widget.args.title,
-          style: AppTextStyles.display,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        const Text(
-          AppStrings.sessionMotivation,
-          style: AppTextStyles.caption,
-          textAlign: TextAlign.center,
-        ),
-        const Spacer(),
-        Center(
-          child: SizedBox(
-            width: 220,
-            height: 220,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                SizedBox.expand(
-                  child: CircularProgressIndicator(
-                    value: progress,
-                    strokeWidth: 14,
-                    backgroundColor: context.palette.surfaceHigh,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      canComplete ? context.palette.success : accent,
-                    ),
+        GameCard(
+          accentColor: ringAccent,
+          hero: true,
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            children: [
+              if (widget.args.subjectName != null) ...[
+                StatusPill(
+                  label: widget.args.subjectName!,
+                  color: accent,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              Text(
+                widget.args.title,
+                style: AppTextStyles.display,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              const Text(
+                AppStrings.sessionMotivation,
+                style: AppTextStyles.caption,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Center(
+                child: SizedBox(
+                  width: 210,
+                  height: 210,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      SizedBox.expand(
+                        child: CircularProgressIndicator(
+                          value: progress,
+                          strokeWidth: 14,
+                          strokeCap: StrokeCap.round,
+                          backgroundColor: p.surfaceHigh,
+                          valueColor: AlwaysStoppedAnimation<Color>(ringAccent),
+                        ),
+                      ),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _formatClock(elapsedSec),
+                            style: AppTextStyles.display.copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            '/ ${session.durationMin} min',
+                            style: AppTextStyles.caption,
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _formatClock(elapsedSec),
-                      style: AppTextStyles.display.copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    Text(
-                      '/ ${session.durationMin} min',
-                      style: AppTextStyles.caption,
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
         const Spacer(),
@@ -320,10 +333,13 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen>
           const SizedBox(height: AppSpacing.md),
         ],
         if (!canComplete) ...[
-          Text(
-            'Done unlocks in ${_formatClock(remainingToUnlock)} (80% rule)',
-            style: AppTextStyles.caption,
-            textAlign: TextAlign.center,
+          Center(
+            child: StatusPill(
+              label:
+                  'Done unlocks in ${_formatClock(remainingToUnlock)} (80% rule)',
+              icon: Icons.lock_clock_rounded,
+              color: accent,
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
         ],

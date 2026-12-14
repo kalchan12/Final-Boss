@@ -3,6 +3,7 @@ import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/features/arena/domain/leaderboard_models.dart';
 import 'package:final_boss/features/arena/presentation/arena_providers.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
@@ -143,16 +144,17 @@ class _WeeklyPrizeBanner extends StatelessWidget {
 
     return GameCard(
       accentColor: accent,
+      hero: true,
       child: Row(
         children: [
-          CircleAvatar(
-            backgroundColor: accent.withValues(alpha: 0.18),
-            child: Icon(
-              hasWinner
-                  ? Icons.celebration_rounded
-                  : Icons.card_giftcard_rounded,
-              color: accent,
-            ),
+          AppIconBadge(
+            icon: hasWinner
+                ? Icons.celebration_rounded
+                : Icons.card_giftcard_rounded,
+            color: accent,
+            size: 46,
+            iconSize: 22,
+            filled: !hasWinner,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -191,21 +193,26 @@ class _LeaderboardRowCard extends StatelessWidget {
 
     return GameCard(
       accentColor: entry.isMe ? p.info : accent,
+      hero: isFirst,
+      accentPlacement: isFirst ? GameCardAccent.halo : GameCardAccent.leftBar,
       child: Row(
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 40,
+            height: 40,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.2),
-              shape: BoxShape.circle,
+              color: isFirst ? accent : accent.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              border: Border.all(
+                color: accent.withValues(alpha: isFirst ? 1.0 : 0.35),
+              ),
             ),
             child: Text(
               '#${entry.rank}',
               style: AppTextStyles.statNumber.copyWith(
                 fontSize: 15,
-                color: accent,
+                color: isFirst ? p.onXpGold : accent,
               ),
             ),
           ),
@@ -226,23 +233,9 @@ class _LeaderboardRowCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     if (entry.isMe)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: p.info.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(AppRadius.chip),
-                        ),
-                        child: Text(
-                          AppStrings.arenaYouBadge,
-                          style: AppTextStyles.caption.copyWith(
-                            fontSize: 11,
-                            color: p.info,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
+                      StatusPill(
+                        label: AppStrings.arenaYouBadge,
+                        color: p.info,
                       ),
                   ],
                 ),
@@ -255,9 +248,10 @@ class _LeaderboardRowCard extends StatelessWidget {
               ],
             ),
           ),
-          Text(
-            '${entry.xp} XP',
-            style: AppTextStyles.statNumber.copyWith(color: p.xpGold),
+          const SizedBox(width: AppSpacing.sm),
+          StatusPill(
+            label: '${entry.xp} XP',
+            color: p.xpGold,
           ),
         ],
       ),

@@ -9,6 +9,7 @@ import 'package:final_boss/features/practice/domain/practice_models.dart';
 import 'package:final_boss/features/practice/presentation/practice_providers.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
 import 'package:final_boss/features/subjects/presentation/subject_providers.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
@@ -236,6 +237,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                       const SizedBox(height: AppSpacing.md),
                       GameCard(
                         accentColor: subjectColor,
+                        hero: true,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -294,26 +296,9 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
                                     ),
                                   ),
                                   if (outcome.xpGained > 0)
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: AppSpacing.sm,
-                                        vertical: AppSpacing.xs,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: p.xpGold.withValues(
-                                          alpha: 0.2,
-                                        ),
-                                        borderRadius: BorderRadius.circular(
-                                          AppRadius.chip,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        '+${outcome.xpGained} XP',
-                                        style: AppTextStyles.caption.copyWith(
-                                          color: p.xpGold,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
+                                    StatusPill(
+                                      label: '+${outcome.xpGained} XP',
+                                      color: p.xpGold,
                                     ),
                                 ],
                               ),
@@ -369,19 +354,29 @@ class _OptionTile extends StatelessWidget {
     final p = context.palette;
     var borderColor = p.border;
     var bgColor = p.surfaceHigh;
+    var badgeFill = p.surface;
     var badgeTextColor = p.textHigh;
 
     if (isCorrect == true) {
       borderColor = p.success;
       bgColor = p.success.withValues(alpha: 0.14);
-      badgeTextColor = Colors.white;
+      badgeFill = p.success;
+      badgeTextColor =
+          ThemeData.estimateBrightnessForColor(p.success) == Brightness.dark
+              ? Colors.white
+              : p.onXpGold;
     } else if (isWrongSelected) {
       borderColor = p.danger;
       bgColor = p.danger.withValues(alpha: 0.14);
-      badgeTextColor = Colors.white;
+      badgeFill = p.danger;
+      badgeTextColor =
+          ThemeData.estimateBrightnessForColor(p.danger) == Brightness.dark
+              ? Colors.white
+              : p.onXpGold;
     } else if (isSelected) {
       borderColor = p.primary;
       bgColor = p.primary.withValues(alpha: 0.14);
+      badgeFill = p.primary;
       badgeTextColor = p.onPrimary;
     }
 
@@ -397,9 +392,15 @@ class _OptionTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 14,
-              backgroundColor: borderColor,
+            Container(
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: badgeFill,
+                borderRadius: BorderRadius.circular(AppRadius.card - 4),
+                border: Border.all(color: borderColor),
+              ),
               child: Text(
                 label,
                 style: AppTextStyles.caption.copyWith(

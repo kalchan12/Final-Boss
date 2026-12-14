@@ -14,6 +14,7 @@ import 'package:final_boss/features/quests/data/quests_repository.dart';
 import 'package:final_boss/features/quests/presentation/mystery_chest_card.dart';
 import 'package:final_boss/features/submissions/data/upload_queue.dart';
 import 'package:final_boss/features/submissions/presentation/submissions_providers.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/countdown_pill.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
@@ -250,6 +251,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
         accentColor: summary.sprintActive
             ? context.palette.flame
             : context.palette.xpGold,
+        hero: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -261,17 +263,42 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundColor: context.palette.primary.withValues(
-                        alpha: 0.22,
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            context.palette.primary,
+                            Color.lerp(
+                              context.palette.primary,
+                              context.palette.info,
+                              0.32,
+                            )!,
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(AppRadius.card),
+                        boxShadow: [
+                          BoxShadow(
+                            color: context.palette.primary.withValues(
+                              alpha: 0.28,
+                            ),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                       ),
-                      child: Text(
-                        summary.nickname.isNotEmpty
-                            ? summary.nickname[0].toUpperCase()
-                            : '?',
-                        style: AppTextStyles.title.copyWith(
-                          color: context.palette.primary,
+                      child: Center(
+                        child: Text(
+                          summary.nickname.isNotEmpty
+                              ? summary.nickname[0].toUpperCase()
+                              : '?',
+                          style: AppTextStyles.title.copyWith(
+                            color: context.palette.onPrimary,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ),
@@ -308,21 +335,11 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                   freezes: summary.freezes,
                 ),
                 if (summary.doubleXpActive)
-                  Chip(
-                    avatar: Icon(
-                      Icons.flash_on_rounded,
-                      size: 16,
-                      color: context.palette.onXpGold,
-                    ),
-                    label: Text(
-                      AppStrings.doubleXpActiveBadge,
-                      style: AppTextStyles.caption.copyWith(
-                        color: context.palette.onXpGold,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    backgroundColor: context.palette.xpGold,
-                    side: BorderSide.none,
+                  StatusPill(
+                    label: AppStrings.doubleXpActiveBadge,
+                    icon: Icons.flash_on_rounded,
+                    color: context.palette.xpGold,
+                    solid: true,
                   ),
               ],
             ),
@@ -339,7 +356,19 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
         ),
       ],
       const SizedBox(height: AppSpacing.xl),
-      const Text(AppStrings.homeTodayTitle, style: AppTextStyles.title),
+      SectionHeader(
+        title: AppStrings.homeTodayTitle,
+        icon: Icons.bolt_rounded,
+        accent: context.palette.primary,
+        trailing: summary.todayBlocks.isEmpty
+            ? null
+            : StatusPill(
+                label:
+                    '${summary.todayBlocks.where((b) => b.isDone).length} / '
+                    '${summary.todayBlocks.length}',
+                color: context.palette.primary,
+              ),
+      ),
       const SizedBox(height: AppSpacing.md),
       if (summary.todayBlocks.isEmpty) ...[
         const EmptyState(
@@ -367,7 +396,17 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
 
     final rightChildren = <Widget>[
       if (summary.dailyQuests.isNotEmpty) ...[
-        const Text(AppStrings.dailyQuestsTitle, style: AppTextStyles.title),
+        SectionHeader(
+          title: AppStrings.dailyQuestsTitle,
+          icon: Icons.auto_awesome_rounded,
+          accent: context.palette.xpGold,
+          trailing: StatusPill(
+            label:
+                '${summary.dailyQuests.where((q) => q.completed).length} / '
+                '${summary.dailyQuests.length}',
+            color: context.palette.xpGold,
+          ),
+        ),
         const SizedBox(height: AppSpacing.md),
         for (final quest in summary.dailyQuests) ...[
           QuestTile(quest: quest),
@@ -447,12 +486,13 @@ class _FinalSprintBanner extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.bolt_rounded,
-                      size: 18,
+                    AppIconBadge(
+                      icon: Icons.bolt_rounded,
                       color: p.flame,
+                      size: 32,
+                      iconSize: 18,
                     ),
-                    const SizedBox(width: AppSpacing.xs),
+                    const SizedBox(width: AppSpacing.sm),
                     Flexible(
                       child: Text(
                         AppStrings.finalSprintTitle,
@@ -463,14 +503,11 @@ class _FinalSprintBanner extends StatelessWidget {
                     ),
                   ],
                 ),
-                Text(
-                  '${AppStrings.finalSprintTargetLabel}: '
-                  '$doneBlocks / $targetBlocks',
-                  style: AppTextStyles.caption.copyWith(
-                    color: context.palette.textHigh,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+                StatusPill(
+                  label:
+                      '${AppStrings.finalSprintTargetLabel}: '
+                      '$doneBlocks / $targetBlocks',
+                  color: p.flame,
                 ),
               ],
             ),
@@ -511,11 +548,15 @@ class _TodayBlockCard extends StatelessWidget {
 
     return GameCard(
       accentColor: accent,
+      accentPlacement: GameCardAccent.leftBar,
       child: Row(
         children: [
-          CircleAvatar(
-            backgroundColor: accent.withValues(alpha: 0.2),
-            child: Icon(block.iconData, color: accent),
+          AppIconBadge(
+            icon: block.iconData,
+            color: accent,
+            size: 42,
+            iconSize: 20,
+            filled: block.isDone,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -525,7 +566,10 @@ class _TodayBlockCard extends StatelessWidget {
                 Text(
                   '${block.subjectName ?? AppStrings.selectSubjectLabel} · '
                   '${block.shortTime} · ${block.durationMin} min',
-                  style: AppTextStyles.caption.copyWith(color: accent),
+                  style: AppTextStyles.caption.copyWith(
+                    color: accent,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(block.title, style: AppTextStyles.subtitle),
@@ -534,21 +578,10 @@ class _TodayBlockCard extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.sm),
           if (block.isDone)
-            Chip(
-              avatar: Icon(
-                Icons.check_circle_rounded,
-                size: 18,
-                color: p.success,
-              ),
-              label: Text(
-                '+${block.xpAwarded} XP',
-                style: AppTextStyles.caption.copyWith(
-                  color: p.success,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              backgroundColor: p.success.withValues(alpha: 0.14),
-              side: BorderSide.none,
+            StatusPill(
+              label: '+${block.xpAwarded} XP',
+              icon: Icons.check_circle_rounded,
+              color: p.success,
             )
           else
             FilledButton(

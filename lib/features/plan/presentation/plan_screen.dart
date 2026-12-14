@@ -8,6 +8,7 @@ import 'package:final_boss/features/plan/presentation/plan_providers.dart';
 import 'package:final_boss/features/plan/presentation/study_block_editor_sheet.dart';
 import 'package:final_boss/features/subjects/domain/subject.dart';
 import 'package:final_boss/features/subjects/presentation/subject_providers.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
@@ -358,16 +359,28 @@ class _DayPill extends StatelessWidget {
                 DateHelpers.weekdayShort(day.weekday),
                 style: AppTextStyles.caption.copyWith(
                   color: isSelected ? p.onPrimary : p.textMid,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 '${day.day}',
                 style: AppTextStyles.body.copyWith(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                   color: isSelected ? p.onPrimary : p.textHigh,
                 ),
               ),
+              if (isToday) ...[
+                const SizedBox(height: 3),
+                Container(
+                  width: 5,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: isSelected ? p.onPrimary : p.xpGold,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -398,38 +411,43 @@ class _PlanBlockCard extends StatelessWidget {
 
     return GameCard(
       accentColor: accent,
+      accentPlacement: GameCardAccent.leftBar,
       child: Row(
         children: [
+          AppIconBadge(
+            icon: subject?.iconData ?? Icons.menu_book_rounded,
+            color: accent,
+            size: 40,
+            iconSize: 20,
+          ),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    if (subject != null) ...[
-                      Icon(subject!.iconData, size: 16, color: accent),
-                      const SizedBox(width: AppSpacing.xs),
+                    if (subject != null)
                       Text(
                         subject!.name,
                         style: AppTextStyles.caption.copyWith(
                           color: accent,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.sm),
-                    ],
                     Text(
                       '${block.shortStartTime} · ${block.durationMin} min',
                       style: AppTextStyles.caption,
                     ),
-                    if (block.seriesId != null) ...[
-                      const SizedBox(width: AppSpacing.xs),
+                    if (block.seriesId != null)
                       Icon(
                         Icons.repeat_rounded,
                         size: 14,
                         color: p.textMid,
                       ),
-                    ],
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xs),
