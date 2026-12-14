@@ -8,6 +8,7 @@ import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/checkin/domain/checkin_models.dart';
 import 'package:final_boss/features/checkin/presentation/study_session_screen.dart';
 import 'package:final_boss/features/home/domain/home_summary.dart';
+import 'package:final_boss/features/home/presentation/featured_home_carousel.dart';
 import 'package:final_boss/features/home/presentation/home_providers.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
 import 'package:final_boss/features/quests/data/quests_repository.dart';
@@ -27,7 +28,6 @@ import 'package:final_boss/shared/widgets/reward_popup.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
 import 'package:final_boss/shared/widgets/weekly_goal_card.dart';
-import 'package:final_boss/shared/widgets/weekly_prize_card.dart';
 import 'package:final_boss/shared/widgets/xp_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -266,11 +266,17 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
         ),
         const SizedBox(height: AppSpacing.md),
       ],
+      FeaturedHomeCarousel(
+        summary: summary,
+        onArenaTap: () => context.go(AppRoutes.studentArena),
+        onPlanTap: () => context.go(AppRoutes.studentPlan),
+        onPracticeTap: () => context.push(AppRoutes.studentPractice),
+      ),
+      const SizedBox(height: AppSpacing.md),
       GameCard(
         accentColor: summary.sprintActive
             ? context.palette.flame
             : context.palette.xpGold,
-        hero: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -426,12 +432,11 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
             color: context.palette.xpGold,
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
         for (final quest in summary.dailyQuests) ...[
           QuestTile(quest: quest),
           const SizedBox(height: AppSpacing.sm),
         ],
-        const SizedBox(height: AppSpacing.xs),
         MysteryChestCard(
           ready: summary.chestReady,
           opened: summary.chestOpened,
@@ -439,13 +444,6 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
           onOpen: hudState.isOffline || _isOpeningChest
               ? null
               : () => _openDailyChest(summary),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-      ],
-      if (summary.weeklyPrize != null) ...[
-        WeeklyPrizeCard(
-          prize: summary.weeklyPrize!,
-          onArenaTap: () => context.go(AppRoutes.studentArena),
         ),
         const SizedBox(height: AppSpacing.lg),
       ],
@@ -574,6 +572,7 @@ class _TodayBlockCard extends StatelessWidget {
 
     return GameCard(
       accentColor: accent,
+      style: block.isDone ? GameCardStyle.tonal : GameCardStyle.action,
       accentPlacement: GameCardAccent.leftBar,
       child: Row(
         children: [
