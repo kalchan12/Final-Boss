@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:final_boss/core/utils/date_helpers.dart';
 import 'package:final_boss/features/submissions/data/image_processor.dart';
+import 'package:final_boss/features/submissions/domain/submission.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,6 +17,7 @@ class QueuedSubmission {
     this.subjectId,
     this.subjectName,
     this.note,
+    this.workSource = WorkSource.schoolWorksheet,
     this.lastError,
   });
 
@@ -25,6 +27,7 @@ class QueuedSubmission {
   final String? subjectId;
   final String? subjectName;
   final String? note;
+  final WorkSource workSource;
   final String? lastError;
 
   factory QueuedSubmission.fromJson(Map<String, dynamic> json) {
@@ -35,6 +38,7 @@ class QueuedSubmission {
       subjectId: json['subject_id'] as String?,
       subjectName: json['subject_name'] as String?,
       note: json['note'] as String?,
+      workSource: WorkSource.parse(json['work_source'] as String?),
       lastError: json['last_error'] as String?,
     );
   }
@@ -46,6 +50,7 @@ class QueuedSubmission {
     'subject_id': subjectId,
     'subject_name': subjectName,
     'note': note,
+    'work_source': workSource.apiValue,
     'last_error': lastError,
   };
 }
@@ -59,6 +64,7 @@ abstract class UploadQueueStore {
     String? subjectId,
     String? subjectName,
     String? note,
+    WorkSource workSource = WorkSource.schoolWorksheet,
     String? lastError,
   });
 
@@ -110,6 +116,7 @@ class LocalUploadQueueStore implements UploadQueueStore {
     String? subjectId,
     String? subjectName,
     String? note,
+    WorkSource workSource = WorkSource.schoolWorksheet,
     String? lastError,
   }) async {
     final id = DateHelpers.generateUuidV4();
@@ -124,6 +131,7 @@ class LocalUploadQueueStore implements UploadQueueStore {
       subjectId: subjectId,
       subjectName: subjectName,
       note: note,
+      workSource: workSource,
       lastError: lastError,
     );
 

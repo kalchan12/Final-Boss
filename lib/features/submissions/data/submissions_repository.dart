@@ -17,6 +17,7 @@ abstract class SubmissionsRepository {
     String? subjectId,
     String? blockId,
     String? note,
+    WorkSource workSource = WorkSource.schoolWorksheet,
   });
 }
 
@@ -39,7 +40,7 @@ class SupabaseSubmissionsRepository implements SubmissionsRepository {
           .from('submissions')
           .select(
             'id, student_id, subject_id, block_id, storage_path, note, '
-            'status, feedback, bonus_xp, created_at, reviewed_at, '
+            'work_source, status, feedback, bonus_xp, created_at, reviewed_at, '
             'subjects(name)',
           )
           .eq('student_id', user.id)
@@ -60,6 +61,7 @@ class SupabaseSubmissionsRepository implements SubmissionsRepository {
     String? subjectId,
     String? blockId,
     String? note,
+    WorkSource workSource = WorkSource.schoolWorksheet,
   }) async {
     final user = _client.auth.currentUser;
     if (user == null) {
@@ -95,6 +97,7 @@ class SupabaseSubmissionsRepository implements SubmissionsRepository {
           'p_subject_id': subjectId,
           'p_block_id': blockId,
           'p_note': note,
+          'p_work_source': workSource.apiValue,
         },
       );
       return Success(Submission.fromJson(raw));
@@ -129,12 +132,14 @@ class UnconfiguredSubmissionsRepository implements SubmissionsRepository {
     String? subjectId,
     String? blockId,
     String? note,
+    WorkSource workSource = WorkSource.schoolWorksheet,
   }) async {
     return Success(
       DemoStore.instance.addDemoSubmission(
         imageHash: photo.sha256Hex,
         subjectId: subjectId,
         note: note,
+        workSource: workSource,
       ),
     );
   }

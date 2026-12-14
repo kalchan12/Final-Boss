@@ -4,6 +4,7 @@ import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/mentor/domain/review_models.dart';
+import 'package:final_boss/features/submissions/domain/submission.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Contract for loading pending student submissions and submitting mentor reviews.
@@ -31,7 +32,7 @@ class SupabaseMentorReviewRepository implements MentorReviewRepository {
       final rows = await _client
           .from('submissions')
           .select(
-            'id, student_id, storage_path, note, created_at, '
+            'id, student_id, storage_path, note, work_source, created_at, '
             'profiles!submissions_student_id_fkey(display_name, nickname), '
             'subjects(name)',
           )
@@ -64,6 +65,7 @@ class SupabaseMentorReviewRepository implements MentorReviewRepository {
             signedImageUrl: signedUrl,
             subjectName: subjectObj?['name'] as String?,
             note: row['note'] as String?,
+            workSource: WorkSource.parse(row['work_source'] as String?),
           ),
         );
       }

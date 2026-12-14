@@ -1,3 +1,5 @@
+import 'package:final_boss/features/submissions/domain/submission.dart';
+
 /// Pending worksheet submission item displayed in the mentor's review queue.
 class PendingReviewItem {
   const PendingReviewItem({
@@ -10,6 +12,7 @@ class PendingReviewItem {
     this.signedImageUrl,
     this.subjectName,
     this.note,
+    this.workSource = WorkSource.schoolWorksheet,
   });
 
   final String id;
@@ -21,6 +24,7 @@ class PendingReviewItem {
   final String? signedImageUrl;
   final String? subjectName;
   final String? note;
+  final WorkSource workSource;
 
   PendingReviewItem copyWith({String? signedImageUrl}) {
     return PendingReviewItem(
@@ -33,6 +37,7 @@ class PendingReviewItem {
       signedImageUrl: signedImageUrl ?? this.signedImageUrl,
       subjectName: subjectName,
       note: note,
+      workSource: workSource,
     );
   }
 }

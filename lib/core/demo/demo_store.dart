@@ -473,6 +473,7 @@ class DemoStore {
     required String imageHash,
     String? subjectId,
     String? note,
+    WorkSource workSource = WorkSource.schoolWorksheet,
   }) {
     final sub = subjects.where((s) => s.id == subjectId).firstOrNull;
     final id = _nextId('subm');
@@ -487,6 +488,7 @@ class DemoStore {
       subjectId: subjectId,
       subjectName: sub?.name,
       note: note,
+      workSource: workSource,
     );
     submissions.insert(0, item);
     reviewQueue.add(
@@ -499,6 +501,7 @@ class DemoStore {
         createdAt: created,
         subjectName: sub?.name,
         note: note,
+        workSource: workSource,
       ),
     );
     return item;
@@ -526,6 +529,7 @@ class DemoStore {
         subjectId: old.subjectId,
         subjectName: old.subjectName,
         note: old.note,
+        workSource: old.workSource,
         feedback: feedback,
       );
     }

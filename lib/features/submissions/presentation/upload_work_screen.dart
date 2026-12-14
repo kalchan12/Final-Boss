@@ -33,6 +33,7 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
   ProcessedPhoto? _photo;
   String? _selectedSubjectId;
   String? _selectedSubjectName;
+  WorkSource _workSource = WorkSource.schoolWorksheet;
   bool _isBusy = false;
   String? _errorMessage;
 
@@ -91,6 +92,7 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
           photo: photo,
           subjectId: _selectedSubjectId,
           note: _noteController.text.trim(),
+          workSource: _workSource,
         );
 
     if (!mounted) return;
@@ -114,6 +116,7 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
                 subjectId: _selectedSubjectId,
                 subjectName: _selectedSubjectName,
                 note: _noteController.text.trim(),
+                workSource: _workSource,
                 lastError: message,
               );
           if (!mounted) return;
@@ -167,13 +170,18 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
             children: [
               GameCard(
                 accentColor: p.info,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
                 child: Row(
                   children: [
                     Icon(
                       Icons.privacy_tip_outlined,
+                      size: 18,
                       color: p.info,
                     ),
-                    const SizedBox(width: AppSpacing.md),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
                         AppStrings.uploadPrivacyNote,
@@ -185,7 +193,7 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.md),
               if (_errorMessage != null) ...[
                 GameCard(
                   accentColor: p.danger,
@@ -201,42 +209,33 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
               GameCard(
                 accentColor: p.primary,
                 hero: true,
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (_photo == null) ...[
-                      Container(
-                        padding: const EdgeInsets.all(AppSpacing.sm),
-                        decoration: BoxDecoration(
-                          color: p.surfaceHigh.withValues(alpha: 0.7),
-                          borderRadius: BorderRadius.circular(AppRadius.button),
-                          border: Border.all(
-                            color: p.primary.withValues(alpha: 0.25),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: _isBusy
+                                  ? null
+                                  : () => _pick(ImageSource.camera),
+                              icon: const Icon(Icons.camera_alt_rounded),
+                              label: const Text(AppStrings.takePhotoButton),
+                            ),
                           ),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _isBusy
-                                    ? null
-                                    : () => _pick(ImageSource.camera),
-                                icon: const Icon(Icons.camera_alt_rounded),
-                                label: const Text(AppStrings.takePhotoButton),
-                              ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: _isBusy
+                                  ? null
+                                  : () => _pick(ImageSource.gallery),
+                              icon: const Icon(Icons.photo_library_rounded),
+                              label: const Text(AppStrings.pickGalleryButton),
                             ),
-                            const SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _isBusy
-                                    ? null
-                                    : () => _pick(ImageSource.gallery),
-                                icon: const Icon(Icons.photo_library_rounded),
-                                label: const Text(AppStrings.pickGalleryButton),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ] else ...[
                       Row(
@@ -286,7 +285,23 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
                         ),
                       ),
                     ],
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.sm),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        for (final source in WorkSource.values)
+                          ChoiceChip(
+                            avatar: Icon(source.icon, size: 16),
+                            label: Text(source.studentLabel),
+                            selected: _workSource == source,
+                            onSelected: _isBusy
+                                ? null
+                                : (_) => setState(() => _workSource = source),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
                     SubjectPicker(
                       selectedSubjectId: _selectedSubjectId,
                       onSelected: (subject) {
@@ -296,17 +311,19 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
                         });
                       },
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.sm),
                     TextField(
                       controller: _noteController,
                       enabled: !_isBusy,
-                      maxLines: 2,
-                      decoration: const InputDecoration(
+                      maxLines: 1,
+                      decoration: InputDecoration(
                         labelText: AppStrings.noteLabel,
-                        hintText: AppStrings.noteHint,
+                        hintText: _workSource == WorkSource.studentQuestion
+                            ? AppStrings.questionNoteHint
+                            : AppStrings.noteHint,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
+                    const SizedBox(height: AppSpacing.md),
                     BigButton(
                       label: _isBusy
                           ? AppStrings.submittingWork
@@ -385,12 +402,12 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
                   const SizedBox(height: AppSpacing.sm),
                 ],
               ],
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.md),
               const Text(
                 AppStrings.recentSubmissionsTitle,
                 style: AppTextStyles.title,
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               submissionsAsync.when(
                 loading: () => const SkeletonCard(lines: 3),
                 error: (_, _) => ErrorState(
@@ -417,6 +434,7 @@ class _UploadWorkScreenState extends ConsumerState<UploadWorkScreen> {
                             setState(() {
                               _selectedSubjectId = item.subjectId;
                               _selectedSubjectName = item.subjectName;
+                              _workSource = item.workSource;
                             });
                             _pick(ImageSource.camera);
                           },
@@ -469,9 +487,18 @@ class _SubmissionHistoryCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  submission.subjectName ?? AppStrings.selectSubjectLabel,
-                  style: AppTextStyles.subtitle,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      submission.subjectName ?? AppStrings.selectSubjectLabel,
+                      style: AppTextStyles.subtitle,
+                    ),
+                    Text(
+                      submission.workSource.studentLabel,
+                      style: AppTextStyles.caption,
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),

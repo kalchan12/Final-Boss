@@ -6,6 +6,7 @@ import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/mentor/domain/review_models.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_dashboard_providers.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_review_providers.dart';
+import 'package:final_boss/features/submissions/domain/submission.dart';
 import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
@@ -160,8 +161,14 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                 ),
               );
 
+              final sourceColor = switch (current.workSource) {
+                WorkSource.schoolWorksheet => p.info,
+                WorkSource.mentorWorksheet => p.primary,
+                WorkSource.studentQuestion => p.flame,
+              };
+
               final headerCard = GameCard(
-                accentColor: p.flame,
+                accentColor: sourceColor,
                 hero: true,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -182,13 +189,35 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      '@${current.studentNickname} · '
-                      '${_formatSubmittedAt(current.createdAt)}',
-                      style: AppTextStyles.caption.copyWith(
-                        color: p.xpGold,
-                      ),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          '@${current.studentNickname} · '
+                          '${_formatSubmittedAt(current.createdAt)}',
+                          style: AppTextStyles.caption.copyWith(
+                            color: p.xpGold,
+                          ),
+                        ),
+                        StatusPill(
+                          label: current.workSource.mentorLabel,
+                          icon: current.workSource.icon,
+                          color: sourceColor,
+                        ),
+                      ],
                     ),
+                    if (current.workSource == WorkSource.studentQuestion) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        AppStrings.questionReviewHint,
+                        style: AppTextStyles.caption.copyWith(
+                          color: sourceColor,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                     if (current.note != null && current.note!.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.sm),
                       Text(current.note!, style: AppTextStyles.body),

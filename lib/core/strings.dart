@@ -187,6 +187,10 @@ class AppStrings {
   static const String pickGalleryButton = 'Gallery';
   static const String noteLabel = 'Note (optional)';
   static const String noteHint = 'e.g. Solved exercises 1-10';
+  static const String questionNoteHint = 'e.g. Stuck on step 2 of #5';
+  static const String workSourceLabel = 'What kind of work?';
+  static const String questionReviewHint =
+      'Student uploaded a question they need help with.';
   static const String submitWorkButton = 'Send to Mentor';
   static const String submittingWork = 'Uploading...';
   static const String uploadSuccess = 'Sent! Waiting for mentor approval.';

@@ -38,6 +38,7 @@ class UploadQueueController extends AsyncNotifier<List<QueuedSubmission>> {
     String? subjectId,
     String? subjectName,
     String? note,
+    WorkSource workSource = WorkSource.schoolWorksheet,
     String? lastError,
   }) async {
     final store = ref.read(uploadQueueStoreProvider);
@@ -46,6 +47,7 @@ class UploadQueueController extends AsyncNotifier<List<QueuedSubmission>> {
       subjectId: subjectId,
       subjectName: subjectName,
       note: note,
+      workSource: workSource,
       lastError: lastError,
     );
     if (ref.mounted) {
@@ -73,6 +75,7 @@ class UploadQueueController extends AsyncNotifier<List<QueuedSubmission>> {
           photo: ProcessedPhoto(bytes: bytes, sha256Hex: item.imageHash),
           subjectId: item.subjectId,
           note: item.note,
+          workSource: item.workSource,
         );
 
     if (!ref.mounted) return result;
@@ -147,6 +150,7 @@ class MySubmissionsController extends AsyncNotifier<List<Submission>> {
     String? subjectId,
     String? blockId,
     String? note,
+    WorkSource workSource = WorkSource.schoolWorksheet,
   }) async {
     final repo = ref.read(submissionsRepositoryProvider);
     final result = await repo.submitWork(
@@ -154,6 +158,7 @@ class MySubmissionsController extends AsyncNotifier<List<Submission>> {
       subjectId: subjectId,
       blockId: blockId,
       note: note,
+      workSource: workSource,
     );
     if (!ref.mounted) return result;
 

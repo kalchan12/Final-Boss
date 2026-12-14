@@ -1,3 +1,32 @@
+import 'package:flutter/material.dart';
+
+/// Categorizes what kind of work a student uploaded so the mentor sees context immediately.
+enum WorkSource {
+  schoolWorksheet('school_worksheet', 'School Sheet', 'School Worksheet'),
+  mentorWorksheet('mentor_worksheet', 'By Mentor', 'Mentor Worksheet'),
+  studentQuestion('student_question', 'My Question', 'Student Question');
+
+  const WorkSource(this.apiValue, this.studentLabel, this.mentorLabel);
+
+  final String apiValue;
+  final String studentLabel;
+  final String mentorLabel;
+
+  IconData get icon => switch (this) {
+    WorkSource.schoolWorksheet => Icons.school_rounded,
+    WorkSource.mentorWorksheet => Icons.assignment_ind_rounded,
+    WorkSource.studentQuestion => Icons.help_outline_rounded,
+  };
+
+  static WorkSource parse(String? raw) {
+    return switch (raw) {
+      'mentor_worksheet' => WorkSource.mentorWorksheet,
+      'student_question' => WorkSource.studentQuestion,
+      _ => WorkSource.schoolWorksheet,
+    };
+  }
+}
+
 /// Review status of a student's worksheet submission.
 enum SubmissionStatus {
   pending,
@@ -26,6 +55,7 @@ class Submission {
     this.subjectName,
     this.blockId,
     this.note,
+    this.workSource = WorkSource.schoolWorksheet,
     this.feedback,
     this.reviewedAt,
   });
@@ -40,6 +70,7 @@ class Submission {
   final String? subjectName;
   final String? blockId;
   final String? note;
+  final WorkSource workSource;
   final String? feedback;
   final DateTime? reviewedAt;
 
@@ -60,6 +91,7 @@ class Submission {
       subjectName: (json['subject_name'] as String?) ?? nestedName,
       blockId: json['block_id'] as String?,
       note: json['note'] as String?,
+      workSource: WorkSource.parse(json['work_source'] as String?),
       feedback: json['feedback'] as String?,
       reviewedAt: json['reviewed_at'] != null
           ? DateTime.parse(json['reviewed_at'] as String)
@@ -78,6 +110,7 @@ class Submission {
     'subject_name': subjectName,
     'block_id': blockId,
     'note': note,
+    'work_source': workSource.apiValue,
     'feedback': feedback,
     'reviewed_at': reviewedAt?.toIso8601String(),
   };
