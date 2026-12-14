@@ -16,9 +16,7 @@ import 'package:final_boss/features/quests/presentation/mystery_chest_card.dart'
 import 'package:final_boss/features/submissions/data/upload_queue.dart';
 import 'package:final_boss/features/submissions/presentation/submissions_providers.dart';
 import 'package:final_boss/shared/widgets/app_icon_badge.dart';
-import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/countdown_pill.dart';
-import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/offline_banner.dart';
@@ -162,13 +160,19 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
             onPressed: hudState.isOffline
                 ? null
                 : () => context.push(AppRoutes.studentPractice),
-            icon: const Icon(Icons.quiz_rounded),
+            icon: Icon(
+              Icons.quiz_rounded,
+              color: context.palette.textMid,
+            ),
           ),
           IconButton(
             tooltip: AppStrings.signOut,
             onPressed: () =>
                 ref.read(authControllerProvider.notifier).signOut(),
-            icon: const Icon(Icons.logout_rounded),
+            icon: Icon(
+              Icons.logout_rounded,
+              color: context.palette.textMid,
+            ),
           ),
         ],
       ),
@@ -214,19 +218,40 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
       );
     }
 
+    final p = context.palette;
     final syncNotice = summary.streakSync;
+    final doneBlocks = summary.todayBlocks.where((b) => b.isDone).length;
+    final nextBlock = summary.todayBlocks.where((b) => !b.isDone).firstOrNull;
+    final sprintDone = summary.todayDoneBlocks > 0
+        ? summary.todayDoneBlocks
+        : doneBlocks;
 
     final leftChildren = <Widget>[
+      _PlayerMomentumHeader(
+        summary: summary,
+        sprintDoneBlocks: sprintDone,
+      ),
+      const SizedBox(height: AppSpacing.md),
       if (hudState.isOffline) ...[
         const OfflineBanner(),
         const SizedBox(height: AppSpacing.md),
       ],
       if (queuedItems.isNotEmpty) ...[
         GameCard(
-          accentColor: context.palette.warning,
+          accentColor: p.warning,
+          style: GameCardStyle.standard,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
           child: Row(
             children: [
-              Icon(Icons.cloud_upload_outlined, color: context.palette.warning),
+              AppIconBadge(
+                icon: Icons.cloud_upload_outlined,
+                color: p.warning,
+                size: 36,
+                iconSize: 18,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
@@ -257,11 +282,25 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
           syncNotice.streakLost &&
           syncNotice.conversionXp > 0) ...[
         GameCard(
-          accentColor: context.palette.flame,
-          child: Text(
-            'Streak lost, but your ${syncNotice.oldStreak} days became '
-            '+${syncNotice.conversionXp} XP!',
-            style: AppTextStyles.body,
+          accentColor: p.flame,
+          style: GameCardStyle.tonal,
+          child: Row(
+            children: [
+              AppIconBadge(
+                icon: Icons.local_fire_department_rounded,
+                color: p.flame,
+                size: 36,
+                iconSize: 18,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  'Streak lost, but your ${syncNotice.oldStreak} days became '
+                  '+${syncNotice.conversionXp} XP!',
+                  style: AppTextStyles.body,
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -271,141 +310,86 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
         onArenaTap: () => context.go(AppRoutes.studentArena),
         onPlanTap: () => context.go(AppRoutes.studentPlan),
         onPracticeTap: () => context.push(AppRoutes.studentPractice),
+        onNextBlockTap: nextBlock == null || hudState.isOffline
+            ? null
+            : () => _startBlock(nextBlock),
       ),
-      const SizedBox(height: AppSpacing.md),
-      GameCard(
-        accentColor: summary.sprintActive
-            ? context.palette.flame
-            : context.palette.xpGold,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            context.palette.primary,
-                            Color.lerp(
-                              context.palette.primary,
-                              context.palette.info,
-                              0.32,
-                            )!,
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(AppRadius.card),
-                        boxShadow: [
-                          BoxShadow(
-                            color: context.palette.primary.withValues(
-                              alpha: 0.28,
-                            ),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Center(
-                        child: Text(
-                          summary.nickname.isNotEmpty
-                              ? summary.nickname[0].toUpperCase()
-                              : '?',
-                          style: AppTextStyles.title.copyWith(
-                            color: context.palette.onPrimary,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Flexible(
-                      child: Text(
-                        summary.nickname,
-                        style: AppTextStyles.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-                if (summary.daysUntilExam != null)
-                  CountdownPill(daysLeft: summary.daysUntilExam!),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            XpBar(
-              level: summary.level,
-              currentXp: summary.totalXp,
-              levelStartXp: summary.levelStartXp,
-              nextLevelXp: summary.nextLevelXp,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                StreakFlame(
-                  streakDays: summary.streak,
-                  freezes: summary.freezes,
-                ),
-                if (summary.doubleXpActive)
-                  StatusPill(
-                    label: AppStrings.doubleXpActiveBadge,
-                    icon: Icons.flash_on_rounded,
-                    color: context.palette.xpGold,
-                    solid: true,
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-      if (summary.sprintActive) ...[
-        const SizedBox(height: AppSpacing.md),
-        _FinalSprintBanner(
-          doneBlocks: summary.todayDoneBlocks > 0
-              ? summary.todayDoneBlocks
-              : summary.todayBlocks.where((b) => b.isDone).length,
-          targetBlocks: summary.dailyTargetBlocks,
-        ),
-      ],
       const SizedBox(height: AppSpacing.xl),
       SectionHeader(
         title: AppStrings.homeTodayTitle,
         icon: Icons.bolt_rounded,
-        accent: context.palette.primary,
+        accent: p.primary,
         trailing: summary.todayBlocks.isEmpty
             ? null
-            : StatusPill(
-                label:
-                    '${summary.todayBlocks.where((b) => b.isDone).length} / '
-                    '${summary.todayBlocks.length}',
-                color: context.palette.primary,
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  StatusPill(
+                    label: '$doneBlocks / ${summary.todayBlocks.length}',
+                    color: doneBlocks == summary.todayBlocks.length
+                        ? p.success
+                        : p.primary,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  TextButton(
+                    onPressed: () => context.go(AppRoutes.studentPlan),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                      ),
+                      minimumSize: const Size(0, 36),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Text('Full Week'),
+                  ),
+                ],
               ),
       ),
       const SizedBox(height: AppSpacing.md),
       if (summary.todayBlocks.isEmpty) ...[
-        const EmptyState(
-          icon: Icons.bolt_rounded,
-          title: AppStrings.homeNoBlocksTitle,
-          subtitle: AppStrings.homeNoBlocksSubtitle,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        BigButton(
-          label: AppStrings.goToPlanButton,
-          icon: Icons.calendar_today_rounded,
-          onPressed: () => context.go(AppRoutes.studentPlan),
+        GameCard(
+          style: GameCardStyle.tonal,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  AppIconBadge(
+                    icon: Icons.calendar_today_rounded,
+                    color: p.primary,
+                    size: 40,
+                    iconSize: 20,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          AppStrings.homeNoBlocksTitle,
+                          style: AppTextStyles.subtitle,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          AppStrings.homeNoBlocksSubtitle,
+                          style: AppTextStyles.caption.copyWith(color: p.textMid),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () => context.go(AppRoutes.studentPlan),
+                  icon: const Icon(Icons.calendar_today_rounded, size: 18),
+                  label: const Text(AppStrings.goToPlanButton),
+                ),
+              ),
+            ],
+          ),
         ),
       ] else ...[
         for (final block in summary.todayBlocks) ...[
@@ -414,7 +398,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
             isOffline: hudState.isOffline,
             onStart: () => _startBlock(block),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
         ],
       ],
     ];
@@ -424,19 +408,37 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
         SectionHeader(
           title: AppStrings.dailyQuestsTitle,
           icon: Icons.auto_awesome_rounded,
-          accent: context.palette.xpGold,
+          accent: p.xpGold,
           trailing: StatusPill(
             label:
                 '${summary.dailyQuests.where((q) => q.completed).length} / '
                 '${summary.dailyQuests.length}',
-            color: context.palette.xpGold,
+            color: p.xpGold,
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        for (final quest in summary.dailyQuests) ...[
-          QuestTile(quest: quest),
-          const SizedBox(height: AppSpacing.sm),
-        ],
+        GameCard(
+          accentColor: p.xpGold,
+          accentPlacement: GameCardAccent.topGlow,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
+          child: Column(
+            children: [
+              for (var i = 0; i < summary.dailyQuests.length; i++) ...[
+                QuestTile(quest: summary.dailyQuests[i], grouped: true),
+                if (i < summary.dailyQuests.length - 1)
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: p.border.withValues(alpha: 0.45),
+                  ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
         MysteryChestCard(
           ready: summary.chestReady,
           opened: summary.chestOpened,
@@ -464,7 +466,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
       child: ResponsiveTwoColumn(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
-          AppSpacing.lg,
+          AppSpacing.sm,
           AppSpacing.lg,
           96,
         ),
@@ -478,8 +480,105 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
   }
 }
 
-class _FinalSprintBanner extends StatelessWidget {
-  const _FinalSprintBanner({
+/// Calm, borderless top momentum header integrating identity, streak, countdown,
+/// XP bar, and optional inline sprint progress bar without card-on-card clutter.
+class _PlayerMomentumHeader extends StatelessWidget {
+  const _PlayerMomentumHeader({
+    required this.summary,
+    required this.sprintDoneBlocks,
+  });
+
+  final HomeSummary summary;
+  final int sprintDoneBlocks;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    p.primary,
+                    Color.lerp(p.primary, p.info, 0.35)!,
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(AppRadius.card),
+              ),
+              child: Center(
+                child: Text(
+                  summary.nickname.isNotEmpty
+                      ? summary.nickname[0].toUpperCase()
+                      : '?',
+                  style: AppTextStyles.subtitle.copyWith(
+                    color: p.onPrimary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                summary.nickname,
+                style: AppTextStyles.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        XpBar(
+          level: summary.level,
+          currentXp: summary.totalXp,
+          levelStartXp: summary.levelStartXp,
+          nextLevelXp: summary.nextLevelXp,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            StreakFlame(
+              streakDays: summary.streak,
+              freezes: summary.freezes,
+            ),
+            if (summary.daysUntilExam != null)
+              CountdownPill(daysLeft: summary.daysUntilExam!),
+            if (summary.doubleXpActive)
+              StatusPill(
+                label: AppStrings.doubleXpActiveBadge,
+                icon: Icons.flash_on_rounded,
+                color: p.xpGold,
+                solid: true,
+              ),
+          ],
+        ),
+        if (summary.sprintActive) ...[
+          const SizedBox(height: AppSpacing.md),
+          _FinalSprintStrip(
+            doneBlocks: sprintDoneBlocks,
+            targetBlocks: summary.dailyTargetBlocks,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _FinalSprintStrip extends StatelessWidget {
+  const _FinalSprintStrip({
     required this.doneBlocks,
     required this.targetBlocks,
   });
@@ -494,8 +593,16 @@ class _FinalSprintBanner extends StatelessWidget {
         ? (doneBlocks / targetBlocks).clamp(0.0, 1.0)
         : 0.0;
 
-    return GameCard(
-      accentColor: p.flame,
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: p.flame.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: p.flame.withValues(alpha: 0.32)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -510,40 +617,39 @@ class _FinalSprintBanner extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    AppIconBadge(
-                      icon: Icons.bolt_rounded,
-                      color: p.flame,
-                      size: 32,
-                      iconSize: 18,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
+                    Icon(Icons.bolt_rounded, size: 16, color: p.flame),
+                    const SizedBox(width: AppSpacing.xs),
                     Flexible(
                       child: Text(
                         AppStrings.finalSprintTitle,
-                        style: AppTextStyles.subtitle.copyWith(
+                        style: AppTextStyles.caption.copyWith(
                           color: p.flame,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
                   ],
                 ),
-                StatusPill(
-                  label:
-                      '${AppStrings.finalSprintTargetLabel}: '
-                      '$doneBlocks / $targetBlocks',
-                  color: p.flame,
+                Text(
+                  '${AppStrings.finalSprintTargetLabel}: '
+                  '$doneBlocks / $targetBlocks',
+                  style: AppTextStyles.caption.copyWith(
+                    color: p.flame,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.chip),
             child: LinearProgressIndicator(
               value: progress,
-              minHeight: 8,
-              backgroundColor: context.palette.surfaceHigh,
-              valueColor: AlwaysStoppedAnimation<Color>(context.palette.flame),
+              minHeight: 6,
+              backgroundColor: p.surfaceHigh,
+              valueColor: AlwaysStoppedAnimation<Color>(p.flame),
             ),
           ),
         ],

@@ -126,6 +126,10 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
   - Fixed `DemoStore.startDemoCheckIn` / `completeDemoCheckIn` (removed 85% pre-advance cheat, enforced real elapsed >= 80%, blocked duplicate completions, capped daily block XP at 3/day, rejected past/started block edits & deletes) and surfaced `StateError` failures in `UnconfiguredCheckInRepository` & `UnconfiguredPlanRepository`
   - Upgraded `StudySessionScreen` from mutable wall-clock math to a monotonic `Stopwatch` seeded and resynced from `serverNow` on `AppLifecycleState.resumed`; surfaced `actualMinutes` in `RewardPopup` and `_TodayBlockCard`, and locked Edit/Delete buttons in `PlanScreen` once a block is started/done
   - Added `test/features/checkin/business_logic_guards_test.dart`; 97 tests pass, `dart analyze` clean
+- **Student Home Hierarchy & Calm Layout Redesign:**
+  - Replaced the double hero stack on `StudentHomeScreen` with a calm, borderless `_PlayerMomentumHeader` (identity crest, `XpBar`, `StreakFlame`, `CountdownPill`, and inline `_FinalSprintStrip`) so `FeaturedHomeCarousel` stands as the single clear visual spotlight and **Today's Study Blocks** moves higher above the fold
+  - Upgraded `FeaturedHomeCarousel` with distinct per-slide hierarchy (large tabular Birr pot headline, dynamic next-block Focus CTA, Mystery Chest / Practice CTA, and compact pill buttons)
+  - Consolidated the 3 stacked `DailyQuests` cards into one unified `GameCard` using `QuestTile(grouped: true)` separated by subtle hairlines, paired with a compact empty-plan prompt and `Full Week` quick link; verified on `360x640` at `1.3x` font scale and `1024x768` tablet with 97/97 tests passing and `dart analyze` clean
 
 ## In progress
 - (none)

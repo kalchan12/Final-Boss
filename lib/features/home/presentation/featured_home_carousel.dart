@@ -16,6 +16,7 @@ class FeaturedHomeCarousel extends StatefulWidget {
     required this.onArenaTap,
     required this.onPlanTap,
     required this.onPracticeTap,
+    this.onNextBlockTap,
     this.autoPlay = true,
     this.autoPlayInterval = const Duration(seconds: 4),
   });
@@ -24,6 +25,7 @@ class FeaturedHomeCarousel extends StatefulWidget {
   final VoidCallback onArenaTap;
   final VoidCallback onPlanTap;
   final VoidCallback onPracticeTap;
+  final VoidCallback? onNextBlockTap;
   final bool autoPlay;
   final Duration autoPlayInterval;
 
@@ -116,7 +118,7 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
     final p = context.palette;
     final s = widget.summary;
     final scale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.45);
-    final slideHeight = 156.0 * scale;
+    final slideHeight = 148.0 * scale;
 
     final slides = _buildSlides(p, s);
     final activeAccent = slides[_currentPage].accent;
@@ -167,17 +169,18 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
                             AppIconBadge(
                               icon: slide.icon,
                               color: slide.accent,
-                              size: 40,
-                              iconSize: 20,
+                              size: 36,
+                              iconSize: 18,
                               filled: true,
                             ),
-                            const SizedBox(width: AppSpacing.md),
+                            const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: Text(
                                 slide.eyebrow,
                                 style: AppTextStyles.caption.copyWith(
                                   color: slide.accent,
                                   fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.4,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -191,7 +194,6 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: AppSpacing.sm),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
@@ -201,8 +203,17 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    slide.title,
-                                    style: AppTextStyles.title,
+                                    slide.headline,
+                                    style: slide.largeHeadline
+                                        ? AppTextStyles.display.copyWith(
+                                            fontSize: 22,
+                                            height: 1.15,
+                                            color: slide.accent,
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          )
+                                        : AppTextStyles.title,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -210,17 +221,42 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
                                   Text(
                                     slide.subtitle,
                                     style: AppTextStyles.caption,
-                                    maxLines: 2,
+                                    maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ],
                               ),
                             ),
                             const SizedBox(width: AppSpacing.sm),
-                            Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 20,
-                              color: slide.accent,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.sm,
+                                vertical: AppSpacing.xs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: slide.accent.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.chip,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    slide.ctaLabel,
+                                    style: AppTextStyles.caption.copyWith(
+                                      color: slide.accent,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Icon(
+                                    Icons.arrow_forward_rounded,
+                                    size: 14,
+                                    color: slide.accent,
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -270,20 +306,20 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
 
     final prizeSlide = _SpotlightSlide(
       eyebrow: AppStrings.weeklyPrizeTitle,
-      badgeLabel: prize != null && prize.hasMoney
-          ? prize.formattedMoney
-          : 'COMPETE',
-      solidBadge: prize != null && prize.hasMoney,
-      title: hasWinner
+      badgeLabel: hasWinner
+          ? 'WINNER'
+          : (prize?.weekEnd != null ? 'Ends ${prize!.weekEnd}' : 'COMPETE'),
+      solidBadge: hasWinner,
+      headline: hasWinner
           ? '${AppStrings.winnerAnnouncedPrefix} @${prize!.winnerNickname}'
           : (prize != null && prize.hasMoney
-                ? AppStrings.weeklyWinnerTakesLabel
+                ? prize.formattedMoney
                 : (prize?.title ?? AppStrings.rivalryTitle)),
-      subtitle: prize != null
-          ? (prize.weekEnd != null
-                ? '${prize.title} · Ends ${prize.weekEnd}'
-                : prize.title)
-          : 'Compete this week in the Arena for top spot.',
+      largeHeadline: !hasWinner && prize != null && prize.hasMoney,
+      subtitle: prize != null && prize.hasMoney && !hasWinner
+          ? AppStrings.weeklyWinnerTakesLabel
+          : (prize?.title ?? 'Compete this week in the Arena for top spot.'),
+      ctaLabel: 'Leaderboard',
       icon: hasWinner ? Icons.celebration_rounded : Icons.payments_rounded,
       accent: hasWinner ? p.success : p.xpGold,
       onTap: widget.onArenaTap,
@@ -295,20 +331,31 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
     final totalTarget = s.sprintActive
         ? s.dailyTargetBlocks
         : (s.todayBlocks.isNotEmpty ? s.todayBlocks.length : 1);
+    final pendingCount = s.todayBlocks.where((b) => !b.isDone).length;
+    final nextBlock = s.todayBlocks.where((b) => !b.isDone).firstOrNull;
 
     final missionSlide = _SpotlightSlide(
-      eyebrow: s.sprintActive ? AppStrings.finalSprintTitle : 'TODAY\'S MISSION',
+      eyebrow: s.sprintActive ? 'SPRINT TARGET' : 'TODAY\'S FOCUS',
       badgeLabel: '$doneBlocks / $totalTarget done',
       solidBadge: false,
-      title: s.todayBlocks.isEmpty
+      headline: s.todayBlocks.isEmpty
           ? 'Plan Your Study Blocks'
-          : 'Stay Consistent Today',
-      subtitle: s.daysUntilExam != null
-          ? '${s.daysUntilExam} ${AppStrings.examCountdownDays} left until exam'
-          : 'Complete scheduled blocks to protect your streak.',
+          : (pendingCount == 0
+                ? 'All Today\'s Blocks Done!'
+                : '$pendingCount Study Block${pendingCount == 1 ? '' : 's'} Left'),
+      largeHeadline: false,
+      subtitle: nextBlock != null
+          ? 'Next: ${nextBlock.subjectName ?? 'Focus'} · '
+                '${nextBlock.shortTime} · ${nextBlock.durationMin} min'
+          : (s.daysUntilExam != null
+                ? '${s.daysUntilExam} ${AppStrings.examCountdownDays} left until exam'
+                : 'Schedule blocks to protect your streak.'),
+      ctaLabel: nextBlock != null ? 'Focus' : 'Schedule',
       icon: s.sprintActive ? Icons.bolt_rounded : Icons.calendar_today_rounded,
       accent: s.sprintActive ? p.flame : p.primary,
-      onTap: widget.onPlanTap,
+      onTap: nextBlock != null && widget.onNextBlockTap != null
+          ? widget.onNextBlockTap!
+          : widget.onPlanTap,
     );
 
     final questsDone = s.dailyQuests.where((q) => q.completed).length;
@@ -318,12 +365,14 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
       eyebrow: 'PRACTICE & QUESTS',
       badgeLabel: questsTotal > 0 ? '$questsDone / $questsTotal quests' : '+XP',
       solidBadge: s.chestReady,
-      title: s.chestReady
+      headline: s.chestReady
           ? 'Mystery Chest Unlocked!'
           : AppStrings.practiceCardTitle,
+      largeHeadline: false,
       subtitle: s.chestReady
           ? 'Open your daily reward chest for bonus XP.'
           : AppStrings.practiceCardSubtitle,
+      ctaLabel: s.chestReady ? 'Claim' : 'Quiz',
       icon: s.chestReady ? Icons.auto_awesome_rounded : Icons.quiz_rounded,
       accent: s.chestReady ? p.xpGold : p.info,
       onTap: widget.onPracticeTap,
@@ -338,8 +387,10 @@ class _SpotlightSlide {
     required this.eyebrow,
     required this.badgeLabel,
     required this.solidBadge,
-    required this.title,
+    required this.headline,
+    required this.largeHeadline,
     required this.subtitle,
+    required this.ctaLabel,
     required this.icon,
     required this.accent,
     required this.onTap,
@@ -348,8 +399,10 @@ class _SpotlightSlide {
   final String eyebrow;
   final String badgeLabel;
   final bool solidBadge;
-  final String title;
+  final String headline;
+  final bool largeHeadline;
   final String subtitle;
+  final String ctaLabel;
   final IconData icon;
   final Color accent;
   final VoidCallback onTap;

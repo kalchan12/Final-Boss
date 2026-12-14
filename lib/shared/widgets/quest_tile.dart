@@ -11,9 +11,11 @@ class QuestTile extends StatelessWidget {
   const QuestTile({
     super.key,
     required this.quest,
+    this.grouped = false,
   });
 
   final DailyQuest quest;
+  final bool grouped;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +38,72 @@ class QuestTile extends StatelessWidget {
     final safeTarget = quest.target <= 0 ? 1 : quest.target;
     final ratio = (quest.progress / safeTarget).clamp(0.0, 1.0);
 
+    final row = Row(
+      children: [
+        AppIconBadge(
+          icon: quest.completed ? Icons.check_rounded : icon,
+          color: accent,
+          size: grouped ? 34 : 38,
+          iconSize: grouped ? 17 : 18,
+          filled: quest.completed,
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: AppTextStyles.body.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Row(
+                children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.chip),
+                      child: LinearProgressIndicator(
+                        value: ratio,
+                        minHeight: 6,
+                        backgroundColor: p.surfaceHigh,
+                        valueColor: AlwaysStoppedAnimation<Color>(accent),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    '${quest.progress} / ${quest.target}',
+                    style: AppTextStyles.caption.copyWith(
+                      color: p.textMid,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Text(
+          '+${quest.xp} XP',
+          style: AppTextStyles.statNumber.copyWith(
+            fontSize: 14,
+            color: quest.completed ? p.success : p.xpGold,
+          ),
+        ),
+      ],
+    );
+
+    if (grouped) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: row,
+      );
+    }
+
     return GameCard(
       accentColor: accent,
       style: quest.completed ? GameCardStyle.tonal : GameCardStyle.standard,
@@ -44,62 +112,7 @@ class QuestTile extends StatelessWidget {
         horizontal: AppSpacing.md,
         vertical: AppSpacing.sm,
       ),
-      child: Row(
-        children: [
-          AppIconBadge(
-            icon: quest.completed ? Icons.check_rounded : icon,
-            color: accent,
-            filled: quest.completed,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: AppTextStyles.body.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(AppRadius.chip),
-                        child: LinearProgressIndicator(
-                          value: ratio,
-                          minHeight: 6,
-                          backgroundColor: p.surfaceHigh,
-                          valueColor: AlwaysStoppedAnimation<Color>(accent),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      '${quest.progress} / ${quest.target}',
-                      style: AppTextStyles.caption.copyWith(
-                        color: p.textMid,
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Text(
-            '+${quest.xp} XP',
-            style: AppTextStyles.statNumber.copyWith(
-              fontSize: 14,
-              color: quest.completed ? p.success : p.xpGold,
-            ),
-          ),
-        ],
-      ),
+      child: row,
     );
   }
 }
