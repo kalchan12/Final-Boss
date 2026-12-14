@@ -43,22 +43,26 @@ class QuestTile extends StatelessWidget {
         AppIconBadge(
           icon: quest.completed ? Icons.check_rounded : icon,
           color: accent,
-          size: grouped ? 34 : 38,
-          iconSize: grouped ? 17 : 18,
+          size: grouped ? 30 : 38,
+          iconSize: grouped ? 16 : 18,
           filled: quest.completed,
         ),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 title,
-                style: AppTextStyles.body.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+                style: (grouped ? AppTextStyles.caption : AppTextStyles.body)
+                    .copyWith(
+                      color: p.textHigh,
+                      fontWeight: FontWeight.w700,
+                    ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: AppSpacing.xs),
+              const SizedBox(height: 3),
               Row(
                 children: [
                   Expanded(
@@ -66,7 +70,7 @@ class QuestTile extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppRadius.chip),
                       child: LinearProgressIndicator(
                         value: ratio,
-                        minHeight: 6,
+                        minHeight: grouped ? 5 : 6,
                         backgroundColor: p.surfaceHigh,
                         valueColor: AlwaysStoppedAnimation<Color>(accent),
                       ),
@@ -90,7 +94,7 @@ class QuestTile extends StatelessWidget {
         Text(
           '+${quest.xp} XP',
           style: AppTextStyles.statNumber.copyWith(
-            fontSize: 14,
+            fontSize: grouped ? 13 : 14,
             color: quest.completed ? p.success : p.xpGold,
           ),
         ),
@@ -99,7 +103,7 @@ class QuestTile extends StatelessWidget {
 
     if (grouped) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(vertical: 6),
         child: row,
       );
     }

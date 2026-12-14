@@ -118,7 +118,7 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
     final p = context.palette;
     final s = widget.summary;
     final scale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.45);
-    final slideHeight = 148.0 * scale;
+    final slideHeight = 132.0 * scale;
 
     final slides = _buildSlides(p, s);
     final activeAccent = slides[_currentPage].accent;
@@ -159,6 +159,7 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
                   child: GameCard(
                     accentColor: slide.accent,
                     style: GameCardStyle.spotlight,
+                    padding: const EdgeInsets.all(AppSpacing.md),
                     onTap: slide.onTap,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
