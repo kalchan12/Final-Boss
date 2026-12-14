@@ -224,15 +224,15 @@ class _OverviewStudentCard extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               StreakFlame(streakDays: student.streak, freezes: student.freezes),
-              StatusPill(
-                label:
-                    '+${student.xpThisWeek} XP ${AppStrings.xpThisWeekLabel}',
-                color: p.xpGold,
+              Text(
+                '+${student.xpThisWeek} XP ${AppStrings.xpThisWeekLabel}',
+                style: AppTextStyles.caption.copyWith(
+                  color: p.xpGold,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
-          Divider(height: 1, color: p.border),
           const SizedBox(height: AppSpacing.sm),
           SizedBox(
             width: double.infinity,

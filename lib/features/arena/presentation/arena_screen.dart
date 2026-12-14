@@ -92,22 +92,30 @@ class ArenaScreen extends ConsumerWidget {
                 }
 
                 final leftChildren = <Widget>[
-                  if (data.prize != null) ...[
+                  if (data.entries.length >= 2) ...[
+                    RivalryCard(entries: data.entries),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                  if (data.prize != null)
                     WeeklyPrizeCard(
                       prize: data.prize!,
                       weekEnd: data.weekEnd,
                     ),
-                    const SizedBox(height: AppSpacing.md),
-                  ],
-                  if (data.entries.length >= 2)
-                    RivalryCard(entries: data.entries),
                 ];
 
                 final rightChildren = <Widget>[
-                  for (final entry in data.entries) ...[
-                    _LeaderboardRowCard(entry: entry),
-                    const SizedBox(height: AppSpacing.md),
-                  ],
+                  GameCard(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < data.entries.length; i++) ...[
+                          if (i > 0)
+                            Divider(height: 1, color: context.palette.border),
+                          _SimpleStandingRow(entry: data.entries[i]),
+                        ],
+                      ],
+                    ),
+                  ),
                 ];
 
                 return RefreshIndicator(
@@ -116,8 +124,8 @@ class ArenaScreen extends ConsumerWidget {
                   child: ResponsiveTwoColumn(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     gap: AppSpacing.lg,
-                    leftFlex: 4,
-                    rightFlex: 6,
+                    leftFlex: 6,
+                    rightFlex: 4,
                     leftChildren: leftChildren,
                     rightChildren: rightChildren,
                   ),
@@ -131,8 +139,8 @@ class ArenaScreen extends ConsumerWidget {
   }
 }
 
-class _LeaderboardRowCard extends StatelessWidget {
-  const _LeaderboardRowCard({required this.entry});
+class _SimpleStandingRow extends StatelessWidget {
+  const _SimpleStandingRow({required this.entry});
 
   final LeaderboardEntry entry;
 
@@ -140,69 +148,54 @@ class _LeaderboardRowCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final isFirst = entry.rank == 1;
-    final accent = isFirst ? p.xpGold : p.primary;
+    final rankColor = isFirst ? p.xpGold : p.textMid;
 
-    return GameCard(
-      accentColor: entry.isMe ? p.info : accent,
-      hero: isFirst,
-      accentPlacement: isFirst ? GameCardAccent.halo : GameCardAccent.leftBar,
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
       child: Row(
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: isFirst ? accent : accent.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              border: Border.all(
-                color: accent.withValues(alpha: isFirst ? 1.0 : 0.35),
-              ),
-            ),
+          SizedBox(
+            width: 32,
             child: Text(
               '#${entry.rank}',
               style: AppTextStyles.statNumber.copyWith(
-                fontSize: 15,
-                color: isFirst ? p.onXpGold : accent,
+                fontSize: 16,
+                color: rankColor,
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      entry.nickname,
-                      style: AppTextStyles.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (entry.isMe)
-                      StatusPill(
-                        label: AppStrings.arenaYouBadge,
-                        color: p.info,
-                      ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
                 Text(
-                  '${AppStrings.levelPrefix} ${entry.level} · '
-                  '${entry.streak} ${AppStrings.streakDaysLabel}',
-                  style: AppTextStyles.caption,
+                  entry.nickname,
+                  style: AppTextStyles.body.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
+                if (entry.isMe)
+                  StatusPill(
+                    label: AppStrings.arenaYouBadge,
+                    color: p.info,
+                  ),
               ],
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          StatusPill(
-            label: '${entry.xp} XP',
-            color: p.xpGold,
+          Text(
+            '${entry.xp} XP',
+            style: AppTextStyles.statNumber.copyWith(
+              color: isFirst ? p.xpGold : p.textHigh,
+            ),
           ),
         ],
       ),

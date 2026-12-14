@@ -6,7 +6,7 @@ import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:flutter/material.dart';
 
-/// Head-to-head rivalry card showing XP gap and a concrete way to catch up.
+/// Bold head-to-head Arena showcase with fighter crests, live tug-of-war bar, and gap hint.
 class RivalryCard extends StatelessWidget {
   const RivalryCard({
     super.key,
@@ -54,9 +54,15 @@ class RivalryCard extends StatelessWidget {
       statusIcon = Icons.bolt_rounded;
     }
 
+    final totalArenaXp = me.xp + rival.xp;
+    final myShare = totalArenaXp > 0
+        ? (me.xp / totalArenaXp).clamp(0.12, 0.88)
+        : 0.5;
+
     return GameCard(
       accentColor: accent,
       hero: true,
+      padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -65,33 +71,42 @@ class RivalryCard extends StatelessWidget {
             icon: Icons.bolt_rounded,
             accent: p.xpGold,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.xl),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
-                child: _FighterBadge(
+                child: _ArenaFighterPanel(
                   entry: me,
-                  isRight: false,
-                  isAhead: diff < 0,
+                  alignEnd: false,
+                  isLeading: diff < 0,
                   accent: p.primary,
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                 child: Container(
-                  width: 36,
-                  height: 36,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
-                    color: p.xpGold.withValues(alpha: 0.16),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        p.xpGold.withValues(alpha: 0.24),
+                        p.xpGold.withValues(alpha: 0.10),
+                      ],
+                    ),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: p.xpGold.withValues(alpha: 0.45),
+                      color: p.xpGold.withValues(alpha: 0.55),
+                      width: 1.5,
                     ),
                   ),
                   child: Center(
                     child: Text(
                       'VS',
-                      style: AppTextStyles.caption.copyWith(
+                      style: AppTextStyles.body.copyWith(
                         color: p.xpGold,
                         fontWeight: FontWeight.w800,
                       ),
@@ -100,20 +115,40 @@ class RivalryCard extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: _FighterBadge(
+                child: _ArenaFighterPanel(
                   entry: rival,
-                  isRight: true,
-                  isAhead: diff > 0,
+                  alignEnd: true,
+                  isLeading: diff > 0,
                   accent: p.flame,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.xl),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.chip),
+            child: SizedBox(
+              height: 10,
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: (myShare * 1000).round(),
+                    child: Container(color: p.primary),
+                  ),
+                  Container(width: 2, color: p.bg),
+                  Expanded(
+                    flex: ((1 - myShare) * 1000).round(),
+                    child: Container(color: p.flame),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
+              vertical: AppSpacing.md,
             ),
             decoration: BoxDecoration(
               color: accent.withValues(alpha: 0.10),
@@ -142,62 +177,102 @@ class RivalryCard extends StatelessWidget {
   }
 }
 
-class _FighterBadge extends StatelessWidget {
-  const _FighterBadge({
+class _ArenaFighterPanel extends StatelessWidget {
+  const _ArenaFighterPanel({
     required this.entry,
-    required this.isRight,
-    required this.isAhead,
+    required this.alignEnd,
+    required this.isLeading,
     required this.accent,
   });
 
   final LeaderboardEntry entry;
-  final bool isRight;
-  final bool isAhead;
+  final bool alignEnd;
+  final bool isLeading;
   final Color accent;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: p.surfaceHigh,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(
-          color: isAhead ? p.xpGold.withValues(alpha: 0.55) : p.border,
-          width: isAhead ? 1.5 : 1,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: isRight
-            ? CrossAxisAlignment.end
-            : CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: isRight
-                ? MainAxisAlignment.end
-                : MainAxisAlignment.start,
-            children: [
-              if (isAhead) ...[
-                Icon(Icons.workspace_premium_rounded, size: 16, color: p.xpGold),
-                const SizedBox(width: AppSpacing.xs),
-              ],
-              Flexible(
-                child: Text(
-                  entry.nickname,
-                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
-                  overflow: TextOverflow.ellipsis,
+    final crossAlign = alignEnd
+        ? CrossAxisAlignment.end
+        : CrossAxisAlignment.start;
+
+    return Column(
+      crossAxisAlignment: crossAlign,
+      children: [
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    accent.withValues(alpha: 0.28),
+                    accent.withValues(alpha: 0.12),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                border: Border.all(
+                  color: isLeading
+                      ? p.xpGold
+                      : accent.withValues(alpha: 0.45),
+                  width: isLeading ? 2 : 1.25,
                 ),
               ),
-            ],
+              child: Center(
+                child: Text(
+                  entry.nickname.isNotEmpty
+                      ? entry.nickname[0].toUpperCase()
+                      : '?',
+                  style: AppTextStyles.display.copyWith(color: accent),
+                ),
+              ),
+            ),
+            if (isLeading)
+              Positioned(
+                top: -8,
+                right: alignEnd ? null : -8,
+                left: alignEnd ? -8 : null,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: p.xpGold,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.workspace_premium_rounded,
+                    size: 14,
+                    color: p.onXpGold,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          entry.nickname,
+          style: AppTextStyles.subtitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          '${entry.xp} XP',
+          style: AppTextStyles.display.copyWith(
+            color: accent,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            '${entry.xp} XP',
-            style: AppTextStyles.statNumber.copyWith(color: accent),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          '${AppStrings.levelPrefix} ${entry.level} · ${entry.streak}d',
+          style: AppTextStyles.caption,
+        ),
+      ],
     );
   }
 }

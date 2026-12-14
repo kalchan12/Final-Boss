@@ -115,6 +115,9 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
   - Added `supabase/migrations/0021_weekly_prize_money.sql` adding `prizes.reward_amount_etb` and surfacing `weekly_prize` (money pot + winner) directly in `get_home_summary`, `get_leaderboard`, `set_weekly_prize`, `award_weekly_prize`, and `get_weekly_prize_status`
   - Built shared `WeeklyPrizeCard` (`lib/shared/widgets/weekly_prize_card.dart`) shown on both `StudentHomeScreen` and `ArenaScreen`, plus cash amount input and quick-pot Birr chips (`100/200/500/1000 Birr`) in `MentorSettingsScreen` and `DemoStore`
   - Improved startup speed via `AppStartupCache` (`lib/core/utils/startup_cache.dart`) preloading `SharedPreferences` + active theme concurrently with `Supabase.initialize` in `main.dart`, cache-first `UserProfile` session restore (`CachedAuthProfileReader` + 6s/8s network timeouts), lazy Game Lock question fetching (`GameLockOverlayScreen`), and a clean shield loading screen; added `test/features/arena/weekly_money_and_startup_test.dart`; 91 tests pass, `dart analyze` clean
+- **Profile Remake, Bigger Arena Stage & Declutter:**
+  - Remade `ProfileScreen` (`lib/features/profile/presentation/profile_screen.dart`) with a centered hero crest + 3-stat strip (`Total XP`, `Streak`, `Best`), consolidated Practice/Game Lock/Sound into one grouped list card, compacted `BadgesGrid` into a unified trophy shelf, and made `XpHistoryCard` collapsible (4 rows by default)
+  - Enlarged `RivalryCard` (`lib/shared/widgets/rivalry_card.dart`) into a full Arena stage with large fighter crests, gold leader crown, proportional tug-of-war XP battle bar, and simplified `ArenaScreen` standings below into one clean hairline list card (`_SimpleStandingRow`); trimmed redundant pills on `QuestTile` and `MentorDashboardScreen`; 91 tests pass, `dart analyze` clean
 
 ## In progress
 - (none)

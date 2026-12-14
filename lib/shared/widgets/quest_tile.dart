@@ -87,9 +87,12 @@ class QuestTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          StatusPill(
-            label: '+${quest.xp} XP',
-            color: quest.completed ? p.success : p.xpGold,
+          Text(
+            '+${quest.xp} XP',
+            style: AppTextStyles.statNumber.copyWith(
+              fontSize: 14,
+              color: quest.completed ? p.success : p.xpGold,
+            ),
           ),
         ],
       ),
