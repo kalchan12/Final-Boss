@@ -6,8 +6,8 @@ import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:flutter/material.dart';
 
-/// Shared XP ledger history card reused on Student Profile and Mentor Detail.
-class XpHistoryCard extends StatelessWidget {
+/// Clean, compact XP ledger history card with collapsible full view.
+class XpHistoryCard extends StatefulWidget {
   const XpHistoryCard({super.key, required this.entries});
 
   final List<XpHistoryEntry> entries;
@@ -26,61 +26,72 @@ class XpHistoryCard extends StatelessWidget {
     };
   }
 
-  static IconData _iconForReason(String rawReason) {
-    return switch (rawReason) {
-      'checkin' => Icons.timer_rounded,
-      'streak_daily' || 'streak_conversion' => Icons.local_fire_department_rounded,
-      'submission' => Icons.verified_rounded,
-      'mock_test' => Icons.assessment_rounded,
-      'quest' => Icons.quiz_rounded,
-      'chest' => Icons.card_giftcard_rounded,
-      'bonus' => Icons.bolt_rounded,
-      _ => Icons.stars_rounded,
-    };
-  }
+  @override
+  State<XpHistoryCard> createState() => _XpHistoryCardState();
+}
+
+class _XpHistoryCardState extends State<XpHistoryCard> {
+  static const int _compactCount = 4;
+  bool _expanded = false;
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
+    final p = context.palette;
+    final entries = widget.entries;
+    final visible = _expanded || entries.length <= _compactCount
+        ? entries
+        : entries.take(_compactCount).toList();
 
     return GameCard(
-      accentColor: palette.xpGold,
+      accentColor: p.xpGold,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeader(
             title: AppStrings.xpHistoryTitle,
             icon: Icons.history_rounded,
-            accent: palette.xpGold,
+            accent: p.xpGold,
+            trailing: entries.length > _compactCount
+                ? TextButton(
+                    onPressed: () => setState(() => _expanded = !_expanded),
+                    child: Text(_expanded ? 'Show less' : 'All (${entries.length})'),
+                  )
+                : null,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
           if (entries.isEmpty)
             const Text(AppStrings.noXpHistory, style: AppTextStyles.caption)
           else
-            for (var i = 0; i < entries.length; i++) ...[
-              if (i > 0) Divider(height: AppSpacing.md, color: palette.border),
+            for (var i = 0; i < visible.length; i++) ...[
+              if (i > 0) Divider(height: AppSpacing.md, color: p.border),
               Row(
                 children: [
-                  AppIconBadge(
-                    icon: _iconForReason(entries[i].reason),
-                    color: palette.xpGold,
-                    size: 32,
-                    iconSize: 16,
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: p.xpGold,
+                      shape: BoxShape.circle,
+                    ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
-                      '${formatReason(entries[i].reason)} · '
-                      '${entries[i].localDay}',
-                      style: AppTextStyles.body.copyWith(
+                      '${XpHistoryCard.formatReason(visible[i].reason)} · '
+                      '${visible[i].localDay}',
+                      style: AppTextStyles.caption.copyWith(
+                        color: p.textHigh,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  StatusPill(
-                    label: '+${entries[i].amount} XP',
-                    color: palette.xpGold,
+                  Text(
+                    '+${visible[i].amount} XP',
+                    style: AppTextStyles.statNumber.copyWith(
+                      fontSize: 14,
+                      color: p.xpGold,
+                    ),
                   ),
                 ],
               ),

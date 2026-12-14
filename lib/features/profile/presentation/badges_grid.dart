@@ -6,7 +6,7 @@ import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:flutter/material.dart';
 
-/// Displays earned badges in bright gold/accent and locked ones as muted silhouettes.
+/// Compact unified trophy shelf displaying earned badges and locked silhouettes.
 class BadgesGrid extends StatelessWidget {
   const BadgesGrid({super.key, required this.badges});
 
@@ -27,17 +27,17 @@ class BadgesGrid extends StatelessWidget {
       rows.add(
         Padding(
           padding: EdgeInsets.only(
-            bottom: i + 2 < badges.length ? AppSpacing.md : 0,
+            bottom: i + 2 < badges.length ? AppSpacing.sm : 0,
           ),
           child: IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: _BadgeCard(badge: left)),
-                const SizedBox(width: AppSpacing.md),
+                Expanded(child: _CompactBadgeTile(badge: left)),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: right != null
-                      ? _BadgeCard(badge: right)
+                      ? _CompactBadgeTile(badge: right)
                       : const SizedBox.shrink(),
                 ),
               ],
@@ -47,79 +47,91 @@ class BadgesGrid extends StatelessWidget {
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(
-          title: AppStrings.badgesTitle,
-          icon: Icons.military_tech_rounded,
-          accent: p.xpGold,
-          trailing: StatusPill(
-            label: '$earnedCount / ${badges.length}',
-            color: p.xpGold,
+    return GameCard(
+      accentColor: p.xpGold,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader(
+            title: AppStrings.badgesTitle,
+            icon: Icons.military_tech_rounded,
+            accent: p.xpGold,
+            trailing: Text(
+              '$earnedCount / ${badges.length}',
+              style: AppTextStyles.statNumber.copyWith(
+                fontSize: 14,
+                color: p.xpGold,
+              ),
+            ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        ...rows,
-      ],
+          const SizedBox(height: AppSpacing.md),
+          ...rows,
+        ],
+      ),
     );
   }
 }
 
-class _BadgeCard extends StatelessWidget {
-  const _BadgeCard({required this.badge});
+class _CompactBadgeTile extends StatelessWidget {
+  const _CompactBadgeTile({required this.badge});
 
   final BadgeItem badge;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final color = badge.earned ? p.xpGold : p.textMid;
+    final isEarned = badge.earned;
+    final accent = isEarned ? p.xpGold : p.textMid;
 
-    return GameCard(
-      accentColor: badge.earned ? p.xpGold : null,
-      elevated: !badge.earned,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              AppIconBadge(
-                icon: badge.iconData,
-                color: color,
-                size: 36,
-                iconSize: 18,
-                filled: badge.earned,
+    return Tooltip(
+      message: badge.description,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.sm,
+        ),
+        decoration: BoxDecoration(
+          color: isEarned
+              ? p.xpGold.withValues(
+                  alpha: p.brightness == Brightness.dark ? 0.10 : 0.07,
+                )
+              : p.surfaceHigh.withValues(alpha: 0.55),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          border: Border.all(
+            color: isEarned ? p.xpGold.withValues(alpha: 0.35) : p.border,
+          ),
+        ),
+        child: Row(
+          children: [
+            AppIconBadge(
+              icon: badge.iconData,
+              color: accent,
+              size: 32,
+              iconSize: 16,
+              filled: isEarned,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                badge.title,
+                style: AppTextStyles.caption.copyWith(
+                  color: isEarned ? p.textHigh : p.textMid,
+                  fontWeight: FontWeight.w700,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-              const Spacer(),
+            ),
+            if (!isEarned) ...[
+              const SizedBox(width: AppSpacing.xs),
               Icon(
-                badge.earned
-                    ? Icons.verified_rounded
-                    : Icons.lock_outline_rounded,
-                size: 16,
-                color: badge.earned ? p.xpGold : p.textMid,
+                Icons.lock_outline_rounded,
+                size: 14,
+                color: p.textMid,
               ),
             ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            badge.title,
-            style: AppTextStyles.body.copyWith(
-              fontWeight: FontWeight.w800,
-              color: badge.earned ? p.textHigh : p.textMid,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            badge.description,
-            style: AppTextStyles.caption.copyWith(color: p.textMid),
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -9,22 +9,19 @@ import 'package:final_boss/features/profile/domain/level_titles.dart';
 import 'package:final_boss/features/profile/presentation/badges_grid.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
 import 'package:final_boss/shared/widgets/app_icon_badge.dart';
-import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/quest_score_card.dart';
 import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
-import 'package:final_boss/shared/widgets/streak_flame.dart';
 import 'package:final_boss/shared/widgets/theme_selector_card.dart';
-import 'package:final_boss/shared/widgets/weekly_goal_card.dart';
 import 'package:final_boss/shared/widgets/xp_bar.dart';
 import 'package:final_boss/shared/widgets/xp_history_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Student Profile screen with Quest Score ring, stats, and upcoming badges.
+/// Clean, uncluttered Student Profile with hero stats, Quest Score, badges, and preferences.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -57,63 +54,57 @@ class ProfileScreen extends ConsumerWidget {
         child: Builder(
           builder: (context) {
             final p = context.palette;
-            final headerCard = summary == null
+
+            final heroCard = summary == null
                 ? null
                 : GameCard(
                     accentColor: p.xpGold,
                     hero: true,
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
+                        Container(
+                          width: 64,
+                          height: 64,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                p.xpGold,
+                                Color.lerp(p.xpGold, p.flame, 0.25)!,
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(AppRadius.card),
+                          ),
+                          child: Center(
+                            child: Text(
+                              summary.nickname.isNotEmpty
+                                  ? summary.nickname[0].toUpperCase()
+                                  : '?',
+                              style: AppTextStyles.display.copyWith(
+                                color: p.onXpGold,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Text(
+                          summary.nickname,
+                          style: AppTextStyles.display,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.xs,
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Container(
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    p.xpGold,
-                                    Color.lerp(p.xpGold, p.flame, 0.25)!,
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.card,
-                                ),
+                            if (profile != null)
+                              Text(
+                                profile.displayName,
+                                style: AppTextStyles.caption,
                               ),
-                              child: Center(
-                                child: Text(
-                                  summary.nickname.isNotEmpty
-                                      ? summary.nickname[0].toUpperCase()
-                                      : '?',
-                                  style: AppTextStyles.title.copyWith(
-                                    color: p.onXpGold,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    summary.nickname,
-                                    style: AppTextStyles.title,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  if (profile != null)
-                                    Text(
-                                      profile.displayName,
-                                      style: AppTextStyles.caption,
-                                    ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
                             StatusPill(
                               label: LevelTitles.titleForLevel(summary.level),
                               icon: Icons.auto_awesome_rounded,
@@ -121,23 +112,51 @@ class ProfileScreen extends ConsumerWidget {
                             ),
                           ],
                         ),
+                        const SizedBox(height: AppSpacing.lg),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.md,
+                            horizontal: AppSpacing.sm,
+                          ),
+                          decoration: BoxDecoration(
+                            color: p.surfaceHigh.withValues(alpha: 0.65),
+                            borderRadius: BorderRadius.circular(AppRadius.card),
+                            border: Border.all(color: p.border),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: _StatColumn(
+                                  value: '${summary.totalXp}',
+                                  label: 'Total XP',
+                                  color: p.xpGold,
+                                ),
+                              ),
+                              _VerticalHairline(color: p.border),
+                              Expanded(
+                                child: _StatColumn(
+                                  value: '${summary.streak}d',
+                                  label: 'Streak',
+                                  color: p.flame,
+                                ),
+                              ),
+                              _VerticalHairline(color: p.border),
+                              Expanded(
+                                child: _StatColumn(
+                                  value: '${summary.longestStreak}d',
+                                  label: 'Best',
+                                  color: p.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                         const SizedBox(height: AppSpacing.md),
                         XpBar(
                           level: summary.level,
                           currentXp: summary.totalXp,
                           levelStartXp: summary.levelStartXp,
                           nextLevelXp: summary.nextLevelXp,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        StreakFlame(
-                          streakDays: summary.streak,
-                          freezes: summary.freezes,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        Text(
-                          'Longest streak: ${summary.longestStreak} '
-                          '${AppStrings.streakDaysLabel}',
-                          style: AppTextStyles.caption,
                         ),
                       ],
                     ),
@@ -158,14 +177,6 @@ class ProfileScreen extends ConsumerWidget {
               data: (badges) => BadgesGrid(badges: badges),
             );
 
-            final weeklyGoalCard = summary == null
-                ? null
-                : WeeklyGoalCard(
-                    approved: summary.weeklyApprovedSubmissions,
-                    target: summary.weeklySubmissionTarget,
-                    onUploadTap: () => context.push(AppRoutes.studentUpload),
-                  );
-
             final xpHistoryCard = xpHistoryAsync.when(
               loading: () => const SkeletonCard(lines: 3),
               error: (_, _) => ErrorState(
@@ -175,97 +186,57 @@ class ProfileScreen extends ConsumerWidget {
               data: (entries) => XpHistoryCard(entries: entries),
             );
 
-            final practiceCard = GameCard(
-              accentColor: p.primary,
+            final toolsAndPrefsCard = GameCard(
+              padding: EdgeInsets.zero,
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      AppIconBadge(
-                        icon: Icons.quiz_rounded,
-                        color: p.primary,
-                        size: 40,
-                        iconSize: 20,
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      const Expanded(
-                        child: Text(
-                          AppStrings.practiceCardTitle,
-                          style: AppTextStyles.subtitle,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  const Text(
-                    AppStrings.practiceCardSubtitle,
-                    style: AppTextStyles.caption,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  BigButton(
-                    label: AppStrings.startPracticeButton,
+                  _ProfileActionTile(
                     icon: Icons.quiz_rounded,
-                    onPressed: () => context.push(AppRoutes.studentPractice),
+                    color: p.primary,
+                    title: AppStrings.practiceCardTitle,
+                    subtitle: AppStrings.practiceCardSubtitle,
+                    onTap: () => context.push(AppRoutes.studentPractice),
+                  ),
+                  Divider(height: 1, color: p.border),
+                  _ProfileActionTile(
+                    icon: Icons.shield_rounded,
+                    color: p.info,
+                    title: AppStrings.gameLockSetupTitle,
+                    subtitle: AppStrings.gameLockSetupProfileSubtitle,
+                    onTap: () => context.push(AppRoutes.studentGameLockSetup),
+                  ),
+                  Divider(height: 1, color: p.border),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.xs,
+                    ),
+                    child: SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      value: soundEnabled,
+                      onChanged: (value) {
+                        ref
+                            .read(soundEnabledProvider.notifier)
+                            .setEnabled(value);
+                      },
+                      secondary: AppIconBadge(
+                        icon: Icons.volume_up_rounded,
+                        color: p.xpGold,
+                        size: 36,
+                        iconSize: 18,
+                      ),
+                      title: const Text(
+                        AppStrings.soundEffectsTitle,
+                        style: AppTextStyles.body,
+                      ),
+                      subtitle: const Text(
+                        AppStrings.soundEffectsSubtitle,
+                        style: AppTextStyles.caption,
+                      ),
+                      activeTrackColor: p.primary,
+                    ),
                   ),
                 ],
-              ),
-            );
-
-            final gameLockCard = GameCard(
-              accentColor: p.info,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      AppIconBadge(
-                        icon: Icons.shield_rounded,
-                        color: p.info,
-                        size: 40,
-                        iconSize: 20,
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      const Expanded(
-                        child: Text(
-                          AppStrings.gameLockSetupTitle,
-                          style: AppTextStyles.subtitle,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  const Text(
-                    AppStrings.gameLockSetupProfileSubtitle,
-                    style: AppTextStyles.caption,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  OutlinedButton.icon(
-                    onPressed: () =>
-                        context.push(AppRoutes.studentGameLockSetup),
-                    icon: const Icon(Icons.shield_rounded),
-                    label: const Text(AppStrings.gameLockOpenSetupButton),
-                  ),
-                ],
-              ),
-            );
-
-            final soundCard = GameCard(
-              child: SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                value: soundEnabled,
-                onChanged: (value) {
-                  ref.read(soundEnabledProvider.notifier).setEnabled(value);
-                },
-                title: const Text(
-                  AppStrings.soundEffectsTitle,
-                  style: AppTextStyles.subtitle,
-                ),
-                subtitle: const Text(
-                  AppStrings.soundEffectsSubtitle,
-                  style: AppTextStyles.caption,
-                ),
-                activeTrackColor: p.primary,
               ),
             );
 
@@ -273,56 +244,123 @@ class ProfileScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(AppSpacing.lg),
               gap: AppSpacing.lg,
               leftChildren: [
-                if (headerCard != null) ...[
-                  headerCard,
+                if (heroCard != null) ...[
+                  heroCard,
                   const SizedBox(height: AppSpacing.lg),
                 ],
-                practiceCard,
-                const SizedBox(height: AppSpacing.lg),
-                gameLockCard,
+                toolsAndPrefsCard,
                 const SizedBox(height: AppSpacing.lg),
                 const ThemeSelectorCard(),
-                const SizedBox(height: AppSpacing.lg),
-                soundCard,
               ],
               rightChildren: [
                 questScoreCard,
-                if (weeklyGoalCard != null) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  weeklyGoalCard,
-                ],
                 const SizedBox(height: AppSpacing.lg),
                 badgesCard,
                 const SizedBox(height: AppSpacing.lg),
                 xpHistoryCard,
               ],
               mobileChildren: [
-                if (headerCard != null) ...[
-                  headerCard,
+                if (heroCard != null) ...[
+                  heroCard,
                   const SizedBox(height: AppSpacing.lg),
                 ],
                 questScoreCard,
-                if (weeklyGoalCard != null) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  weeklyGoalCard,
-                ],
                 const SizedBox(height: AppSpacing.lg),
                 badgesCard,
                 const SizedBox(height: AppSpacing.lg),
                 xpHistoryCard,
                 const SizedBox(height: AppSpacing.lg),
-                practiceCard,
-                const SizedBox(height: AppSpacing.lg),
-                gameLockCard,
-                const SizedBox(height: AppSpacing.lg),
                 const ThemeSelectorCard(),
                 const SizedBox(height: AppSpacing.lg),
-                soundCard,
+                toolsAndPrefsCard,
               ],
             );
           },
         ),
       ),
+    );
+  }
+}
+
+class _StatColumn extends StatelessWidget {
+  const _StatColumn({
+    required this.value,
+    required this.label,
+    required this.color,
+  });
+
+  final String value;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          style: AppTextStyles.statNumber.copyWith(color: color),
+        ),
+        const SizedBox(height: 2),
+        Text(label, style: AppTextStyles.caption),
+      ],
+    );
+  }
+}
+
+class _VerticalHairline extends StatelessWidget {
+  const _VerticalHairline({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(width: 1, height: 28, color: color);
+  }
+}
+
+class _ProfileActionTile extends StatelessWidget {
+  const _ProfileActionTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return ListTile(
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xs,
+      ),
+      leading: AppIconBadge(
+        icon: icon,
+        color: color,
+        size: 36,
+        iconSize: 18,
+      ),
+      title: Text(
+        title,
+        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: AppTextStyles.caption,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: Icon(Icons.chevron_right_rounded, color: p.textMid),
     );
   }
 }
