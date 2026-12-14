@@ -6,6 +6,7 @@ import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/mentor/domain/review_models.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_dashboard_providers.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_review_providers.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
@@ -88,10 +89,9 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
           if (pendingItems.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(right: AppSpacing.xs),
-              child: Chip(
-                label: Text('${pendingItems.length} pending'),
-                backgroundColor: p.flame.withValues(alpha: 0.2),
-                side: BorderSide.none,
+              child: StatusPill(
+                label: '${pendingItems.length} pending',
+                color: p.flame,
               ),
             ),
           IconButton(
@@ -162,6 +162,7 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
 
               final headerCard = GameCard(
                 accentColor: p.flame,
+                hero: true,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -174,13 +175,13 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                           ),
                         ),
                         if (current.subjectName != null)
-                          Chip(
-                            label: Text(current.subjectName!),
-                            backgroundColor: context.palette.surfaceHigh,
-                            side: BorderSide.none,
+                          StatusPill(
+                            label: current.subjectName!,
+                            color: p.primary,
                           ),
                       ],
                     ),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       '@${current.studentNickname} · '
                       '${_formatSubmittedAt(current.createdAt)}',
@@ -197,23 +198,18 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
               );
 
               final controlsCard = GameCard(
+                accentColor: p.primary,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          AppStrings.bonusXpLabel,
-                          style: AppTextStyles.subtitle,
-                        ),
-                        Text(
-                          '+${_bonusXp.round()} XP',
-                          style: AppTextStyles.statNumber.copyWith(
-                            color: p.xpGold,
-                          ),
-                        ),
-                      ],
+                    SectionHeader(
+                      title: AppStrings.bonusXpLabel,
+                      icon: Icons.bolt_rounded,
+                      accent: p.xpGold,
+                      trailing: StatusPill(
+                        label: '+${_bonusXp.round()} XP',
+                        color: p.xpGold,
+                      ),
                     ),
                     Slider(
                       value: _bonusXp,
@@ -277,7 +273,13 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                                 : () => _submitReview(current, true),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: context.palette.success,
-                              foregroundColor: Colors.white,
+                              foregroundColor:
+                                  ThemeData.estimateBrightnessForColor(
+                                            context.palette.success,
+                                          ) ==
+                                          Brightness.dark
+                                      ? Colors.white
+                                      : context.palette.onXpGold,
                             ),
                             icon: const Icon(Icons.check_rounded),
                             label: const Text(AppStrings.approveButton),

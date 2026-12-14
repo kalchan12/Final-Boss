@@ -222,44 +222,45 @@ class _StudentRowCard extends StatelessWidget {
     final p = context.palette;
     return GameCard(
       accentColor: p.primary,
-      padding: EdgeInsets.zero,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: p.primary.withValues(alpha: 0.2),
-                child: Text(
-                  student.nickname.isNotEmpty
-                      ? student.nickname[0].toUpperCase()
-                      : '?',
-                  style: AppTextStyles.title.copyWith(color: p.primary),
-                ),
+      accentPlacement: GameCardAccent.leftBar,
+      onTap: onTap,
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: p.primary.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              border: Border.all(color: p.primary.withValues(alpha: 0.32)),
+            ),
+            child: Center(
+              child: Text(
+                student.nickname.isNotEmpty
+                    ? student.nickname[0].toUpperCase()
+                    : '?',
+                style: AppTextStyles.title.copyWith(color: p.primary),
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(student.displayName, style: AppTextStyles.subtitle),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      '@${student.nickname}',
-                      style: AppTextStyles.caption.copyWith(
-                        color: p.xpGold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: p.textMid),
-            ],
+            ),
           ),
-        ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(student.displayName, style: AppTextStyles.subtitle),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  '@${student.nickname}',
+                  style: AppTextStyles.caption.copyWith(
+                    color: p.xpGold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right_rounded, color: p.textMid),
+        ],
       ),
     );
   }

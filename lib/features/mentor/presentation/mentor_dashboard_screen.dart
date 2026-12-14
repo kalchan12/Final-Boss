@@ -5,6 +5,7 @@ import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/mentor/domain/mentor_overview_models.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_dashboard_providers.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
@@ -162,19 +163,45 @@ class _OverviewStudentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final hasPending = student.pendingReviews > 0;
+    final accent = hasPending ? p.danger : p.primary;
 
     return GameCard(
-      accentColor: hasPending ? p.danger : p.primary,
+      accentColor: accent,
+      accentPlacement: hasPending
+          ? GameCardAccent.leftBar
+          : GameCardAccent.topGlow,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  border: Border.all(color: accent.withValues(alpha: 0.35)),
+                ),
+                child: Center(
+                  child: Text(
+                    student.displayName.isNotEmpty
+                        ? student.displayName[0].toUpperCase()
+                        : '?',
+                    style: AppTextStyles.subtitle.copyWith(color: accent),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(student.displayName, style: AppTextStyles.title),
+                    Text(
+                      student.displayName,
+                      style: AppTextStyles.subtitle,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     Text(
                       '@${student.nickname} · '
                       '${AppStrings.levelPrefix} ${student.level}',
@@ -183,22 +210,10 @@ class _OverviewStudentCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: p.primary.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(AppRadius.chip),
-                ),
-                child: Text(
-                  '${AppStrings.questScoreLabel}: ${student.questScore}',
-                  style: AppTextStyles.statNumber.copyWith(
-                    fontSize: 15,
-                    color: p.primary,
-                  ),
-                ),
+              const SizedBox(width: AppSpacing.sm),
+              StatusPill(
+                label: '${AppStrings.questScoreLabel}: ${student.questScore}',
+                color: p.primary,
               ),
             ],
           ),
@@ -209,15 +224,15 @@ class _OverviewStudentCard extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               StreakFlame(streakDays: student.streak, freezes: student.freezes),
-              Text(
-                '+${student.xpThisWeek} XP ${AppStrings.xpThisWeekLabel}',
-                style: AppTextStyles.caption.copyWith(
-                  color: p.xpGold,
-                  fontWeight: FontWeight.w700,
-                ),
+              StatusPill(
+                label:
+                    '+${student.xpThisWeek} XP ${AppStrings.xpThisWeekLabel}',
+                color: p.xpGold,
               ),
             ],
           ),
+          const SizedBox(height: AppSpacing.md),
+          Divider(height: 1, color: p.border),
           const SizedBox(height: AppSpacing.sm),
           SizedBox(
             width: double.infinity,
@@ -234,19 +249,13 @@ class _OverviewStudentCard extends StatelessWidget {
                   style: AppTextStyles.caption,
                 ),
                 if (hasPending)
-                  ActionChip(
-                    onPressed: onTapPending,
-                    avatar: Icon(
-                      Icons.circle,
-                      size: 10,
+                  InkWell(
+                    onTap: onTapPending,
+                    borderRadius: BorderRadius.circular(AppRadius.chip),
+                    child: StatusPill(
+                      label: '${student.pendingReviews} pending',
+                      icon: Icons.rate_review_rounded,
                       color: p.danger,
-                    ),
-                    label: Text('${student.pendingReviews} pending'),
-                    backgroundColor: p.danger.withValues(alpha: 0.16),
-                    side: BorderSide.none,
-                    labelStyle: AppTextStyles.caption.copyWith(
-                      color: p.danger,
-                      fontWeight: FontWeight.w700,
                     ),
                   ),
               ],

@@ -4,6 +4,7 @@ import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/subjects/domain/subject.dart';
 import 'package:final_boss/features/subjects/presentation/subject_providers.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
@@ -246,11 +247,12 @@ class _MentorSubjectsScreenState extends ConsumerState<MentorSubjectsScreen> {
                 final subject = subjects[index];
                 return GameCard(
                   accentColor: subject.color,
+                  accentPlacement: GameCardAccent.leftBar,
                   child: Row(
                     children: [
-                      CircleAvatar(
-                        backgroundColor: subject.color.withValues(alpha: 0.2),
-                        child: Icon(subject.iconData, color: subject.color),
+                      AppIconBadge(
+                        icon: subject.iconData,
+                        color: subject.color,
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(

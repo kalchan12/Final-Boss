@@ -6,6 +6,7 @@ import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/arena/presentation/arena_providers.dart';
 import 'package:final_boss/features/mentor/data/mentor_settings_repository.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_student_providers.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/responsive_layout.dart';
@@ -161,9 +162,10 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
-                      AppStrings.weeklyPrizeTitle,
-                      style: AppTextStyles.title,
+                    SectionHeader(
+                      title: AppStrings.weeklyPrizeTitle,
+                      icon: Icons.card_giftcard_rounded,
+                      accent: p.xpGold,
                     ),
                     if (_currentPrizeTitle != null &&
                         _currentPrizeTitle!.isNotEmpty) ...[
@@ -197,9 +199,10 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      AppStrings.announceWinnerTitle,
-                      style: AppTextStyles.title,
+                    SectionHeader(
+                      title: AppStrings.announceWinnerTitle,
+                      icon: Icons.emoji_events_rounded,
+                      accent: p.success,
                     ),
                     if (_currentWinnerNickname != null) ...[
                       const SizedBox(height: AppSpacing.xs),
