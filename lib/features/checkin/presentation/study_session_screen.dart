@@ -47,10 +47,12 @@ class StudySessionScreen extends ConsumerStatefulWidget {
 class _StudySessionScreenState extends ConsumerState<StudySessionScreen>
     with WidgetsBindingObserver {
   CheckInSession? _session;
-  Duration _serverOffset = Duration.zero;
+  final Stopwatch _stopwatch = Stopwatch();
+  int _seedElapsedSec = 0;
   Timer? _ticker;
   bool _isStarting = true;
   bool _isCompleting = false;
+  bool _isResyncing = false;
   bool _allowPop = false;
   String? _errorMessage;
 
@@ -65,12 +67,35 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
+    _stopwatch.stop();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && _session != null && mounted) {
+      _resyncWithServer();
+    }
+  }
+
+  void _applySessionClock(CheckInSession session) {
+    final rawElapsed = session.serverNow.difference(session.startedAt).inSeconds;
+    _seedElapsedSec = rawElapsed < 0 ? 0 : rawElapsed;
+    _stopwatch
+      ..reset()
+      ..start();
+  }
+
+  Future<void> _resyncWithServer() async {
+    if (_isResyncing || _isCompleting || _isStarting) return;
+    _isResyncing = true;
+    final repo = ref.read(checkInRepositoryProvider);
+    final result = await repo.startCheckIn(widget.args.blockId);
+    _isResyncing = false;
+    if (!mounted) return;
+    if (result case Success(:final data)) {
+      _session = data;
+      _applySessionClock(data);
       setState(() {});
     }
   }
@@ -87,8 +112,8 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen>
 
     switch (result) {
       case Success(:final data):
-        _serverOffset = data.serverNow.difference(DateTime.now().toUtc());
         _session = data;
+        _applySessionClock(data);
         _isStarting = false;
         _ticker?.cancel();
         _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -116,6 +141,7 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen>
     switch (result) {
       case Success(:final data):
         _ticker?.cancel();
+        _stopwatch.stop();
         ref.invalidate(questScoreProvider);
         ref.invalidate(studentBadgesProvider);
         ref.invalidate(myXpHistoryProvider);
@@ -134,8 +160,7 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen>
   }
 
   int _elapsedSeconds(CheckInSession session) {
-    final syncedNow = DateTime.now().toUtc().add(_serverOffset);
-    final diff = syncedNow.difference(session.startedAt).inSeconds;
+    final diff = _seedElapsedSec + _stopwatch.elapsed.inSeconds;
     return diff < 0 ? 0 : diff;
   }
 

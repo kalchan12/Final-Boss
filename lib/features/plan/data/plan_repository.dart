@@ -141,9 +141,13 @@ class SupabasePlanRepository implements PlanRepository {
     if (error is SocketException) {
       return AppStrings.networkOfflineError;
     }
-    if (error is PostgrestException &&
-        error.message.toLowerCase().contains('row-level security')) {
-      return AppStrings.pastBlockReadOnlyError;
+    if (error is PostgrestException) {
+      if (error.message.toLowerCase().contains('row-level security')) {
+        return AppStrings.pastBlockReadOnlyError;
+      }
+      if (error.message.isNotEmpty) {
+        return error.message;
+      }
     }
     return fallback;
   }
@@ -170,7 +174,11 @@ class UnconfiguredPlanRepository implements PlanRepository {
 
   @override
   Future<Result<List<StudyBlock>>> createBlock(StudyBlockDraft draft) async {
-    return Success(DemoStore.instance.createDemoBlocks(draft));
+    try {
+      return Success(DemoStore.instance.createDemoBlocks(draft));
+    } on StateError catch (err) {
+      return Failure(err.message);
+    }
   }
 
   @override
@@ -178,14 +186,22 @@ class UnconfiguredPlanRepository implements PlanRepository {
     required String blockId,
     required StudyBlockDraft draft,
   }) async {
-    return Success(
-      DemoStore.instance.updateDemoBlock(blockId: blockId, draft: draft),
-    );
+    try {
+      return Success(
+        DemoStore.instance.updateDemoBlock(blockId: blockId, draft: draft),
+      );
+    } on StateError catch (err) {
+      return Failure(err.message);
+    }
   }
 
   @override
   Future<Result<void>> deleteBlock(String blockId) async {
-    DemoStore.instance.blocks.removeWhere((b) => b.id == blockId);
-    return const Success(null);
+    try {
+      DemoStore.instance.deleteDemoBlock(blockId);
+      return const Success(null);
+    } on StateError catch (err) {
+      return Failure(err.message);
+    }
   }
 }

@@ -70,6 +70,9 @@ class DemoStore {
   final List<Subject> subjects = [];
   final List<StudyBlock> blocks = [];
   final Set<String> completedBlockIds = {};
+  final Map<String, DateTime> startedCheckInAt = {};
+  final Map<String, int> actualCheckInSeconds = {};
+  final Map<String, int> awardedCheckInXp = {};
   final List<Submission> submissions = [];
   final List<PendingReviewItem> reviewQueue = [];
   final List<PracticeQuestion> questions = [];
@@ -307,6 +310,7 @@ class DemoStore {
     ) {
       final sub = b.subjectId != null ? subMap[b.subjectId] : null;
       final done = completedBlockIds.contains(b.id);
+      final started = startedCheckInAt.containsKey(b.id);
       return TodayStudyBlock(
         id: b.id,
         title: b.title,
@@ -317,8 +321,9 @@ class DemoStore {
         subjectName: sub?.name,
         subjectColorHex: sub?.colorHex,
         subjectIconKey: sub?.iconKey,
-        checkInStatus: done ? 'done' : 'pending',
-        xpAwarded: done ? 25 : 0,
+        checkInStatus: done ? 'done' : (started ? 'started' : 'pending'),
+        xpAwarded: done ? (awardedCheckInXp[b.id] ?? 25) : 0,
+        actualMinutes: ((actualCheckInSeconds[b.id] ?? 0) / 60).floor(),
       );
     }).toList();
 
@@ -419,17 +424,20 @@ class DemoStore {
   }
 
   CheckInSession startDemoCheckIn(String blockId) {
-    final block = blocks.firstWhere(
-      (b) => b.id == blockId,
-      orElse: () => blocks.first,
-    );
+    final idx = blocks.indexWhere((b) => b.id == blockId);
+    if (idx == -1) {
+      throw StateError('Study block not found');
+    }
+    if (completedBlockIds.contains(blockId)) {
+      throw StateError('Check-in already completed');
+    }
+    final block = blocks[idx];
     final now = DateTime.now().toUtc();
-    // Pre-advance elapsed time past 80% so preview testers can complete immediately.
-    final preElapsedSec = (block.durationMin * 60 * 0.85).round();
+    final startedAt = startedCheckInAt.putIfAbsent(blockId, () => now);
     return CheckInSession(
-      id: _nextId('ci'),
+      id: 'ci-$blockId',
       blockId: blockId,
-      startedAt: now.subtract(Duration(seconds: preElapsedSec)),
+      startedAt: startedAt,
       serverNow: now,
       durationMin: block.durationMin,
       status: 'started',
@@ -437,10 +445,47 @@ class DemoStore {
   }
 
   CheckInCompletionSummary completeDemoCheckIn(String blockId) {
+    final idx = blocks.indexWhere((b) => b.id == blockId);
+    if (idx == -1) {
+      throw StateError('Study block not found');
+    }
+    if (completedBlockIds.contains(blockId)) {
+      throw StateError('Check-in already completed');
+    }
+    final startedAt = startedCheckInAt[blockId];
+    if (startedAt == null) {
+      throw StateError('Start the study session first');
+    }
+    final block = blocks[idx];
+    final now = DateTime.now().toUtc();
+    final elapsedSec = now.difference(startedAt).inSeconds;
+    final requiredSec = (block.durationMin * 60 * 0.80).ceil();
+    if (elapsedSec < requiredSec) {
+      throw StateError(
+        'Study at least 80% of the block before completing ($elapsedSec/$requiredSec s)',
+      );
+    }
+
+    final maxSec = block.durationMin * 60;
+    final actualSec = elapsedSec.clamp(0, maxSec);
+    final actualMin = (actualSec / 60).floor();
+    final doneForDateCount = blocks
+        .where(
+          (b) =>
+              b.plannedDate == block.plannedDate &&
+              completedBlockIds.contains(b.id),
+        )
+        .length;
     final prevLevel = levelForXp(studentXp);
-    final gained = doubleXpEnabled ? 50 : 25;
+    final rawGain = doubleXpEnabled ? 50 : 25;
+    final gained = doneForDateCount < 3 ? rawGain : 0;
+
     completedBlockIds.add(blockId);
-    _awardXp(gained, 'Study check-in completed');
+    actualCheckInSeconds[blockId] = actualSec;
+    awardedCheckInXp[blockId] = gained;
+    if (gained > 0) {
+      _awardXp(gained, 'Study check-in completed');
+    }
     final newLevel = levelForXp(studentXp);
     return CheckInCompletionSummary(
       xpGained: gained,
@@ -452,6 +497,8 @@ class DemoStore {
       streak: studentStreak,
       freezes: freezes,
       freezeEarned: false,
+      actualMinutes: actualMin,
+      actualSeconds: actualSec,
     );
   }
 
@@ -544,7 +591,33 @@ class DemoStore {
     );
   }
 
+  int _requireMutableBlockIndex(String blockId) {
+    final idx = blocks.indexWhere((b) => b.id == blockId);
+    if (idx == -1) {
+      throw StateError('Study block not found');
+    }
+    if (completedBlockIds.contains(blockId) ||
+        startedCheckInAt.containsKey(blockId)) {
+      throw StateError(
+        'Cannot change or delete a study block once check-in has started',
+      );
+    }
+    final today = DateHelpers.dateOnly(DateTime.now());
+    final planned = DateHelpers.parseIsoDate(blocks[idx].plannedDate);
+    if (DateHelpers.isPastDay(planned, today)) {
+      throw StateError('Past study blocks are read-only');
+    }
+    return idx;
+  }
+
   List<StudyBlock> createDemoBlocks(StudyBlockDraft draft) {
+    if (draft.durationMin < 5 || draft.durationMin > 240) {
+      throw StateError('Study block duration must be between 5 and 240 min');
+    }
+    final today = DateHelpers.dateOnly(DateTime.now());
+    if (DateHelpers.isPastDay(draft.plannedDate, today)) {
+      throw StateError('Cannot schedule study blocks in the past');
+    }
     final created = <StudyBlock>[];
     final weeks = draft.repeatWeekly ? 4 : 1;
     final seriesId = draft.repeatWeekly ? _nextId('series') : null;
@@ -571,21 +644,33 @@ class DemoStore {
     required String blockId,
     required StudyBlockDraft draft,
   }) {
+    if (draft.durationMin < 5 || draft.durationMin > 240) {
+      throw StateError('Study block duration must be between 5 and 240 min');
+    }
+    final today = DateHelpers.dateOnly(DateTime.now());
+    if (DateHelpers.isPastDay(draft.plannedDate, today)) {
+      throw StateError('Cannot move a study block into the past');
+    }
+    final idx = _requireMutableBlockIndex(blockId);
+    final existing = blocks[idx];
     final updated = StudyBlock(
       id: blockId,
-      studentId: _studentProfile.id,
+      studentId: existing.studentId,
       subjectId: draft.subjectId,
       title: draft.title,
       plannedDate: DateHelpers.toIsoDate(draft.plannedDate),
       startTime: draft.startTime,
       durationMin: draft.durationMin,
-      createdBy: _studentProfile.id,
+      seriesId: existing.seriesId,
+      createdBy: existing.createdBy,
     );
-    final idx = blocks.indexWhere((b) => b.id == blockId);
-    if (idx != -1) {
-      blocks[idx] = updated;
-    }
+    blocks[idx] = updated;
     return updated;
+  }
+
+  void deleteDemoBlock(String blockId) {
+    final idx = _requireMutableBlockIndex(blockId);
+    blocks.removeAt(idx);
   }
 
   QuestionAttemptOutcome submitDemoAttempt({

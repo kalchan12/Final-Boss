@@ -64,13 +64,21 @@ class UnconfiguredCheckInRepository implements CheckInRepository {
 
   @override
   Future<Result<CheckInSession>> startCheckIn(String blockId) async {
-    return Success(DemoStore.instance.startDemoCheckIn(blockId));
+    try {
+      return Success(DemoStore.instance.startDemoCheckIn(blockId));
+    } on StateError catch (err) {
+      return Failure(err.message);
+    }
   }
 
   @override
   Future<Result<CheckInCompletionSummary>> completeCheckIn(
     String blockId,
   ) async {
-    return Success(DemoStore.instance.completeDemoCheckIn(blockId));
+    try {
+      return Success(DemoStore.instance.completeDemoCheckIn(blockId));
+    } on StateError catch (err) {
+      return Failure(err.message);
+    }
   }
 }

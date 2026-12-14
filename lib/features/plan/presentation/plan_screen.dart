@@ -3,6 +3,7 @@ import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/utils/date_helpers.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/home/presentation/home_providers.dart';
 import 'package:final_boss/features/plan/domain/study_block.dart';
 import 'package:final_boss/features/plan/presentation/plan_providers.dart';
 import 'package:final_boss/features/plan/presentation/study_block_editor_sheet.dart';
@@ -90,6 +91,12 @@ class PlanScreen extends ConsumerWidget {
     final monday = DateHelpers.mondayOfWeek(selectedDay);
     final isPast = DateHelpers.isPastDay(selectedDay, today);
     final blocksAsync = ref.watch(planWeekProvider);
+    final todayBlocks =
+        ref.watch(homeControllerProvider).summary?.todayBlocks ?? const [];
+    final lockedStatusByBlockId = {
+      for (final b in todayBlocks)
+        if (b.isStarted || b.isDone) b.id: b.checkInStatus,
+    };
     final subjects = ref.watch(subjectsProvider).asData?.value ?? const [];
     final subjectById = {for (final s in subjects) s.id: s};
 
@@ -219,11 +226,13 @@ class PlanScreen extends ConsumerWidget {
                         final subject = block.subjectId == null
                             ? null
                             : subjectById[block.subjectId!];
+                        final lockStatus = lockedStatusByBlockId[block.id];
 
                         return _PlanBlockCard(
                           block: block,
                           subject: subject,
                           isPast: isPast,
+                          lockStatus: lockStatus,
                           onEdit: () => _openEditor(
                             context,
                             selectedDay,
@@ -394,6 +403,7 @@ class _PlanBlockCard extends StatelessWidget {
     required this.block,
     required this.subject,
     required this.isPast,
+    this.lockStatus,
     required this.onEdit,
     required this.onDelete,
   });
@@ -401,6 +411,7 @@ class _PlanBlockCard extends StatelessWidget {
   final StudyBlock block;
   final Subject? subject;
   final bool isPast;
+  final String? lockStatus;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -456,7 +467,15 @@ class _PlanBlockCard extends StatelessWidget {
               ],
             ),
           ),
-          if (!isPast) ...[
+          if (lockStatus != null)
+            StatusPill(
+              label: lockStatus == 'done' ? 'Done' : 'Started',
+              icon: lockStatus == 'done'
+                  ? Icons.check_circle_rounded
+                  : Icons.lock_clock_rounded,
+              color: lockStatus == 'done' ? p.success : p.info,
+            )
+          else if (!isPast) ...[
             IconButton(
               tooltip: 'Edit',
               onPressed: onEdit,

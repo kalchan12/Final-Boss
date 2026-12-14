@@ -589,8 +589,11 @@ class _TodayBlockCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${block.subjectName ?? AppStrings.selectSubjectLabel} · '
-                  '${block.shortTime} · ${block.durationMin} min',
+                  block.isDone && block.actualMinutes > 0
+                      ? '${block.subjectName ?? AppStrings.selectSubjectLabel} · '
+                            '${block.actualMinutes} / ${block.durationMin} min studied'
+                      : '${block.subjectName ?? AppStrings.selectSubjectLabel} · '
+                            '${block.shortTime} · ${block.durationMin} min',
                   style: AppTextStyles.caption.copyWith(
                     color: accent,
                     fontWeight: FontWeight.w700,

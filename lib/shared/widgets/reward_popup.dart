@@ -133,6 +133,14 @@ class _RewardPopupState extends State<RewardPopup> {
                   },
                 ),
                 const SizedBox(height: AppSpacing.md),
+                if (s.actualMinutes > 0) ...[
+                  StatusPill(
+                    label: 'Studied ${s.actualMinutes} min',
+                    icon: Icons.timer_rounded,
+                    color: p.info,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
                 StreakFlame(streakDays: s.streak, freezes: s.freezes),
                 if (s.freezeEarned) ...[
                   const SizedBox(height: AppSpacing.sm),

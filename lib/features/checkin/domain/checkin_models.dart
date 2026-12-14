@@ -42,6 +42,8 @@ class CheckInCompletionSummary {
     required this.streak,
     required this.freezes,
     required this.freezeEarned,
+    this.actualMinutes = 0,
+    this.actualSeconds = 0,
   });
 
   final int xpGained;
@@ -53,6 +55,8 @@ class CheckInCompletionSummary {
   final int streak;
   final int freezes;
   final bool freezeEarned;
+  final int actualMinutes;
+  final int actualSeconds;
 
   factory CheckInCompletionSummary.fromJson(Map<String, dynamic> json) {
     return CheckInCompletionSummary(
@@ -65,6 +69,8 @@ class CheckInCompletionSummary {
       streak: (json['streak'] as num).toInt(),
       freezes: (json['freezes'] as num).toInt(),
       freezeEarned: (json['freeze_earned'] as bool?) ?? false,
+      actualMinutes: (json['actual_minutes'] as num?)?.toInt() ?? 0,
+      actualSeconds: (json['actual_seconds'] as num?)?.toInt() ?? 0,
     );
   }
 }

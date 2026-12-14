@@ -19,6 +19,7 @@ class TodayStudyBlock {
     this.subjectIconKey,
     this.checkInStatus = 'pending',
     this.xpAwarded = 0,
+    this.actualMinutes = 0,
   });
 
   final String id;
@@ -32,6 +33,7 @@ class TodayStudyBlock {
   final String? subjectIconKey;
   final String checkInStatus; // 'pending', 'started', 'done'
   final int xpAwarded;
+  final int actualMinutes;
 
   bool get isDone => checkInStatus == 'done';
   bool get isStarted => checkInStatus == 'started';
@@ -56,6 +58,7 @@ class TodayStudyBlock {
       subjectIconKey: json['subject_icon'] as String?,
       checkInStatus: (json['check_in_status'] as String?) ?? 'pending',
       xpAwarded: (json['xp_awarded'] as num?)?.toInt() ?? 0,
+      actualMinutes: (json['actual_minutes'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -71,6 +74,7 @@ class TodayStudyBlock {
     'subject_icon': subjectIconKey,
     'check_in_status': checkInStatus,
     'xp_awarded': xpAwarded,
+    'actual_minutes': actualMinutes,
   };
 }
 
