@@ -3,9 +3,9 @@
 **The agent must update this file at the end of every task.** Keep it short and current. Read it first in every session.
 
 ## Current status
-- **Phase:** 8 (Bug fixes, full theme audit, mentor security controls & UX polish) — COMPLETE
+- **Phase:** 10 (Weekly cash prize tracking & cache-first fast launch) — COMPLETE
 - **Last updated by:** Lead Engineer Agent / 2026-12-14
-- **Next action:** Create Supabase project, apply migrations `0001`–`0020` + Edge Functions (`create-student`, `manage-student`), and test on an Android device/tablet
+- **Next action:** Create Supabase project, apply migrations `0001`–`0021` + Edge Functions (`create-student`, `manage-student`), and test on an Android device/tablet
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -36,8 +36,9 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
   18. `supabase/migrations/0018_phase4_game_lock.sql`
   19. `supabase/migrations/0019_phase7_xp_history_and_weekly_progress.sql`
   20. `supabase/migrations/0020_phase8_mentor_controls.sql`
-  21. Deploy Edge Functions `supabase/functions/create-student/index.ts` and `supabase/functions/manage-student/index.ts`, and turn **OFF** public email sign-ups in Supabase Auth settings.
-  22. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql`, `0002_phase3_and_phase4_rls_test.sql`, and `0003_phase8_mentor_controls_test.sql` to verify RLS and RPG rules (roll back automatically).
+  21. `supabase/migrations/0021_weekly_prize_money.sql`
+  22. Deploy Edge Functions `supabase/functions/create-student/index.ts` and `supabase/functions/manage-student/index.ts`, and turn **OFF** public email sign-ups in Supabase Auth settings.
+  23. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql`, `0002_phase3_and_phase4_rls_test.sql`, and `0003_phase8_mentor_controls_test.sql` to verify RLS and RPG rules (roll back automatically).
 
 ## Done
 - Updated project docs (`AGENT.md`, `ARCHITECTURE.md`, `MASTER_PROMPT.md`, `PLAN.md`, `STATE.md`) to use the app name **Final Boss**
@@ -110,12 +111,16 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
   - Added reusable UI primitives `AppIconBadge`, `StatusPill`, and `SectionHeader` (`lib/shared/widgets/app_icon_badge.dart`) eliminating generic `CircleAvatar` + raw `Chip` boilerplate
   - Upgraded `XpBar`, `QuestTile` (with inline progress bars), `MysteryChestCard`, `RivalryCard` (podium + VS emblem + banner), `ThemeSelectorCard` (live miniature palette preview tiles), `BadgesGrid` (intrinsic 2-column medal cards resilient at `1.3x` font scale), `WeeklyGoalCard`, `XpHistoryCard`, `RewardPopup`, `QuestScoreCard`, `EmptyState`, and `ErrorState`
   - Polished Student screens (`LoginScreen`, `StudentHomeScreen`, `PlanScreen`, `ArenaScreen`, `ProfileScreen`, `StudySessionScreen`, `UploadWorkScreen`, `PracticeScreen`) and Mentor screens (`MentorDashboardScreen`, `MentorReviewScreen`, `MentorStudentsScreen`, `MentorSettingsScreen`, `MentorSubjectsScreen`) across Navy Dark, Clean Light, and Pinkish presets; added `test/shared/widgets/card_polish_test.dart`; 87 tests pass, `dart analyze` clean
+- **Phase 10 (Weekly Money Prize & Fast Cold Start):**
+  - Added `supabase/migrations/0021_weekly_prize_money.sql` adding `prizes.reward_amount_etb` and surfacing `weekly_prize` (money pot + winner) directly in `get_home_summary`, `get_leaderboard`, `set_weekly_prize`, `award_weekly_prize`, and `get_weekly_prize_status`
+  - Built shared `WeeklyPrizeCard` (`lib/shared/widgets/weekly_prize_card.dart`) shown on both `StudentHomeScreen` and `ArenaScreen`, plus cash amount input and quick-pot Birr chips (`100/200/500/1000 Birr`) in `MentorSettingsScreen` and `DemoStore`
+  - Improved startup speed via `AppStartupCache` (`lib/core/utils/startup_cache.dart`) preloading `SharedPreferences` + active theme concurrently with `Supabase.initialize` in `main.dart`, cache-first `UserProfile` session restore (`CachedAuthProfileReader` + 6s/8s network timeouts), lazy Game Lock question fetching (`GameLockOverlayScreen`), and a clean shield loading screen; added `test/features/arena/weekly_money_and_startup_test.dart`; 91 tests pass, `dart analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-- Client-side Phases 0–8 are complete and pushed. Ready for Supabase project creation, applying migrations `0001`–`0020`, and deploying `create-student` + `manage-student`.
+- Client-side Phases 0–10 are complete and pushed. Ready for Supabase project creation, applying migrations `0001`–`0021`, and deploying `create-student` + `manage-student`.
 
 ## Decisions log
 | Date | Decision | Why |

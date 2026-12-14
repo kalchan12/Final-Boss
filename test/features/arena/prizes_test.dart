@@ -79,7 +79,10 @@ class _FakeSettingsRepo implements MentorSettingsRepository {
   }
 
   @override
-  Future<Result<void>> setWeeklyPrize(String title) async {
+  Future<Result<void>> setWeeklyPrize(
+    String title, {
+    int rewardAmountEtb = 0,
+  }) async {
     savedPrize = title;
     return const Success(null);
   }
@@ -179,7 +182,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField), 'Physics Guidebook');
+    await tester.enterText(
+      find.widgetWithText(TextField, AppStrings.prizeTitleLabel),
+      'Physics Guidebook',
+    );
     await tester.tap(find.text(AppStrings.savePrizeButton));
     await tester.pumpAndSettle();
     expect(settingsRepo.savedPrize, 'Physics Guidebook');
