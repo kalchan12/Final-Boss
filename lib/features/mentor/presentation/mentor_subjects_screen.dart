@@ -207,11 +207,11 @@ class _MentorSubjectsScreenState extends ConsumerState<MentorSubjectsScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const EmptyState(
+                      EmptyState(
                         icon: Icons.menu_book_rounded,
                         title: AppStrings.subjectsEmptyTitle,
                         subtitle: AppStrings.subjectsEmptySubtitle,
-                        accentColor: AppColors.xpGold,
+                        accentColor: context.palette.xpGold,
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       BigButton(
@@ -266,9 +266,9 @@ class _MentorSubjectsScreenState extends ConsumerState<MentorSubjectsScreen> {
                             : () => ref
                                   .read(subjectsProvider.notifier)
                                   .deleteSubject(subject.id),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.delete_outline_rounded,
-                          color: AppColors.textMid,
+                          color: context.palette.textMid,
                         ),
                       ),
                     ],

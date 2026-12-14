@@ -19,6 +19,7 @@ class SubjectPicker extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
     final subjectsAsync = ref.watch(subjectsProvider);
 
     return Column(
@@ -27,13 +28,13 @@ class SubjectPicker extends ConsumerWidget {
         const Text(AppStrings.selectSubjectLabel, style: AppTextStyles.subtitle),
         const SizedBox(height: AppSpacing.sm),
         subjectsAsync.when(
-          loading: () => const LinearProgressIndicator(
-            color: AppColors.primary,
-            backgroundColor: AppColors.surfaceHigh,
+          loading: () => LinearProgressIndicator(
+            color: p.primary,
+            backgroundColor: p.surfaceHigh,
           ),
           error: (_, _) => Text(
             AppStrings.loadSubjectsError,
-            style: AppTextStyles.caption.copyWith(color: AppColors.danger),
+            style: AppTextStyles.caption.copyWith(color: p.danger),
           ),
           data: (subjects) {
             if (subjects.isEmpty) {

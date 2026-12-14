@@ -111,7 +111,9 @@ class _AddMockTestSheetState extends ConsumerState<AddMockTestSheet> {
               if (_errorMessage != null) ...[
                 Text(
                   _errorMessage!,
-                  style: AppTextStyles.caption.copyWith(color: AppColors.danger),
+                  style: AppTextStyles.caption.copyWith(
+                    color: context.palette.danger,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.md),
               ],

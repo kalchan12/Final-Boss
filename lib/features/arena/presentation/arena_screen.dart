@@ -76,14 +76,14 @@ class ArenaScreen extends ConsumerWidget {
               ),
               data: (data) {
                 if (data.entries.isEmpty) {
-                  return const Padding(
-                    padding: EdgeInsets.all(AppSpacing.lg),
+                  return Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
                     child: Center(
                       child: EmptyState(
                         icon: Icons.emoji_events_rounded,
                         title: AppStrings.arenaEmptyTitle,
                         subtitle: AppStrings.arenaEmptySubtitle,
-                        accentColor: AppColors.xpGold,
+                        accentColor: context.palette.xpGold,
                       ),
                     ),
                   );
@@ -137,8 +137,9 @@ class _WeeklyPrizeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final hasWinner = prize.winnerNickname != null;
-    final accent = hasWinner ? AppColors.success : AppColors.xpGold;
+    final accent = hasWinner ? p.success : p.xpGold;
 
     return GameCard(
       accentColor: accent,
@@ -184,11 +185,12 @@ class _LeaderboardRowCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final isFirst = entry.rank == 1;
-    final accent = isFirst ? AppColors.xpGold : AppColors.primary;
+    final accent = isFirst ? p.xpGold : p.primary;
 
     return GameCard(
-      accentColor: entry.isMe ? AppColors.info : accent,
+      accentColor: entry.isMe ? p.info : accent,
       child: Row(
         children: [
           Container(
@@ -230,14 +232,14 @@ class _LeaderboardRowCard extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.info.withValues(alpha: 0.2),
+                          color: p.info.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(AppRadius.chip),
                         ),
                         child: Text(
                           AppStrings.arenaYouBadge,
                           style: AppTextStyles.caption.copyWith(
                             fontSize: 11,
-                            color: AppColors.info,
+                            color: p.info,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -255,7 +257,7 @@ class _LeaderboardRowCard extends StatelessWidget {
           ),
           Text(
             '${entry.xp} XP',
-            style: AppTextStyles.statNumber.copyWith(color: AppColors.xpGold),
+            style: AppTextStyles.statNumber.copyWith(color: p.xpGold),
           ),
         ],
       ),

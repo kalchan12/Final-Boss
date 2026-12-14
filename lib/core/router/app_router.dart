@@ -277,14 +277,15 @@ class _SessionLoadingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    final p = context.palette;
+    return Scaffold(
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(color: AppColors.primary),
-            SizedBox(height: AppSpacing.lg),
-            Text(AppStrings.loadingSession, style: AppTextStyles.caption),
+            CircularProgressIndicator(color: p.primary),
+            const SizedBox(height: AppSpacing.lg),
+            const Text(AppStrings.loadingSession, style: AppTextStyles.caption),
           ],
         ),
       ),

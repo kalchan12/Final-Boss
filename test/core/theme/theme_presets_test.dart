@@ -5,6 +5,8 @@ import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_theme.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/theme/theme_provider.dart';
+import 'package:final_boss/features/arena/presentation/arena_screen.dart';
+import 'package:final_boss/features/plan/presentation/plan_screen.dart';
 import 'package:final_boss/shared/widgets/theme_selector_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -104,5 +106,41 @@ void main() {
 
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('app_theme_preset_v1'), AppThemePreset.light.storageKey);
+  });
+
+  testWidgets('PlanScreen and ArenaScreen use active Light and Pinkish palettes', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+
+    for (final preset in [AppThemePreset.light, AppThemePreset.pinkish]) {
+      final expected = AppPalette.ofPreset(preset);
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: AppTheme.forPreset(preset),
+            home: const PlanScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final fab = tester.widget<FloatingActionButton>(
+        find.byType(FloatingActionButton),
+      );
+      expect(fab.backgroundColor, expected.primary);
+      expect(fab.foregroundColor, expected.onPrimary);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: AppTheme.forPreset(preset),
+            home: const ArenaScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ArenaScreen), findsOneWidget);
+    }
   });
 }

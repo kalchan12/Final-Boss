@@ -163,6 +163,7 @@ class _GameLockSetupScreenState extends ConsumerState<GameLockSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final status = ref.watch(gameLockProvider).status;
     final bridge = ref.read(gameLockBridgeProvider);
 
@@ -173,13 +174,13 @@ class _GameLockSetupScreenState extends ConsumerState<GameLockSetupScreen> {
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
             GameCard(
-              accentColor: AppColors.info,
+              accentColor: p.info,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.shield_rounded, color: AppColors.info),
+                  Icon(Icons.shield_rounded, color: p.info),
                   const SizedBox(width: AppSpacing.md),
-                  Expanded(
+                  const Expanded(
                     child: Text(
                       AppStrings.gameLockPrivacyNotice,
                       style: AppTextStyles.caption,
@@ -190,11 +191,11 @@ class _GameLockSetupScreenState extends ConsumerState<GameLockSetupScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
             GameCard(
-              accentColor: AppColors.primary,
+              accentColor: p.primary,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
+                  const Text(
                     AppStrings.gameLockPinTitle,
                     style: AppTextStyles.subtitle,
                   ),
@@ -204,7 +205,7 @@ class _GameLockSetupScreenState extends ConsumerState<GameLockSetupScreen> {
                         ? 'PIN configured'
                         : 'Set a PIN before enabling lock',
                     style: AppTextStyles.caption.copyWith(
-                      color: _hasPin ? AppColors.success : AppColors.xpGold,
+                      color: _hasPin ? p.success : p.xpGold,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -227,7 +228,7 @@ class _GameLockSetupScreenState extends ConsumerState<GameLockSetupScreen> {
             ),
             const SizedBox(height: AppSpacing.lg),
             GameCard(
-              accentColor: status.enabled ? AppColors.flame : AppColors.textMid,
+              accentColor: status.enabled ? p.flame : p.textMid,
               child: SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
                 value: status.enabled,
@@ -240,7 +241,7 @@ class _GameLockSetupScreenState extends ConsumerState<GameLockSetupScreen> {
                   '${status.blockedPackages.length} apps locked',
                   style: AppTextStyles.caption,
                 ),
-                activeTrackColor: AppColors.flame,
+                activeTrackColor: p.flame,
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -264,8 +265,8 @@ class _GameLockSetupScreenState extends ConsumerState<GameLockSetupScreen> {
                           ? Icons.check_circle_rounded
                           : Icons.open_in_new_rounded,
                       color: status.accessibilityEnabled
-                          ? AppColors.success
-                          : AppColors.primary,
+                          ? p.success
+                          : p.primary,
                     ),
                     onTap: () => bridge.openAccessibilitySettings(),
                   ),
@@ -280,8 +281,8 @@ class _GameLockSetupScreenState extends ConsumerState<GameLockSetupScreen> {
                           ? Icons.check_circle_rounded
                           : Icons.open_in_new_rounded,
                       color: status.deviceAdminEnabled
-                          ? AppColors.success
-                          : AppColors.primary,
+                          ? p.success
+                          : p.primary,
                     ),
                     onTap: () => bridge.requestDeviceAdmin(),
                   ),
@@ -291,9 +292,9 @@ class _GameLockSetupScreenState extends ConsumerState<GameLockSetupScreen> {
                       AppStrings.gameLockBatteryStep,
                       style: AppTextStyles.body,
                     ),
-                    trailing: const Icon(
+                    trailing: Icon(
                       Icons.battery_saver_rounded,
-                      color: AppColors.primary,
+                      color: p.primary,
                     ),
                     onTap: () => bridge.openBatteryOptimizationSettings(),
                   ),
@@ -301,8 +302,8 @@ class _GameLockSetupScreenState extends ConsumerState<GameLockSetupScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            const GameCard(
-              accentColor: AppColors.xpGold,
+            GameCard(
+              accentColor: p.xpGold,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

@@ -51,6 +51,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final authState = ref.watch(authControllerProvider);
     final envConfigured = Env.isConfigured;
 
@@ -66,13 +67,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.shield_rounded,
                       size: 64,
-                      color: AppColors.primary,
+                      color: p.primary,
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    Text(
+                    const Text(
                       AppStrings.appName,
                       style: AppTextStyles.display,
                       textAlign: TextAlign.center,
@@ -81,26 +82,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Text(
                       AppStrings.appTagline,
                       style: AppTextStyles.subtitle.copyWith(
-                        color: AppColors.xpGold,
+                        color: p.xpGold,
                       ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     if (!envConfigured) ...[
                       GameCard(
-                        accentColor: AppColors.info,
+                        accentColor: p.info,
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.visibility_rounded,
-                              color: AppColors.info,
+                              color: p.info,
                             ),
                             const SizedBox(width: AppSpacing.md),
                             Expanded(
                               child: Text(
                                 AppStrings.demoModeNotice,
                                 style: AppTextStyles.caption.copyWith(
-                                  color: AppColors.info,
+                                  color: p.info,
                                 ),
                               ),
                             ),
@@ -111,19 +112,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ],
                     if (authState.errorMessage != null) ...[
                       GameCard(
-                        accentColor: AppColors.danger,
+                        accentColor: p.danger,
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.error_outline_rounded,
-                              color: AppColors.danger,
+                              color: p.danger,
                             ),
                             const SizedBox(width: AppSpacing.md),
                             Expanded(
                               child: Text(
                                 authState.errorMessage!,
                                 style: AppTextStyles.caption.copyWith(
-                                  color: AppColors.danger,
+                                  color: p.danger,
                                 ),
                               ),
                             ),
@@ -133,7 +134,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       const SizedBox(height: AppSpacing.lg),
                     ],
                     GameCard(
-                      accentColor: AppColors.primary,
+                      accentColor: p.primary,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [

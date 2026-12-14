@@ -88,6 +88,7 @@ class _AddStudentScreenState extends ConsumerState<AddStudentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.addStudentTitle)),
       body: SafeArea(
@@ -101,7 +102,7 @@ class _AddStudentScreenState extends ConsumerState<AddStudentScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   GameCard(
-                    accentColor: AppColors.info,
+                    accentColor: p.info,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -113,7 +114,7 @@ class _AddStudentScreenState extends ConsumerState<AddStudentScreen> {
                         Text(
                           AppStrings.examCountdownNote,
                           style: AppTextStyles.caption.copyWith(
-                            color: AppColors.info,
+                            color: p.info,
                           ),
                         ),
                       ],
@@ -122,19 +123,19 @@ class _AddStudentScreenState extends ConsumerState<AddStudentScreen> {
                   const SizedBox(height: AppSpacing.lg),
                   if (_errorMessage != null) ...[
                     GameCard(
-                      accentColor: AppColors.danger,
+                      accentColor: p.danger,
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.error_outline_rounded,
-                            color: AppColors.danger,
+                            color: p.danger,
                           ),
                           const SizedBox(width: AppSpacing.md),
                           Expanded(
                             child: Text(
                               _errorMessage!,
                               style: AppTextStyles.caption.copyWith(
-                                color: AppColors.danger,
+                                color: p.danger,
                               ),
                             ),
                           ),
@@ -144,7 +145,7 @@ class _AddStudentScreenState extends ConsumerState<AddStudentScreen> {
                     const SizedBox(height: AppSpacing.lg),
                   ],
                   GameCard(
-                    accentColor: AppColors.primary,
+                    accentColor: p.primary,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

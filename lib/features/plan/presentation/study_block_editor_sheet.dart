@@ -114,6 +114,7 @@ class _StudyBlockEditorSheetState extends ConsumerState<StudyBlockEditorSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Padding(
@@ -141,7 +142,7 @@ class _StudyBlockEditorSheetState extends ConsumerState<StudyBlockEditorSheet> {
                 Text(
                   _errorMessage!,
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.danger,
+                    color: p.danger,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -191,7 +192,11 @@ class _StudyBlockEditorSheetState extends ConsumerState<StudyBlockEditorSheet> {
                           ? null
                           : (_) => setState(() => _durationMin = mins),
                       label: Text('$mins min'),
-                      selectedColor: AppColors.primary,
+                      selectedColor: p.primary,
+                      labelStyle: AppTextStyles.caption.copyWith(
+                        color: _durationMin == mins ? p.onPrimary : p.textHigh,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                 ],
               ),
@@ -207,7 +212,7 @@ class _StudyBlockEditorSheetState extends ConsumerState<StudyBlockEditorSheet> {
                     AppStrings.repeatWeeklyLabel,
                     style: AppTextStyles.body,
                   ),
-                  activeTrackColor: AppColors.primary,
+                  activeTrackColor: p.primary,
                 ),
               ],
               const SizedBox(height: AppSpacing.lg),

@@ -62,6 +62,7 @@ class _GameLockOverlayScreenState extends ConsumerState<GameLockOverlayScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final lockState = ref.watch(gameLockProvider);
     final challenge = lockState.challenge;
 
@@ -79,8 +80,8 @@ class _GameLockOverlayScreenState extends ConsumerState<GameLockOverlayScreen> {
                 children: [
                   GameCard(
                     accentColor: lockState.unlockedJustNow
-                        ? AppColors.success
-                        : AppColors.flame,
+                        ? p.success
+                        : p.flame,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -91,12 +92,12 @@ class _GameLockOverlayScreenState extends ConsumerState<GameLockOverlayScreen> {
                                   ? Icons.lock_open_rounded
                                   : Icons.lock_rounded,
                               color: lockState.unlockedJustNow
-                                  ? AppColors.success
-                                  : AppColors.flame,
+                                  ? p.success
+                                  : p.flame,
                               size: 28,
                             ),
                             const SizedBox(width: AppSpacing.md),
-                            Expanded(
+                            const Expanded(
                               child: Text(
                                 AppStrings.gameLockTitle,
                                 style: AppTextStyles.title,
@@ -131,7 +132,7 @@ class _GameLockOverlayScreenState extends ConsumerState<GameLockOverlayScreen> {
                     ),
                   ] else if (challenge != null) ...[
                     GameCard(
-                      accentColor: AppColors.primary,
+                      accentColor: p.primary,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -144,7 +145,7 @@ class _GameLockOverlayScreenState extends ConsumerState<GameLockOverlayScreen> {
                                     vertical: AppSpacing.xs,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.primary.withValues(
+                                    color: p.primary.withValues(
                                       alpha: 0.16,
                                     ),
                                     borderRadius: BorderRadius.circular(
@@ -156,7 +157,7 @@ class _GameLockOverlayScreenState extends ConsumerState<GameLockOverlayScreen> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTextStyles.caption.copyWith(
-                                      color: AppColors.primary,
+                                      color: p.primary,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -205,11 +206,11 @@ class _GameLockOverlayScreenState extends ConsumerState<GameLockOverlayScreen> {
                         lockState.errorMessage != null) ...[
                       const SizedBox(height: AppSpacing.md),
                       GameCard(
-                        accentColor: AppColors.danger,
+                        accentColor: p.danger,
                         child: Text(
                           lockState.errorMessage ?? lockState.feedbackMessage!,
                           style: AppTextStyles.body.copyWith(
-                            color: AppColors.danger,
+                            color: p.danger,
                           ),
                         ),
                       ),

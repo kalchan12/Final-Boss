@@ -46,9 +46,9 @@ class _MentorQuestionsScreenState extends ConsumerState<MentorQuestionsScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text(
+            child: Text(
               AppStrings.deleteButton,
-              style: TextStyle(color: AppColors.danger),
+              style: TextStyle(color: Theme.of(ctx).colorScheme.error),
             ),
           ),
         ],
@@ -68,6 +68,7 @@ class _MentorQuestionsScreenState extends ConsumerState<MentorQuestionsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final questionsAsync = ref.watch(mentorQuestionsProvider);
     final subjects = ref.watch(subjectsProvider).asData?.value ?? const [];
 
@@ -103,11 +104,11 @@ class _MentorQuestionsScreenState extends ConsumerState<MentorQuestionsScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const EmptyState(
+                      EmptyState(
                         icon: Icons.quiz_rounded,
                         title: AppStrings.mentorQuestionsEmptyTitle,
                         subtitle: AppStrings.mentorQuestionsEmptySubtitle,
-                        accentColor: AppColors.primary,
+                        accentColor: p.primary,
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       BigButton(
@@ -164,14 +165,14 @@ class _MentorQuestionsScreenState extends ConsumerState<MentorQuestionsScreen> {
                   ),
                 Expanded(
                   child: filtered.isEmpty
-                      ? const Padding(
-                          padding: EdgeInsets.all(AppSpacing.lg),
+                      ? Padding(
+                          padding: const EdgeInsets.all(AppSpacing.lg),
                           child: Center(
                             child: EmptyState(
                               icon: Icons.filter_list_off_rounded,
                               title: AppStrings.noFilteredQuestionsTitle,
                               subtitle: AppStrings.noFilteredQuestionsSubtitle,
-                              accentColor: AppColors.primary,
+                              accentColor: p.primary,
                             ),
                           ),
                         )
@@ -188,7 +189,7 @@ class _MentorQuestionsScreenState extends ConsumerState<MentorQuestionsScreen> {
                               final q = filtered[index];
                               final accent = q.subjectColor != null
                                   ? AppColors.fromSubjectHex(q.subjectColor!)
-                                  : AppColors.primary;
+                                  : p.primary;
                               final correctIdx = q.correctIndex;
                               final correctLabel =
                                   correctIdx != null &&
@@ -222,9 +223,9 @@ class _MentorQuestionsScreenState extends ConsumerState<MentorQuestionsScreen> {
                                           tooltip: AppStrings.deleteButton,
                                           onPressed: () =>
                                               _deleteQuestion(q.id),
-                                          icon: const Icon(
+                                          icon: Icon(
                                             Icons.delete_outline_rounded,
-                                            color: AppColors.danger,
+                                            color: p.danger,
                                           ),
                                         ),
                                       ],
@@ -236,7 +237,7 @@ class _MentorQuestionsScreenState extends ConsumerState<MentorQuestionsScreen> {
                                         '${AppStrings.correctOptionLabel}: '
                                         '$correctLabel',
                                         style: AppTextStyles.caption.copyWith(
-                                          color: AppColors.success,
+                                          color: p.success,
                                         ),
                                       ),
                                     ],
@@ -404,7 +405,7 @@ class _CreateQuestionDialogState extends ConsumerState<_CreateQuestionDialog> {
                 Text(
                   _error!,
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.danger,
+                    color: context.palette.danger,
                   ),
                 ),
               ],

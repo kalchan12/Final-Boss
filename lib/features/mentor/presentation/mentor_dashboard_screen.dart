@@ -160,10 +160,11 @@ class _OverviewStudentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final hasPending = student.pendingReviews > 0;
 
     return GameCard(
-      accentColor: hasPending ? AppColors.danger : AppColors.primary,
+      accentColor: hasPending ? p.danger : p.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -188,14 +189,14 @@ class _OverviewStudentCard extends StatelessWidget {
                   vertical: AppSpacing.xs,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.2),
+                  color: p.primary.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(AppRadius.chip),
                 ),
                 child: Text(
                   '${AppStrings.questScoreLabel}: ${student.questScore}',
                   style: AppTextStyles.statNumber.copyWith(
                     fontSize: 15,
-                    color: AppColors.primary,
+                    color: p.primary,
                   ),
                 ),
               ),
@@ -211,7 +212,7 @@ class _OverviewStudentCard extends StatelessWidget {
               Text(
                 '+${student.xpThisWeek} XP ${AppStrings.xpThisWeekLabel}',
                 style: AppTextStyles.caption.copyWith(
-                  color: AppColors.xpGold,
+                  color: p.xpGold,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -235,16 +236,16 @@ class _OverviewStudentCard extends StatelessWidget {
                 if (hasPending)
                   ActionChip(
                     onPressed: onTapPending,
-                    avatar: const Icon(
+                    avatar: Icon(
                       Icons.circle,
                       size: 10,
-                      color: AppColors.danger,
+                      color: p.danger,
                     ),
                     label: Text('${student.pendingReviews} pending'),
-                    backgroundColor: AppColors.danger.withValues(alpha: 0.16),
+                    backgroundColor: p.danger.withValues(alpha: 0.16),
                     side: BorderSide.none,
                     labelStyle: AppTextStyles.caption.copyWith(
-                      color: AppColors.danger,
+                      color: p.danger,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
