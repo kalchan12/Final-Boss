@@ -1,6 +1,7 @@
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:flutter/material.dart';
 
@@ -23,25 +24,35 @@ class MysteryChestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final accent = opened ? p.success : (ready ? p.xpGold : p.textMid);
+    final isReady = ready && !opened;
 
     return GameCard(
       accentColor: accent,
+      hero: isReady,
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: accent.withValues(alpha: 0.18),
-            child: Icon(
-              opened ? Icons.inventory_2_outlined : Icons.card_giftcard_rounded,
-              color: accent,
-            ),
+          AppIconBadge(
+            icon: opened
+                ? Icons.inventory_2_rounded
+                : (isReady
+                      ? Icons.auto_awesome_rounded
+                      : Icons.card_giftcard_rounded),
+            color: accent,
+            size: 46,
+            iconSize: 22,
+            filled: isReady,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(AppStrings.chestTitle, style: AppTextStyles.subtitle),
+                Text(
+                  AppStrings.chestTitle,
+                  style: AppTextStyles.subtitle.copyWith(
+                    color: isReady ? p.xpGold : p.textHigh,
+                  ),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   opened
@@ -52,7 +63,7 @@ class MysteryChestCard extends StatelessWidget {
               ],
             ),
           ),
-          if (ready && !opened) ...[
+          if (isReady) ...[
             const SizedBox(width: AppSpacing.sm),
             FilledButton(
               onPressed: isOpening ? null : onOpen,
@@ -61,6 +72,13 @@ class MysteryChestCard extends StatelessWidget {
                 foregroundColor: p.onXpGold,
               ),
               child: const Text(AppStrings.chestOpenButton),
+            ),
+          ] else if (opened) ...[
+            const SizedBox(width: AppSpacing.sm),
+            StatusPill(
+              label: AppStrings.statusApproved,
+              color: p.success,
+              icon: Icons.check_rounded,
             ),
           ],
         ],

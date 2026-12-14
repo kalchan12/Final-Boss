@@ -1,6 +1,7 @@
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:flutter/material.dart';
 
@@ -32,55 +33,57 @@ class WeeklyGoalCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                goalReached ? Icons.verified_rounded : Icons.camera_alt_rounded,
-                size: 20,
+              AppIconBadge(
+                icon: goalReached
+                    ? Icons.verified_rounded
+                    : Icons.camera_alt_rounded,
                 color: accent,
+                size: 38,
+                iconSize: 18,
+                filled: goalReached,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.md),
               const Expanded(
                 child: Text(
                   AppStrings.weeklyGoalTitle,
                   style: AppTextStyles.subtitle,
                 ),
               ),
-              Text(
-                '$approved / $safeTarget',
-                style: AppTextStyles.statNumber.copyWith(
-                  fontSize: 16,
-                  color: accent,
-                ),
+              StatusPill(
+                label: '$approved / $safeTarget',
+                color: accent,
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.md),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.chip),
             child: LinearProgressIndicator(
               value: clampedProgress,
-              minHeight: 8,
+              minHeight: 10,
               backgroundColor: palette.surfaceHigh,
               valueColor: AlwaysStoppedAnimation<Color>(accent),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
             children: [
-              Text(
-                goalReached
-                    ? AppStrings.weeklyGoalCompleted
-                    : '$approved / $safeTarget ${AppStrings.weeklyGoalRemaining}',
-                style: AppTextStyles.caption,
-              ),
-              if (onUploadTap != null && !goalReached)
-                TextButton(
-                  onPressed: onUploadTap,
-                  child: const Text(AppStrings.uploadWorkFab),
+              Expanded(
+                child: Text(
+                  goalReached
+                      ? AppStrings.weeklyGoalCompleted
+                      : '$approved / $safeTarget ${AppStrings.weeklyGoalRemaining}',
+                  style: AppTextStyles.caption,
                 ),
+              ),
+              if (onUploadTap != null && !goalReached) ...[
+                const SizedBox(width: AppSpacing.sm),
+                TextButton.icon(
+                  onPressed: onUploadTap,
+                  icon: const Icon(Icons.upload_rounded, size: 18),
+                  label: const Text(AppStrings.uploadWorkFab),
+                ),
+              ],
             ],
           ),
         ],

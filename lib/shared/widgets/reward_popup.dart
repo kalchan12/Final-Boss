@@ -5,6 +5,7 @@ import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/utils/app_feedback.dart';
 import 'package:final_boss/features/checkin/domain/checkin_models.dart';
 import 'package:final_boss/features/profile/domain/level_titles.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
@@ -88,12 +89,14 @@ class _RewardPopupState extends State<RewardPopup> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  s.levelUp
+                AppIconBadge(
+                  icon: s.levelUp
                       ? Icons.workspace_premium_rounded
                       : Icons.bolt_rounded,
-                  size: 56,
                   color: p.xpGold,
+                  size: 64,
+                  iconSize: 32,
+                  filled: s.levelUp,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
@@ -105,16 +108,10 @@ class _RewardPopupState extends State<RewardPopup> {
                 ),
                 if (s.levelUp) ...[
                   const SizedBox(height: AppSpacing.xs),
-                  Chip(
-                    label: Text(
-                      'Rank: ${LevelTitles.titleForLevel(s.level)}',
-                      style: AppTextStyles.caption.copyWith(
-                        color: p.xpGold,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    backgroundColor: p.xpGold.withValues(alpha: 0.16),
-                    side: BorderSide.none,
+                  StatusPill(
+                    label: 'Rank: ${LevelTitles.titleForLevel(s.level)}',
+                    icon: Icons.auto_awesome_rounded,
+                    color: p.xpGold,
                   )
                       .animate(target: reduceMotion ? 0 : 1)
                       .scale(duration: 350.ms, curve: Curves.easeOutBack),

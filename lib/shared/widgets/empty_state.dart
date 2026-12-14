@@ -1,5 +1,6 @@
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:flutter/material.dart';
 
@@ -26,7 +27,12 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 40, color: accent),
+          AppIconBadge(
+            icon: icon,
+            color: accent,
+            size: 56,
+            iconSize: 28,
+          ),
           const SizedBox(height: AppSpacing.md),
           Text(
             title,

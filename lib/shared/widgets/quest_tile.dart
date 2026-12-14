@@ -2,10 +2,11 @@ import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/features/quests/domain/daily_quest.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:flutter/material.dart';
 
-/// Displays one daily quest row with icon, progress count, XP reward, and checkmark.
+/// Displays one daily quest row with icon badge, progress bar, and XP pill.
 class QuestTile extends StatelessWidget {
   const QuestTile({
     super.key,
@@ -32,48 +33,63 @@ class QuestTile extends StatelessWidget {
 
     final p = context.palette;
     final accent = quest.completed ? p.success : p.primary;
+    final safeTarget = quest.target <= 0 ? 1 : quest.target;
+    final ratio = (quest.progress / safeTarget).clamp(0.0, 1.0);
 
     return GameCard(
       accentColor: accent,
+      accentPlacement: GameCardAccent.leftBar,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 18,
-            backgroundColor: accent.withValues(alpha: 0.18),
-            child: Icon(
-              quest.completed ? Icons.check_rounded : icon,
-              size: 18,
-              color: accent,
-            ),
+          AppIconBadge(
+            icon: quest.completed ? Icons.check_rounded : icon,
+            color: accent,
+            filled: quest.completed,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppTextStyles.body),
-                const SizedBox(height: 2),
                 Text(
-                  '${quest.progress} / ${quest.target}',
-                  style: AppTextStyles.caption.copyWith(
-                    color: p.textMid,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                  title,
+                  style: AppTextStyles.body.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.chip),
+                        child: LinearProgressIndicator(
+                          value: ratio,
+                          minHeight: 6,
+                          backgroundColor: p.surfaceHigh,
+                          valueColor: AlwaysStoppedAnimation<Color>(accent),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      '${quest.progress} / ${quest.target}',
+                      style: AppTextStyles.caption.copyWith(
+                        color: p.textMid,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          Chip(
-            label: Text(
-              '+${quest.xp} XP',
-              style: AppTextStyles.caption.copyWith(
-                color: p.xpGold,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            backgroundColor: p.xpGold.withValues(alpha: 0.14),
-            side: BorderSide.none,
+          const SizedBox(width: AppSpacing.sm),
+          StatusPill(
+            label: '+${quest.xp} XP',
+            color: quest.completed ? p.success : p.xpGold,
           ),
         ],
       ),

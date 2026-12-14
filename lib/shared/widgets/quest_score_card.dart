@@ -4,6 +4,7 @@ import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/features/profile/domain/quest_score.dart';
+import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:flutter/material.dart';
 
@@ -33,21 +34,10 @@ class QuestScoreCard extends StatelessWidget {
                 ),
               ),
               if (score.isLocked)
-                Chip(
-                  avatar: Icon(
-                    Icons.lock_rounded,
-                    size: 16,
-                    color: p.xpGold,
-                  ),
-                  label: Text(
-                    AppStrings.questScoreLocked,
-                    style: AppTextStyles.caption.copyWith(
-                      color: p.xpGold,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  backgroundColor: p.xpGold.withValues(alpha: 0.16),
-                  side: BorderSide.none,
+                StatusPill(
+                  label: AppStrings.questScoreLocked,
+                  icon: Icons.lock_rounded,
+                  color: p.xpGold,
                 ),
             ],
           ),
