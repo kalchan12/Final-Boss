@@ -121,12 +121,17 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
   - Enlarged `RivalryCard` (`lib/shared/widgets/rivalry_card.dart`) into a full Arena stage with large fighter crests, gold leader crown, proportional tug-of-war XP battle bar, and simplified `ArenaScreen` standings below into one clean hairline list card (`_SimpleStandingRow`); trimmed redundant pills on `QuestTile` and `MentorDashboardScreen`; 91 tests pass, `dart analyze` clean
 - **Final Boss Branding Cleanup:** Replaced `'Student HUD'` / `'Home HUD'` user-facing copy with `'Final Boss'` across `AppStrings` and added the shield crest emblem next to `'Final Boss'` in `StudentHomeScreen` AppBar (`lib/core/strings.dart`, `lib/features/home/presentation/student_home_screen.dart`); updated `home_test.dart`; 91 tests pass, `dart analyze` clean
 - **Submission Work Source Sync:** Added `WorkSource` (`school_worksheet`, `mentor_worksheet`, `student_question`) in `supabase/migrations/0022_submission_work_source.sql`, `Submission`, `QueuedSubmission`, `UploadWorkScreen` (source `ChoiceChip` selector + adaptive note hint + history badge + Try Again restore), `PendingReviewItem`, `MentorReviewScreen` (synced color-coded `StatusPill` badge + question help prompt), and `DemoStore`; updated submission and review tests; 91 tests pass, `dart analyze` clean
+- **Business Logic & Timer Integrity Fixes:**
+  - Added code-only migration `supabase/migrations/0023_checkin_elapsed_and_logic_guards.sql` adding `check_ins.actual_seconds`, capturing real studied duration capped at `duration_min`, blocking completions past the session window, adding `guard_checked_in_study_block` trigger preventing students from altering/deleting blocks after check-in starts, validating `submit_work` subject ownership against caller's mentor, and returning `actual_minutes` in `get_home_summary`
+  - Fixed `DemoStore.startDemoCheckIn` / `completeDemoCheckIn` (removed 85% pre-advance cheat, enforced real elapsed >= 80%, blocked duplicate completions, capped daily block XP at 3/day, rejected past/started block edits & deletes) and surfaced `StateError` failures in `UnconfiguredCheckInRepository` & `UnconfiguredPlanRepository`
+  - Upgraded `StudySessionScreen` from mutable wall-clock math to a monotonic `Stopwatch` seeded and resynced from `serverNow` on `AppLifecycleState.resumed`; surfaced `actualMinutes` in `RewardPopup` and `_TodayBlockCard`, and locked Edit/Delete buttons in `PlanScreen` once a block is started/done
+  - Added `test/features/checkin/business_logic_guards_test.dart`; 97 tests pass, `dart analyze` clean
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-- Client-side Phases 0–10 are complete and pushed. Ready for Supabase project creation, applying migrations `0001`–`0022`, and deploying `create-student` + `manage-student`.
+- Client-side Phases 0–10 and follow-up polish/logic fixes are complete and pushed. Ready for Supabase project creation, applying migrations `0001`–`0023`, and deploying `create-student` + `manage-student`.
 
 ## Decisions log
 | Date | Decision | Why |
@@ -171,3 +176,4 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - 2026-12-08: Created `0001_init.sql` with RLS enabled on every table, private `submissions` bucket (5 MB, JPEG/PNG), and `image_hash` deduplication. No secrets committed.
 - 2026-12-08: Verified Phase 4 Game Lock against `SECURITY.md` section 9 (`canRetrieveWindowContent="false"`, `TYPE_WINDOW_STATE_CHANGED` only, empty `<device-admin />` uninstall guard, ongoing notification, salted SHA-256 device-only Parent PIN, `allowBackup="false"`, `usesCleartextTraffic="false"`, zero analytics/ads SDKs); automated via `privacy_review_test.dart`.
 - 2026-12-14: Added `manage-student` Edge Function (mentor-verified JWT + `mentor_id` ownership check for password reset and storage+auth deletion) and `0020_phase8_mentor_controls.sql` (`prizes.winner_id` `ON DELETE SET NULL`), fulfilling `SECURITY.md` sections 2 & 8.
+- 2026-12-14: Added `0023_checkin_elapsed_and_logic_guards.sql` (`guard_checked_in_study_block` trigger, `actual_seconds` capture & window expiry in `complete_check_in`, mentor subject ownership check in `submit_work`) plus monotonic `Stopwatch` + server resync on client resume.
