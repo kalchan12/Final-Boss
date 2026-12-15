@@ -10,6 +10,7 @@ import 'package:final_boss/features/checkin/presentation/study_session_screen.da
 import 'package:final_boss/features/home/domain/home_summary.dart';
 import 'package:final_boss/features/home/presentation/featured_home_carousel.dart';
 import 'package:final_boss/features/home/presentation/home_providers.dart';
+import 'package:final_boss/features/profile/domain/level_titles.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
 import 'package:final_boss/features/quests/data/quests_repository.dart';
 import 'package:final_boss/features/quests/presentation/mystery_chest_card.dart';
@@ -18,6 +19,7 @@ import 'package:final_boss/features/submissions/presentation/submissions_provide
 import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/countdown_pill.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
+import 'package:final_boss/shared/widgets/featured_spotlight_card.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/offline_banner.dart';
 import 'package:final_boss/shared/widgets/quest_tile.dart';
@@ -25,6 +27,7 @@ import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/reward_popup.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
+import 'package:final_boss/shared/widgets/user_avatar.dart';
 import 'package:final_boss/shared/widgets/weekly_goal_card.dart';
 import 'package:final_boss/shared/widgets/xp_bar.dart';
 import 'package:flutter/material.dart';
@@ -314,9 +317,10 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
             : () => _startBlock(nextBlock),
       ),
       const SizedBox(height: AppSpacing.md),
-      _CompactHudSummaryCard(
+      _HeroPlayerCard(
         summary: summary,
         sprintDoneBlocks: sprintDone,
+        onTapProfile: () => context.go(AppRoutes.studentProfile),
       ),
       const SizedBox(height: AppSpacing.lg),
       SectionHeader(
@@ -411,6 +415,15 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
           ),
         ),
       ],
+      const SizedBox(height: AppSpacing.md),
+      _QuickLaunchRow(
+        isOffline: hudState.isOffline,
+        prizeSubtitle: summary.weeklyPrize?.hasMoney == true
+            ? summary.weeklyPrize!.formattedMoney
+            : AppStrings.rivalryTitle,
+        onPracticeTap: () => context.push(AppRoutes.studentPractice),
+        onArenaTap: () => context.go(AppRoutes.studentArena),
+      ),
     ];
 
     final hasQuests = summary.dailyQuests.isNotEmpty;
@@ -505,73 +518,67 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
   }
 }
 
-/// Unified compact summary card holding identity, XP/level, streak,
-/// exam countdown, and sprint progress in one tight horizontal footprint.
-class _CompactHudSummaryCard extends StatelessWidget {
-  const _CompactHudSummaryCard({
+/// Social player identity hero card with UserAvatar, rank crest, XP progress,
+/// active streak/freeze chips, countdown pill, and sprint bar.
+class _HeroPlayerCard extends StatelessWidget {
+  const _HeroPlayerCard({
     required this.summary,
     required this.sprintDoneBlocks,
+    required this.onTapProfile,
   });
 
   final HomeSummary summary;
   final int sprintDoneBlocks;
+  final VoidCallback onTapProfile;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final rankTitle = LevelTitles.titleForLevel(summary.level);
 
     return GameCard(
-      style: GameCardStyle.tonal,
+      hero: true,
+      accentColor: p.primary,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      p.primary,
-                      Color.lerp(p.primary, p.info, 0.35)!,
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(AppRadius.card),
-                ),
-                child: Center(
-                  child: Text(
-                    summary.nickname.isNotEmpty
-                        ? summary.nickname[0].toUpperCase()
-                        : '?',
-                    style: AppTextStyles.caption.copyWith(
-                      color: p.onPrimary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
+              UserAvatar(
+                displayName: summary.nickname,
+                avatarPath: summary.avatarPath,
+                accentColor: p.primary,
+                size: 44,
+                borderWidth: 1.5,
+                onTap: onTapProfile,
+                tooltip: AppStrings.profileTitle,
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text(
-                  summary.nickname,
-                  style: AppTextStyles.subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      summary.nickname,
+                      style: AppTextStyles.subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      rankTitle,
+                      style: AppTextStyles.caption.copyWith(
+                        color: p.brightness == Brightness.dark
+                            ? FeaturedSpotlightCard.brighten(p.primary)
+                            : p.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
               ),
-              if (summary.doubleXpActive) ...[
-                const SizedBox(width: AppSpacing.xs),
-                StatusPill(
-                  label: AppStrings.doubleXpActiveBadge,
-                  icon: Icons.flash_on_rounded,
-                  color: p.xpGold,
-                  solid: true,
-                ),
-              ],
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -593,6 +600,13 @@ class _CompactHudSummaryCard extends StatelessWidget {
               ),
               if (summary.daysUntilExam != null)
                 CountdownPill(daysLeft: summary.daysUntilExam!),
+              if (summary.doubleXpActive)
+                StatusPill(
+                  label: AppStrings.doubleXpActiveBadge,
+                  icon: Icons.flash_on_rounded,
+                  color: p.xpGold,
+                  solid: true,
+                ),
             ],
           ),
           if (summary.sprintActive) ...[
@@ -602,6 +616,120 @@ class _CompactHudSummaryCard extends StatelessWidget {
               targetBlocks: summary.dailyTargetBlocks,
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickLaunchRow extends StatelessWidget {
+  const _QuickLaunchRow({
+    required this.isOffline,
+    required this.prizeSubtitle,
+    required this.onPracticeTap,
+    required this.onArenaTap,
+  });
+
+  final bool isOffline;
+  final String prizeSubtitle;
+  final VoidCallback onPracticeTap;
+  final VoidCallback onArenaTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: GameCard(
+              accentColor: p.info,
+              style: GameCardStyle.action,
+              padding: const EdgeInsets.all(AppSpacing.md),
+              onTap: isOffline ? null : onPracticeTap,
+              child: Row(
+                children: [
+                  AppIconBadge(
+                    icon: Icons.quiz_rounded,
+                    color: p.info,
+                    size: 38,
+                    iconSize: 19,
+                    filled: true,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text(
+                          'Quick Quiz',
+                          style: AppTextStyles.subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          '+5 XP quiz',
+                          style: AppTextStyles.caption.copyWith(
+                            color: p.info,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: GameCard(
+              accentColor: p.xpGold,
+              style: GameCardStyle.action,
+              padding: const EdgeInsets.all(AppSpacing.md),
+              onTap: onArenaTap,
+              child: Row(
+                children: [
+                  AppIconBadge(
+                    icon: Icons.emoji_events_rounded,
+                    color: p.xpGold,
+                    size: 38,
+                    iconSize: 19,
+                    filled: true,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text(
+                          'Leaderboard',
+                          style: AppTextStyles.subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          prizeSubtitle,
+                          style: AppTextStyles.caption.copyWith(
+                            color: p.xpGold,
+                            fontWeight: FontWeight.w800,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );

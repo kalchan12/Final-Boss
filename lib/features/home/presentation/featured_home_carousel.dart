@@ -4,11 +4,10 @@ import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/features/home/domain/home_summary.dart';
-import 'package:final_boss/shared/widgets/app_icon_badge.dart';
-import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/featured_spotlight_card.dart';
 import 'package:flutter/material.dart';
 
-/// Swipeable, auto-advancing hero spotlight carousel at the top of Student Home.
+/// Swipeable, social-media-grade spotlight carousel at the top of Student Home.
 class FeaturedHomeCarousel extends StatefulWidget {
   const FeaturedHomeCarousel({
     super.key,
@@ -118,14 +117,48 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
     final p = context.palette;
     final s = widget.summary;
     final scale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.45);
-    final slideHeight = 132.0 * scale;
+    final slideHeight = 160.0 * scale;
 
     final slides = _buildSlides(p, s);
-    final activeAccent = slides[_currentPage].accent;
+    final activeAccent = FeaturedSpotlightCard.brighten(
+      slides[_currentPage].accent,
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        // Social-story style segmented indicator bar across the top.
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: Row(
+            children: [
+              for (var i = 0; i < slides.length; i++) ...[
+                if (i > 0) const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => _jumpToPage(i),
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: AnimatedContainer(
+                        duration: MediaQuery.of(context).disableAnimations
+                            ? Duration.zero
+                            : const Duration(milliseconds: 220),
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: i == _currentPage
+                              ? activeAccent
+                              : p.border.withValues(alpha: 0.7),
+                          borderRadius: BorderRadius.circular(AppRadius.chip),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
         SizedBox(
           height: slideHeight,
           child: NotificationListener<ScrollNotification>(
@@ -154,11 +187,14 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
               },
               itemBuilder: (context, index) {
                 final slide = slides[index];
+                final bright = FeaturedSpotlightCard.brighten(slide.accent);
+
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 4),
-                  child: GameCard(
-                    accentColor: slide.accent,
-                    style: GameCardStyle.spotlight,
+                  child: FeaturedSpotlightCard(
+                    accent: slide.accent,
+                    secondaryAccent: slide.secondaryAccent,
+                    watermarkIcon: slide.watermarkIcon,
                     padding: const EdgeInsets.all(AppSpacing.md),
                     onTap: slide.onTap,
                     child: Column(
@@ -167,36 +203,47 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
                       children: [
                         Row(
                           children: [
-                            AppIconBadge(
-                              icon: slide.icon,
-                              color: slide.accent,
-                              size: 36,
-                              iconSize: 18,
-                              filled: true,
+                            Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                color: bright.withValues(alpha: 0.20),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.card,
+                                ),
+                                border: Border.all(
+                                  color: bright.withValues(alpha: 0.45),
+                                ),
+                              ),
+                              child: Icon(
+                                slide.icon,
+                                size: 15,
+                                color: bright,
+                              ),
                             ),
                             const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: Text(
                                 slide.eyebrow,
                                 style: AppTextStyles.caption.copyWith(
-                                  color: slide.accent,
+                                  color: bright,
                                   fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.4,
+                                  letterSpacing: 0.7,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             const SizedBox(width: AppSpacing.sm),
-                            StatusPill(
+                            SpotlightTagPill(
                               label: slide.badgeLabel,
-                              color: slide.accent,
+                              accent: slide.accent,
                               solid: slide.solidBadge,
                             ),
                           ],
                         ),
                         Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Expanded(
                               child: Column(
@@ -207,57 +254,59 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
                                     slide.headline,
                                     style: slide.largeHeadline
                                         ? AppTextStyles.display.copyWith(
-                                            fontSize: 22,
-                                            height: 1.15,
-                                            color: slide.accent,
+                                            fontSize: 28,
+                                            height: 1.08,
+                                            color: bright,
                                             fontFeatures: const [
                                               FontFeature.tabularFigures(),
                                             ],
                                           )
-                                        : AppTextStyles.title,
+                                        : AppTextStyles.title.copyWith(
+                                            color: FeaturedSpotlightCard
+                                                .spotlightInk,
+                                            fontWeight: FontWeight.w800,
+                                          ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                  const SizedBox(height: 2),
+                                  const SizedBox(height: 4),
                                   Text(
                                     slide.subtitle,
-                                    style: AppTextStyles.caption,
+                                    style: AppTextStyles.caption.copyWith(
+                                      color:
+                                          FeaturedSpotlightCard.spotlightMuted,
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ],
                               ),
                             ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.sm,
-                                vertical: AppSpacing.xs,
-                              ),
-                              decoration: BoxDecoration(
-                                color: slide.accent.withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.chip,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
+                            if (slide.trailingVisual != null) ...[
+                              const SizedBox(width: AppSpacing.md),
+                              slide.trailingVisual!,
+                            ],
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: slide.footerVisual ??
                                   Text(
-                                    slide.ctaLabel,
+                                    slide.footerHint,
                                     style: AppTextStyles.caption.copyWith(
-                                      color: slide.accent,
-                                      fontWeight: FontWeight.w800,
+                                      color: FeaturedSpotlightCard
+                                          .spotlightMuted,
+                                      fontWeight: FontWeight.w700,
                                     ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  const SizedBox(width: 2),
-                                  Icon(
-                                    Icons.arrow_forward_rounded,
-                                    size: 14,
-                                    color: slide.accent,
-                                  ),
-                                ],
-                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            SpotlightCtaPill(
+                              label: slide.ctaLabel,
+                              accent: slide.accent,
                             ),
                           ],
                         ),
@@ -269,34 +318,6 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < slides.length; i++)
-              GestureDetector(
-                onTap: () => _jumpToPage(i),
-                behavior: HitTestBehavior.opaque,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xs,
-                    vertical: AppSpacing.xs,
-                  ),
-                  child: AnimatedContainer(
-                    duration: MediaQuery.of(context).disableAnimations
-                        ? Duration.zero
-                        : const Duration(milliseconds: 220),
-                    width: i == _currentPage ? 22 : 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      color: i == _currentPage ? activeAccent : p.border,
-                      borderRadius: BorderRadius.circular(AppRadius.chip),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
       ],
     );
   }
@@ -304,9 +325,10 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
   List<_SpotlightSlide> _buildSlides(AppPalette p, HomeSummary s) {
     final prize = s.weeklyPrize;
     final hasWinner = prize?.winnerNickname != null;
+    final prizeAccent = hasWinner ? p.success : p.xpGold;
 
     final prizeSlide = _SpotlightSlide(
-      eyebrow: AppStrings.weeklyPrizeTitle,
+      eyebrow: AppStrings.weeklyPrizeTitle.toUpperCase(),
       badgeLabel: hasWinner
           ? 'WINNER'
           : (prize?.weekEnd != null ? 'Ends ${prize!.weekEnd}' : 'COMPETE'),
@@ -320,9 +342,31 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
       subtitle: prize != null && prize.hasMoney && !hasWinner
           ? AppStrings.weeklyWinnerTakesLabel
           : (prize?.title ?? 'Compete this week in the Arena for top spot.'),
+      footerHint: hasWinner
+          ? 'New weekly race starts Monday'
+          : 'Climb ranks with verified study XP',
       ctaLabel: 'Leaderboard',
-      icon: hasWinner ? Icons.celebration_rounded : Icons.payments_rounded,
-      accent: hasWinner ? p.success : p.xpGold,
+      icon: hasWinner ? Icons.celebration_rounded : Icons.emoji_events_rounded,
+      watermarkIcon: Icons.emoji_events_rounded,
+      accent: prizeAccent,
+      secondaryAccent: p.flame,
+      trailingVisual: Container(
+        width: 50,
+        height: 50,
+        decoration: BoxDecoration(
+          color: prizeAccent.withValues(alpha: 0.18),
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: prizeAccent.withValues(alpha: 0.55),
+            width: 1.5,
+          ),
+        ),
+        child: Icon(
+          hasWinner ? Icons.verified_rounded : Icons.workspace_premium_rounded,
+          size: 25,
+          color: FeaturedSpotlightCard.brighten(prizeAccent),
+        ),
+      ),
       onTap: widget.onArenaTap,
     );
 
@@ -334,6 +378,8 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
         : (s.todayBlocks.isNotEmpty ? s.todayBlocks.length : 1);
     final pendingCount = s.todayBlocks.where((b) => !b.isDone).length;
     final nextBlock = s.todayBlocks.where((b) => !b.isDone).firstOrNull;
+    final focusAccent = s.sprintActive ? p.flame : p.primary;
+    final focusProgress = totalTarget > 0 ? doneBlocks / totalTarget : 0.0;
 
     final missionSlide = _SpotlightSlide(
       eyebrow: s.sprintActive ? 'SPRINT TARGET' : 'TODAY\'S FOCUS',
@@ -351,9 +397,25 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
           : (s.daysUntilExam != null
                 ? '${s.daysUntilExam} ${AppStrings.examCountdownDays} left until exam'
                 : 'Schedule blocks to protect your streak.'),
+      footerHint: s.streak > 0
+          ? '${s.streak}-day streak active'
+          : 'Start your first block today',
       ctaLabel: nextBlock != null ? 'Focus' : 'Schedule',
       icon: s.sprintActive ? Icons.bolt_rounded : Icons.calendar_today_rounded,
-      accent: s.sprintActive ? p.flame : p.primary,
+      watermarkIcon: s.sprintActive
+          ? Icons.bolt_rounded
+          : Icons.track_changes_rounded,
+      accent: focusAccent,
+      secondaryAccent: p.info,
+      trailingVisual: MetricRing(
+        progress: focusProgress,
+        color: FeaturedSpotlightCard.brighten(focusAccent),
+        centerLabel: '$doneBlocks/$totalTarget',
+        subLabel: 'blocks',
+        size: 52,
+        strokeWidth: 5,
+        labelColor: FeaturedSpotlightCard.spotlightInk,
+      ),
       onTap: nextBlock != null && widget.onNextBlockTap != null
           ? widget.onNextBlockTap!
           : widget.onPlanTap,
@@ -361,6 +423,8 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
 
     final questsDone = s.dailyQuests.where((q) => q.completed).length;
     final questsTotal = s.dailyQuests.length;
+    final questAccent = s.chestReady ? p.xpGold : p.info;
+    final questProgress = questsTotal > 0 ? questsDone / questsTotal : 0.0;
 
     final practiceSlide = _SpotlightSlide(
       eyebrow: 'PRACTICE & QUESTS',
@@ -373,9 +437,44 @@ class _FeaturedHomeCarouselState extends State<FeaturedHomeCarousel> {
       subtitle: s.chestReady
           ? 'Open your daily reward chest for bonus XP.'
           : AppStrings.practiceCardSubtitle,
+      footerHint: 'Bonus XP awaits in Quick Quiz',
+      footerVisual: questsTotal > 0
+          ? Row(
+              children: [
+                for (var i = 0; i < questsTotal; i++) ...[
+                  if (i > 0) const SizedBox(width: 4),
+                  Expanded(
+                    child: Container(
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: i < questsDone
+                            ? FeaturedSpotlightCard.brighten(questAccent)
+                            : Colors.white.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(AppRadius.chip),
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(width: AppSpacing.md),
+              ],
+            )
+          : null,
       ctaLabel: s.chestReady ? 'Claim' : 'Quiz',
       icon: s.chestReady ? Icons.auto_awesome_rounded : Icons.quiz_rounded,
-      accent: s.chestReady ? p.xpGold : p.info,
+      watermarkIcon: s.chestReady
+          ? Icons.auto_awesome_rounded
+          : Icons.psychology_rounded,
+      accent: questAccent,
+      secondaryAccent: p.success,
+      trailingVisual: MetricRing(
+        progress: s.chestReady ? 1.0 : questProgress,
+        color: FeaturedSpotlightCard.brighten(questAccent),
+        centerLabel: questsTotal > 0 ? '$questsDone/$questsTotal' : '+5',
+        subLabel: questsTotal > 0 ? 'quests' : 'XP',
+        size: 52,
+        strokeWidth: 5,
+        labelColor: FeaturedSpotlightCard.spotlightInk,
+      ),
       onTap: widget.onPracticeTap,
     );
 
@@ -391,10 +490,15 @@ class _SpotlightSlide {
     required this.headline,
     required this.largeHeadline,
     required this.subtitle,
+    required this.footerHint,
     required this.ctaLabel,
     required this.icon,
+    required this.watermarkIcon,
     required this.accent,
+    required this.secondaryAccent,
     required this.onTap,
+    this.footerVisual,
+    this.trailingVisual,
   });
 
   final String eyebrow;
@@ -403,8 +507,13 @@ class _SpotlightSlide {
   final String headline;
   final bool largeHeadline;
   final String subtitle;
+  final String footerHint;
+  final Widget? footerVisual;
+  final Widget? trailingVisual;
   final String ctaLabel;
   final IconData icon;
+  final IconData watermarkIcon;
   final Color accent;
+  final Color secondaryAccent;
   final VoidCallback onTap;
 }
