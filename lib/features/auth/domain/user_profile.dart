@@ -1,12 +1,14 @@
 /// User roles enforced by Postgres (`profiles.role`).
 enum AppRole {
   student,
-  mentor;
+  mentor,
+  parent;
 
   static AppRole? tryParse(String? raw) {
     return switch (raw) {
       'student' => AppRole.student,
       'mentor' => AppRole.mentor,
+      'parent' => AppRole.parent,
       _ => null,
     };
   }
@@ -20,7 +22,9 @@ class UserProfile {
     required this.displayName,
     required this.nickname,
     required this.avatarKey,
+    this.avatarPath,
     required this.mentorId,
+    this.linkedStudentId,
     required this.timezone,
   });
 
@@ -29,7 +33,9 @@ class UserProfile {
   final String displayName;
   final String nickname;
   final String avatarKey;
+  final String? avatarPath;
   final String? mentorId;
+  final String? linkedStudentId;
   final String timezone;
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
@@ -44,7 +50,9 @@ class UserProfile {
       displayName: json['display_name'] as String,
       nickname: json['nickname'] as String,
       avatarKey: (json['avatar_key'] as String?) ?? 'default',
+      avatarPath: json['avatar_path'] as String?,
       mentorId: json['mentor_id'] as String?,
+      linkedStudentId: json['linked_student_id'] as String?,
       timezone: (json['timezone'] as String?) ?? 'Africa/Addis_Ababa',
     );
   }
@@ -55,7 +63,9 @@ class UserProfile {
     'display_name': displayName,
     'nickname': nickname,
     'avatar_key': avatarKey,
+    'avatar_path': avatarPath,
     'mentor_id': mentorId,
+    'linked_student_id': linkedStudentId,
     'timezone': timezone,
   };
 }

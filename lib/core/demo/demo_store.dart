@@ -10,6 +10,7 @@ import 'package:final_boss/features/mentor/domain/mentor_student_models.dart';
 import 'package:final_boss/features/mentor/domain/mock_test_models.dart';
 import 'package:final_boss/features/mentor/domain/review_models.dart';
 import 'package:final_boss/features/mentor/domain/student_detail_models.dart';
+import 'package:final_boss/features/parent/domain/parent_overview.dart';
 import 'package:final_boss/features/plan/domain/study_block.dart';
 import 'package:final_boss/features/practice/domain/practice_models.dart';
 import 'package:final_boss/features/profile/domain/badge_item.dart';
@@ -46,6 +47,19 @@ class DemoStore {
     mentorId: null,
     timezone: 'Africa/Addis_Ababa',
   );
+
+  static const UserProfile _parentProfile = UserProfile(
+    id: 'demo-parent-1',
+    role: AppRole.parent,
+    displayName: 'Tigist Kebede',
+    nickname: 'MomTigist',
+    avatarKey: 'default',
+    mentorId: null,
+    linkedStudentId: 'demo-stu-1',
+    timezone: 'Africa/Addis_Ababa',
+  );
+
+  static const String demoMentorInviteCode = 'MENTOR-DEMO';
 
   UserProfile? currentUser;
   int studentXp = 320;
@@ -284,8 +298,14 @@ class DemoStore {
   static int nextXpForLevel(int lvl) => startXpForLevel(lvl + 1);
 
   UserProfile signInDemo(String email) {
-    final isMentor = email.toLowerCase().contains('mentor');
-    currentUser = isMentor ? _mentorProfile : _studentProfile;
+    final lower = email.toLowerCase();
+    if (lower.contains('mentor')) {
+      currentUser = _mentorProfile;
+    } else if (lower.contains('parent')) {
+      currentUser = _parentProfile;
+    } else {
+      currentUser = _studentProfile;
+    }
     return currentUser!;
   }
 
@@ -297,10 +317,15 @@ class DemoStore {
     ),
   ];
 
-  UserProfile registerDemoStudent({
+  UserProfile registerDemoUser({
+    required AppRole role,
     required String displayName,
     required String nickname,
     String? mentorId,
+    String? mentorCode,
+    String? studentNickname,
+    String avatarKey = 'default',
+    String? avatarPath,
   }) {
     final cleanName = displayName.trim();
     final cleanNick = nickname.trim();
@@ -308,35 +333,83 @@ class DemoStore {
         students.any(
           (s) => s.nickname.toLowerCase() == cleanNick.toLowerCase(),
         ) ||
-        _mentorProfile.nickname.toLowerCase() == cleanNick.toLowerCase();
+        _mentorProfile.nickname.toLowerCase() == cleanNick.toLowerCase() ||
+        _parentProfile.nickname.toLowerCase() == cleanNick.toLowerCase();
     if (taken) {
       throw const FormatException(
         'That nickname is already taken. Choose another one.',
       );
     }
 
-    final id = _nextId('demo-stu');
-    final resolvedMentorId = mentorId ?? _mentorProfile.id;
-    final profile = UserProfile(
-      id: id,
-      role: AppRole.student,
-      displayName: cleanName,
-      nickname: cleanNick,
-      avatarKey: 'default',
-      mentorId: resolvedMentorId,
-      timezone: 'Africa/Addis_Ababa',
-    );
-    students.add(
-      StudentSummary(
-        id: id,
-        displayName: cleanName,
-        nickname: cleanNick,
-        avatarKey: 'default',
-        timezone: 'Africa/Addis_Ababa',
-      ),
-    );
-    currentUser = profile;
-    return profile;
+    switch (role) {
+      case AppRole.student:
+        final id = _nextId('demo-stu');
+        final resolvedMentorId = mentorId ?? _mentorProfile.id;
+        final profile = UserProfile(
+          id: id,
+          role: AppRole.student,
+          displayName: cleanName,
+          nickname: cleanNick,
+          avatarKey: avatarKey,
+          avatarPath: avatarPath,
+          mentorId: resolvedMentorId,
+          timezone: 'Africa/Addis_Ababa',
+        );
+        students.add(
+          StudentSummary(
+            id: id,
+            displayName: cleanName,
+            nickname: cleanNick,
+            avatarKey: avatarKey,
+            timezone: 'Africa/Addis_Ababa',
+          ),
+        );
+        currentUser = profile;
+        return profile;
+
+      case AppRole.mentor:
+        if ((mentorCode ?? '').trim() != demoMentorInviteCode) {
+          throw const FormatException(
+            'Invalid or expired mentor invite code.',
+          );
+        }
+        final profile = UserProfile(
+          id: _nextId('demo-mentor'),
+          role: AppRole.mentor,
+          displayName: cleanName,
+          nickname: cleanNick,
+          avatarKey: avatarKey,
+          avatarPath: avatarPath,
+          mentorId: null,
+          timezone: 'Africa/Addis_Ababa',
+        );
+        currentUser = profile;
+        return profile;
+
+      case AppRole.parent:
+        final cleanStuNick = (studentNickname ?? '').trim().toLowerCase();
+        final linked = students
+            .where((s) => s.nickname.toLowerCase() == cleanStuNick)
+            .firstOrNull;
+        if (linked == null) {
+          throw const FormatException(
+            'No student found with that nickname.',
+          );
+        }
+        final profile = UserProfile(
+          id: _nextId('demo-parent'),
+          role: AppRole.parent,
+          displayName: cleanName,
+          nickname: cleanNick,
+          avatarKey: avatarKey,
+          avatarPath: avatarPath,
+          mentorId: null,
+          linkedStudentId: linked.id,
+          timezone: 'Africa/Addis_Ababa',
+        );
+        currentUser = profile;
+        return profile;
+    }
   }
 
   void _awardXp(int amount, String reason) {
@@ -921,4 +994,35 @@ class DemoStore {
         blockedPackages: List.of(blockedPackages),
         blockedEventCount: blockedEventCount,
       );
+
+  ParentOverview buildParentOverview() {
+    final home = buildHomeSummary();
+    final detail = buildStudentDetail();
+    final linkedId = currentUser?.linkedStudentId ?? _studentProfile.id;
+    final student = students
+        .where((s) => s.id == linkedId)
+        .firstOrNull;
+    return ParentOverview(
+      studentId: student?.id ?? _studentProfile.id,
+      studentDisplayName: student?.displayName ?? _studentProfile.displayName,
+      studentNickname: student?.nickname ?? _studentProfile.nickname,
+      avatarKey: student?.avatarKey ?? _studentProfile.avatarKey,
+      totalXp: home.totalXp,
+      level: home.level,
+      levelStartXp: home.levelStartXp,
+      nextLevelXp: home.nextLevelXp,
+      streak: home.streak,
+      longestStreak: home.longestStreak,
+      freezes: home.freezes,
+      daysUntilExam: home.daysUntilExam,
+      isFinalSprint: home.isFinalSprint,
+      todayPlannedBlocks: home.todayBlocks.length,
+      todayDoneBlocks: home.todayDoneBlocks,
+      weeklySubmissionTarget: home.weeklySubmissionTarget,
+      weeklyApprovedSubmissions: home.weeklyApprovedSubmissions,
+      questScore: buildQuestScore(),
+      adherenceLast14: detail.adherence14d,
+      recentMockTests: List.of(mockTests),
+    );
+  }
 }

@@ -10,7 +10,7 @@
 │ Local cache (small)  │     │ Realtime (leaderboard, queue) │
 └──────────────────────┘     └──────────────────────────────┘
 ```
-- **One app, two roles.** After login, `profiles.role` decides the shell: `mentor` or `student`.
+- **One app, three roles.** After login, `profiles.role` decides the shell: `mentor`, `student`, or `parent` (read-only).
 - **Thin client, smart database.** The client displays and collects input. Postgres functions decide XP, streaks, and scores.
 - **Server time is the truth.** Day boundaries use the student's timezone (`Africa/Addis_Ababa`).
 
@@ -53,7 +53,8 @@ final_boss/
 │  │                           # WeeklyPrizeCard, WeeklyGoalCard, XpHistoryCard, AppIconBadge,
 │  │                           # ResponsiveCenter/AdaptiveNavShell, SkeletonBox, Empty/ErrorState
 │  └─ features/
-│     ├─ auth/                 # login, session, cache-first restore, role provider
+│     ├─ auth/                 # login, 2-page multi-role register, session, role provider
+│     ├─ parent/               # read-only parent progress dashboard linked to student
 │     ├─ home/                 # student executive summary + featured carousel
 │     ├─ plan/                 # study blocks, weekly view, 4-week repeat
 │     ├─ checkin/              # monotonic Stopwatch timer, 80% rule, RewardPopup
@@ -66,7 +67,7 @@ final_boss/
 │     ├─ game_lock/            # Kotlin MethodChannel bridge, overlay gate, parent setup
 │     └─ mentor/               # dashboard, review queue, students, detail, mock tests, questions, settings
 ├─ supabase/
-│  ├─ migrations/              # 0001_init.sql .. 0024_student_self_registration.sql
+│  ├─ migrations/              # 0001_init.sql .. 0025_multi_role_registration_and_parent.sql
 │  ├─ functions/               # Edge Functions (create-student, manage-student)
 │  └─ tests/                   # SQL RLS & RPC test scripts
 ├─ android/                    # Kotlin Study Lock service, Device Admin, R8 release config

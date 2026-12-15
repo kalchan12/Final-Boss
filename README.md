@@ -6,8 +6,12 @@
 
 ## Features
 
+### Student, Mentor & Parent Registration
+- **2-Page Registration (`RegisterScreen`):** Choose **Student**, **Mentor** (protected by a server-side `mentor_invite_codes` hash), or **Parent** (linked to a student's Arena nickname) on Page 1, then add an optional EXIF-stripped profile photo (stored in private `avatars` bucket), nickname, and account link on Page 2.
+- **Parent View (`ParentHomeScreen`):** Read-only student progress screen showing Quest Score, XP/level, streak, today's study blocks, weekly submission goal, 14-day adherence heatmap, and mock test trend.
+
 ### Student Shell
-- **Student Registration & Login:** Clean email/password login plus self-registration (`RegisterScreen`) linked to a default or selected mentor (`complete_student_registration` enforces `role = 'student'`).
+- **Login:** Clean email/password login with offline preview buttons when Supabase keys are omitted.
 - **Home Executive Summary:** 4-card overview featuring a featured carousel (Weekly Prize / Final Sprint / Double XP), a compact HUD summary card (level, XP progress bar, streak & freeze count, exam countdown), today's scheduled study blocks, and a consolidated Daily Quests + Mystery Chest + Weekly Submission Goal card.
 - **Study Plan (`Plan`):** Self-arranged Mon–Sun weekly study blocks with subject color accents, optional 4-week repeat (`series_id`), read-only past days, and mutation locks once a block's check-in starts.
 - **Focus Study Session:** Monotonic `Stopwatch` countdown synced against server timestamps; completion requires at least 80% of planned duration (verified on the server) and records actual studied seconds before showing `RewardPopup`.
@@ -23,8 +27,7 @@
 - **Students & Subjects:** Create student accounts securely via Edge Function (`create-student`), manage subjects (including 6 one-tap starter subjects), search students, and inspect Student Detail (14-day adherence heatmap, mock test trend chart, weekly submission target, final exam score lock, password reset, and cascade account deletion via `manage-student`).
 - **Settings & Question Bank:** Configure weekly prizes & ETB reward amounts, toggle Double-XP windows, manage the MCQ Question Bank, and switch app themes.
 
-### Interactive Offline Demo Mode
-If launched without `--dart-define` Supabase keys, Final Boss starts in an interactive in-memory preview (`DemoStore`) with one-tap **Student** (`student@finalboss.demo`) and **Mentor** (`mentor@finalboss.demo`) buttons on the login screen—ideal for UI testing without a backend.
+- **Interactive Offline Demo Mode:** When launched without `--dart-define` Supabase keys, Final Boss starts in an in-memory preview (`DemoStore`) with one-tap **Student** (`student@finalboss.demo`), **Mentor** (`mentor@finalboss.demo`), and **Parent** (`parent@finalboss.demo`) buttons on the login screen (plus demo mentor invite code `MENTOR-DEMO` on registration).
 
 ---
 
@@ -55,7 +58,7 @@ final_boss/
 │  └─ features/                                     # auth, home, plan, checkin, submissions, arena, quests,
 │                                                   # profile, practice, subjects, game_lock, mentor
 ├─ supabase/
-│  ├─ migrations/                                   # 0001_init.sql .. 0024_student_self_registration.sql
+│  ├─ migrations/                                   # 0001_init.sql .. 0025_multi_role_registration_and_parent.sql
 │  ├─ functions/                                    # create-student, manage-student Edge Functions
 │  └─ tests/                                        # SQL RLS & RPC verification scripts
 └─ test/                                            # Unit, widget, layout, theme, and privacy tests
@@ -87,12 +90,12 @@ flutter run \
 ```
 
 ### 3. Supabase Backend Setup
-1. Apply every migration in `supabase/migrations/` in strict numerical order (`0001_init.sql` through `0024_student_self_registration.sql`) via the Supabase SQL Editor or `supabase db push`.
+1. Apply every migration in `supabase/migrations/` in strict numerical order (`0001_init.sql` through `0025_multi_role_registration_and_parent.sql`) via the Supabase SQL Editor or `supabase db push`.
 2. Deploy the Edge Functions in `supabase/functions/`:
    - `create-student`
    - `manage-student`
-3. Create the initial mentor user in Auth + `profiles` (`role = 'mentor'`), then students can register directly from the app (`RegisterScreen`) or be added from inside the Mentor app.
-4. Run the SQL verification scripts in `supabase/tests/` (`0001` through `0004`) to verify RLS isolation and RPG rules (each script wraps itself in a rolled-back transaction).
+3. Seed at least one invite code hash in `public.mentor_invite_codes` (see [docs/RELEASE.md](docs/RELEASE.md)) so a mentor can register (or seed a mentor profile in Auth + `profiles`). Students and parents can register directly from the app (`RegisterScreen`).
+4. Run the SQL verification scripts in `supabase/tests/` (`0001` through `0005`) to verify RLS isolation and RPG rules (each script wraps itself in a rolled-back transaction).
 
 ---
 

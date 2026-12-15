@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/supabase/client.dart';
@@ -145,15 +146,20 @@ class AuthController extends Notifier<AuthSessionState> {
     }
   }
 
-  Future<void> registerStudent({
+  Future<void> registerUser({
+    required AppRole role,
     required String email,
     required String password,
     required String displayName,
     required String nickname,
     String? mentorId,
+    String? mentorCode,
+    String? studentNickname,
+    String avatarKey = 'default',
+    Uint8List? avatarBytes,
   }) async {
     final repo = ref.read(authRepositoryProvider);
-    if (repo is! StudentRegistrationRepository) {
+    if (repo is! RegistrationRepository) {
       state = const AuthSessionState(
         isBootstrapping: false,
         errorMessage: AppStrings.registerGenericError,
@@ -162,12 +168,17 @@ class AuthController extends Notifier<AuthSessionState> {
     }
 
     state = state.copyWith(isSubmitting: true, clearError: true, clearInfo: true);
-    final result = await (repo as StudentRegistrationRepository).registerStudent(
+    final result = await (repo as RegistrationRepository).registerUser(
+      role: role,
       email: email,
       password: password,
       displayName: displayName,
       nickname: nickname,
       mentorId: mentorId,
+      mentorCode: mentorCode,
+      studentNickname: studentNickname,
+      avatarKey: avatarKey,
+      avatarBytes: avatarBytes,
     );
     if (!ref.mounted) return;
 
@@ -216,10 +227,10 @@ final availableMentorsProvider = FutureProvider<List<MentorOption>>(
   retry: (_, _) => null,
   (ref) async {
     final repo = ref.watch(authRepositoryProvider);
-    if (repo is! StudentRegistrationRepository) {
+    if (repo is! RegistrationRepository) {
       return const <MentorOption>[];
     }
-    final result = await (repo as StudentRegistrationRepository)
+    final result = await (repo as RegistrationRepository)
         .fetchAvailableMentors();
     return switch (result) {
       Success(:final data) => data,

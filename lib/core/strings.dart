@@ -8,25 +8,61 @@ class AppStrings {
   // Auth & Login
   static const String loginTitle = 'Sign in to play';
   static const String loginSubtitle =
-      'Sign in with your account, or register as a student below.';
-  static const String registerTitle = 'Create student account';
-  static const String registerSubtitle = 'Join your mentor\'s study arena.';
+      'Sign in with your account, or create a new one below.';
+  static const String registerTitle = 'Create account';
+  static const String registerSubtitle = 'Step into Final Boss in two quick steps.';
+  static const String registerStep1Label = 'Step 1 of 2 • Account & Role';
+  static const String registerStep2Label = 'Step 2 of 2 • Profile & Photo';
+  static const String roleLabel = 'I am a';
+  static const String roleStudent = 'Student';
+  static const String roleMentor = 'Mentor';
+  static const String roleParent = 'Parent';
+  static const String continueButton = 'Continue';
+  static const String previousStepButton = 'Back';
+  static const String takePhotoTooltip = 'Take photo';
   static const String registerButton = 'Register';
   static const String creatingAccount = 'Creating account...';
-  static const String newStudentPrompt = 'New student?';
+  static const String newUserPrompt = 'New to Final Boss?';
   static const String haveAccountPrompt = 'Already have an account?';
+  static const String optionalPhotoTitle = 'Profile photo (optional)';
+  static const String optionalPhotoSubtitle =
+      'Skip for now or add an avatar photo.';
+  static const String addPhotoButton = 'Add Photo';
+  static const String changePhotoButton = 'Change Photo';
+  static const String removePhotoButton = 'Remove';
+  static const String mentorCodeLabel = 'Mentor Invite Code';
+  static const String mentorCodeHint = 'Ask your admin for the mentor code';
+  static const String mentorCodeRequiredError =
+      'Enter the mentor invite code.';
+  static const String mentorCodeDemoHint = 'Offline preview code: MENTOR-DEMO';
+  static const String studentNicknameLinkLabel = 'Student Arena Nickname';
+  static const String studentNicknameLinkHint = 'e.g. FlashAbebe';
+  static const String studentNicknameLinkError =
+      'Enter your student\'s Arena nickname.';
   static const String mentorSelectLabel = 'Mentor';
   static const String mentorLinkedPrefix = 'Linked mentor: ';
   static const String noMentorsAvailable =
-      'No mentor account is available yet. Ask your mentor to sign in first.';
+      'No mentor account is available yet. Ask your mentor to register first.';
   static const String registerEmailTaken =
       'An account with that email already exists.';
   static const String registerNicknameTaken =
       'That nickname is already taken. Choose another one.';
+  static const String registerInvalidMentorCode =
+      'Invalid or expired mentor invite code.';
+  static const String registerStudentNotFound =
+      'No student found with that nickname.';
   static const String registerCheckEmailNotice =
       'Account created! Check your email to confirm, then log in.';
   static const String registerGenericError =
       'Could not register right now. Please try again.';
+  static const String parentOverviewTitle = 'Parent View';
+  static const String parentReadOnlyBadge = 'Read-only progress';
+  static const String parentTodayBlocksLabel = 'Today\'s blocks';
+  static const String parentRecentMocksLabel = 'Recent Mock Tests';
+  static const String parentNoMocksYet = 'No mock tests recorded yet.';
+  static const String parentLoadError =
+      'Could not load student progress right now.';
+  static const String demoParentButton = 'Preview Parent';
   static const String emailLabel = 'Email';
   static const String emailHint = 'student@example.com';
   static const String passwordLabel = 'Password';

@@ -18,6 +18,7 @@ import 'package:final_boss/features/mentor/presentation/mentor_settings_screen.d
 import 'package:final_boss/features/mentor/presentation/mentor_student_detail_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_students_screen.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_subjects_screen.dart';
+import 'package:final_boss/features/parent/presentation/parent_home_screen.dart';
 import 'package:final_boss/features/plan/presentation/plan_screen.dart';
 import 'package:final_boss/features/practice/presentation/practice_screen.dart';
 import 'package:final_boss/features/profile/presentation/profile_screen.dart';
@@ -56,6 +57,7 @@ class AppRoutes {
   static const String mentorSubjects = '/mentor/students/subjects';
   static const String mentorQuestions = '/mentor/questions';
   static const String mentorStudentDetail = '/mentor/student';
+  static const String parentHome = '/parent/home';
 }
 
 class _RouterNotifier extends ChangeNotifier {
@@ -99,6 +101,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         case AppRole.mentor:
           if (!location.startsWith('/mentor')) {
             return AppRoutes.mentorDashboard;
+          }
+          return null;
+        case AppRole.parent:
+          if (!location.startsWith('/parent')) {
+            return AppRoutes.parentHome;
           }
           return null;
       }
@@ -150,6 +157,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final name = state.extra as String?;
           return MentorStudentDetailScreen(studentId: id, studentName: name);
         },
+      ),
+      GoRoute(
+        path: AppRoutes.parentHome,
+        builder: (context, state) => const ParentHomeScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

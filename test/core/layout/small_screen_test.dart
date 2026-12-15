@@ -215,6 +215,19 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+
+    // Advance to Page 2 on 360x640 with 1.3x font scale as well.
+    await tester.enterText(find.byType(TextFormField).at(0), 'Abebe Kebede');
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'abebe@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).at(2), 'secret123');
+    await tester.ensureVisible(find.text(AppStrings.continueButton));
+    await tester.tap(find.text(AppStrings.continueButton));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.registerStep2Label), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets(

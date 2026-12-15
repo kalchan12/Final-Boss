@@ -11,14 +11,20 @@ create extension if not exists pgcrypto;
 
 create table profiles (
   id uuid primary key references auth.users(id) on delete cascade,
-  role text not null check (role in ('mentor','student')),
+  role text not null check (role in ('mentor','student','parent')), -- 'parent' added in 0025
   display_name text not null,
   nickname text not null unique,            -- shown on the leaderboard
   avatar_key text not null default 'default',
+  avatar_path text,                         -- optional {user_id}/avatar.jpg in private 'avatars' bucket (0025)
   mentor_id uuid references profiles(id),
+  linked_student_id uuid references profiles(id) on delete set null, -- for 'parent' role (0025)
   timezone text not null default 'Africa/Addis_Ababa',
   created_at timestamptz not null default now(),
-  check ((role = 'student' and mentor_id is not null) or (role = 'mentor' and mentor_id is null))
+  check (
+    (role = 'student' and mentor_id is not null and linked_student_id is null)
+    or (role = 'mentor' and mentor_id is null and linked_student_id is null)
+    or (role = 'parent' and mentor_id is null)
+  )
 );
 
 create table student_settings (
@@ -214,14 +220,18 @@ Test each policy with a SQL script: "student A cannot see student B", "student c
 | `set_double_xp` / `get_double_xp_status` | mentor | activates or clears mentor-wide student `double_xp_until` window |
 | `get_practice_questions` / `submit_question_attempt` | student | serves mentor MCQs without `correct_index` and awards +5 XP on first right answer |
 | `get_game_lock_settings` / `sync_game_lock_settings` / fallback code RPCs | student / mentor | syncs Study Lock config/unlocks and 24h mentor fallback codes |
-| `list_available_mentors` / `is_nickname_available` / `complete_student_registration` | anon / student | powers student self-registration (`role = 'student'`, linked to selected/default mentor) |
+| `list_available_mentors` / `validate_registration_input` / `complete_user_registration` | anon / authenticated | powers 2-page multi-role registration (`student`, `mentor` via `mentor_invite_codes`, `parent` via student nickname) |
+| `update_my_avatar_path` / `get_parent_overview` | authenticated / parent | binds optional `avatars` storage path and returns read-only linked student overview |
 
 Level is derived: `level = floor(sqrt(total_xp / 50)) + 1` (single SQL function `level_for_xp`).
 
 ## 7. Storage
 - Bucket `submissions`: **private**, max 5 MB, allowed MIME `image/jpeg`, `image/png`.
-- Path: `{student_id}/{uuid}.jpg`.
-- Policies: student can insert/select objects where first folder = own id; mentor can select objects of own students. Use signed URLs (60 seconds) for display.
+  - Path: `{student_id}/{uuid}.jpg`.
+  - Policies: student can insert/select objects where first folder = own id; mentor can select objects of own students. Use signed URLs (60 seconds) for display.
+- Bucket `avatars`: **private**, max 5 MB, allowed MIME `image/jpeg`, `image/png` (`0025`).
+  - Path: `{user_id}/avatar.jpg` (optional profile photo uploaded during registration).
+  - Policies: user inserts/updates/selects own folder; mentors and linked parents can select authorized student avatars.
 
 ## 8. Account creation & management
-Students can self-register from `RegisterScreen` using Supabase Auth (`signUp`) + `complete_student_registration` (`0024`), which forces `role = 'student'`, binds a selected or default `mentor_id`, and initializes `profiles`, `student_settings`, and `streaks`. The mentor can also create students directly through `create-student` and manage password resets or cascade student/storage deletion through `manage-student`.
+Users can self-register from the 2-page `RegisterScreen` using Supabase Auth (`signUp`) + `complete_user_registration` (`0025`) as `student` (linked to selected/default mentor), `mentor` (requires an active invite code in `mentor_invite_codes`), or `parent` (linked to a student's Arena nickname for read-only progress). Mentors can also create students directly through `create-student` and manage password resets or cascade student/storage deletion through `manage-student`.

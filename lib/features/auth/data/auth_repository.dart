@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:final_boss/core/demo/demo_store.dart';
 import 'package:final_boss/core/strings.dart';
@@ -15,16 +16,21 @@ abstract interface class CachedAuthProfileReader {
   Future<UserProfile?> readCachedProfile();
 }
 
-/// Optional student self-registration contract.
-abstract interface class StudentRegistrationRepository {
+/// Optional multi-role self-registration contract.
+abstract interface class RegistrationRepository {
   Future<Result<List<MentorOption>>> fetchAvailableMentors();
 
-  Future<Result<UserProfile>> registerStudent({
+  Future<Result<UserProfile>> registerUser({
+    required AppRole role,
     required String email,
     required String password,
     required String displayName,
     required String nickname,
     String? mentorId,
+    String? mentorCode,
+    String? studentNickname,
+    String avatarKey = 'default',
+    Uint8List? avatarBytes,
   });
 }
 
@@ -44,13 +50,11 @@ abstract class AuthRepository {
 
 /// Supabase-backed implementation of [AuthRepository].
 class SupabaseAuthRepository
-    implements
-        AuthRepository,
-        CachedAuthProfileReader,
-        StudentRegistrationRepository {
+    implements AuthRepository, CachedAuthProfileReader, RegistrationRepository {
   SupabaseAuthRepository(this._client);
 
   static const String _cachedProfileKey = 'cached_user_profile_v1';
+  static const String _avatarsBucket = 'avatars';
 
   final SupabaseClient _client;
 
@@ -124,11 +128,17 @@ class SupabaseAuthRepository
       var profile = await _fetchProfile(user.id);
       if (profile == null) {
         final meta = user.userMetadata;
-        if (meta != null && meta['pending_student_registration'] == true) {
-          profile = await _completePendingStudentRegistration(
+        if (meta != null && meta['pending_registration'] == true) {
+          final role =
+              AppRole.tryParse(meta['role'] as String?) ?? AppRole.student;
+          profile = await _completePendingRegistration(
+            role: role,
             displayName: (meta['display_name'] as String?) ?? '',
             nickname: (meta['nickname'] as String?) ?? '',
             mentorId: meta['mentor_id'] as String?,
+            mentorCode: meta['mentor_code'] as String?,
+            studentNickname: meta['student_nickname'] as String?,
+            avatarKey: (meta['avatar_key'] as String?) ?? 'default',
           );
         }
       }
@@ -162,37 +172,61 @@ class SupabaseAuthRepository
   }
 
   @override
-  Future<Result<UserProfile>> registerStudent({
+  Future<Result<UserProfile>> registerUser({
+    required AppRole role,
     required String email,
     required String password,
     required String displayName,
     required String nickname,
     String? mentorId,
+    String? mentorCode,
+    String? studentNickname,
+    String avatarKey = 'default',
+    Uint8List? avatarBytes,
   }) async {
     try {
       final cleanName = displayName.trim();
       final cleanNick = nickname.trim();
 
-      final nickAvailable = await _client.rpc(
-        'is_nickname_available',
-        params: {'p_nickname': cleanNick},
+      final validationRaw = await _client.rpc(
+        'validate_registration_input',
+        params: {
+          'p_role': role.name,
+          'p_nickname': cleanNick,
+          if (mentorId != null && mentorId.isNotEmpty) 'p_mentor_id': mentorId,
+          if (mentorCode != null && mentorCode.trim().isNotEmpty)
+            'p_mentor_code': mentorCode.trim(),
+          if (studentNickname != null && studentNickname.trim().isNotEmpty)
+            'p_student_nickname': studentNickname.trim(),
+        },
       );
-      if (nickAvailable == false) {
-        return const Failure(AppStrings.registerNicknameTaken);
+      if (validationRaw is Map<String, dynamic> &&
+          validationRaw['valid'] == false) {
+        final msg = (validationRaw['error'] as String?)?.trim();
+        return Failure(
+          msg != null && msg.isNotEmpty ? msg : AppStrings.registerGenericError,
+        );
       }
 
       final response = await _client.auth.signUp(
         email: email.trim(),
         password: password,
         data: <String, dynamic>{
-          'pending_student_registration': true,
+          'pending_registration': true,
+          'role': role.name,
           'display_name': cleanName,
           'nickname': cleanNick,
+          'avatar_key': avatarKey,
           if (mentorId != null && mentorId.isNotEmpty) 'mentor_id': mentorId,
+          if (mentorCode != null && mentorCode.trim().isNotEmpty)
+            'mentor_code': mentorCode.trim(),
+          if (studentNickname != null && studentNickname.trim().isNotEmpty)
+            'student_nickname': studentNickname.trim(),
         },
       );
 
-      if (response.user == null) {
+      final user = response.user;
+      if (user == null) {
         return const Failure(AppStrings.registerGenericError);
       }
 
@@ -200,10 +234,20 @@ class SupabaseAuthRepository
         return const Failure(AppStrings.registerCheckEmailNotice);
       }
 
-      final profile = await _completePendingStudentRegistration(
+      String? avatarPath;
+      if (avatarBytes != null && avatarBytes.isNotEmpty) {
+        avatarPath = await _tryUploadAvatar(user.id, avatarBytes);
+      }
+
+      final profile = await _completePendingRegistration(
+        role: role,
         displayName: cleanName,
         nickname: cleanNick,
         mentorId: mentorId,
+        mentorCode: mentorCode,
+        studentNickname: studentNickname,
+        avatarKey: avatarKey,
+        avatarPath: avatarPath,
       );
       if (profile == null) {
         await _clearLocalSessionAndCache();
@@ -216,17 +260,49 @@ class SupabaseAuthRepository
     }
   }
 
-  Future<UserProfile?> _completePendingStudentRegistration({
+  Future<String?> _tryUploadAvatar(String userId, Uint8List bytes) async {
+    final path = '$userId/avatar.jpg';
+    try {
+      await _client.storage
+          .from(_avatarsBucket)
+          .uploadBinary(
+            path,
+            bytes,
+            fileOptions: const FileOptions(
+              contentType: 'image/jpeg',
+              upsert: true,
+            ),
+          );
+      return path;
+    } catch (_) {
+      // Optional avatar upload failure should never block registration.
+      return null;
+    }
+  }
+
+  Future<UserProfile?> _completePendingRegistration({
+    required AppRole role,
     required String displayName,
     required String nickname,
     String? mentorId,
+    String? mentorCode,
+    String? studentNickname,
+    String avatarKey = 'default',
+    String? avatarPath,
   }) async {
     final raw = await _client.rpc(
-      'complete_student_registration',
+      'complete_user_registration',
       params: {
+        'p_role': role.name,
         'p_display_name': displayName.trim(),
         'p_nickname': nickname.trim(),
+        'p_avatar_key': avatarKey,
+        'p_avatar_path': ?avatarPath,
         if (mentorId != null && mentorId.isNotEmpty) 'p_mentor_id': mentorId,
+        if (mentorCode != null && mentorCode.trim().isNotEmpty)
+          'p_mentor_code': mentorCode.trim(),
+        if (studentNickname != null && studentNickname.trim().isNotEmpty)
+          'p_student_nickname': studentNickname.trim(),
       },
     );
     if (raw is Map<String, dynamic>) {
@@ -249,7 +325,7 @@ class SupabaseAuthRepository
     final row = await _client
         .from('profiles')
         .select(
-          'id, role, display_name, nickname, avatar_key, mentor_id, timezone',
+          'id, role, display_name, nickname, avatar_key, avatar_path, mentor_id, linked_student_id, timezone',
         )
         .eq('id', userId)
         .maybeSingle();
@@ -317,6 +393,12 @@ class SupabaseAuthRepository
       if (msg.contains('nickname') && msg.contains('taken')) {
         return AppStrings.registerNicknameTaken;
       }
+      if (msg.contains('invite code')) {
+        return AppStrings.registerInvalidMentorCode;
+      }
+      if (msg.contains('no student found')) {
+        return AppStrings.registerStudentNotFound;
+      }
       if (msg.contains('no mentor account')) {
         return AppStrings.noMentorsAvailable;
       }
@@ -331,7 +413,7 @@ class SupabaseAuthRepository
 
 /// Offline/unconfigured repository used when `--dart-define` keys are missing.
 class UnconfiguredAuthRepository
-    implements AuthRepository, StudentRegistrationRepository {
+    implements AuthRepository, RegistrationRepository {
   const UnconfiguredAuthRepository();
 
   @override
@@ -356,19 +438,29 @@ class UnconfiguredAuthRepository
   }
 
   @override
-  Future<Result<UserProfile>> registerStudent({
+  Future<Result<UserProfile>> registerUser({
+    required AppRole role,
     required String email,
     required String password,
     required String displayName,
     required String nickname,
     String? mentorId,
+    String? mentorCode,
+    String? studentNickname,
+    String avatarKey = 'default',
+    Uint8List? avatarBytes,
   }) async {
     try {
       return Success(
-        DemoStore.instance.registerDemoStudent(
+        DemoStore.instance.registerDemoUser(
+          role: role,
           displayName: displayName,
           nickname: nickname,
           mentorId: mentorId,
+          mentorCode: mentorCode,
+          studentNickname: studentNickname,
+          avatarKey: avatarKey,
+          avatarPath: avatarBytes != null ? 'demo/avatar.jpg' : null,
         ),
       );
     } on FormatException catch (e) {

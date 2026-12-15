@@ -192,7 +192,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          AppStrings.newStudentPrompt,
+                          AppStrings.newUserPrompt,
                           style: AppTextStyles.caption.copyWith(
                             color: p.textMid,
                           ),
@@ -255,6 +255,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ),
                             icon: const Icon(Icons.dashboard_rounded, size: 18),
                             label: const Text(AppStrings.demoMentorButton),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: authState.isSubmitting
+                                ? null
+                                : () => _enterDemo('parent@finalboss.demo'),
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: p.surface,
+                              textStyle: AppTextStyles.caption.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            icon: const Icon(
+                              Icons.family_restroom_rounded,
+                              size: 18,
+                            ),
+                            label: const Text(AppStrings.demoParentButton),
                           ),
                         ],
                       ),
