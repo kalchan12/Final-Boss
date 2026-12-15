@@ -289,6 +289,56 @@ class DemoStore {
     return currentUser!;
   }
 
+  List<MentorOption> listDemoMentors() => [
+    MentorOption(
+      id: _mentorProfile.id,
+      displayName: _mentorProfile.displayName,
+      nickname: _mentorProfile.nickname,
+    ),
+  ];
+
+  UserProfile registerDemoStudent({
+    required String displayName,
+    required String nickname,
+    String? mentorId,
+  }) {
+    final cleanName = displayName.trim();
+    final cleanNick = nickname.trim();
+    final taken =
+        students.any(
+          (s) => s.nickname.toLowerCase() == cleanNick.toLowerCase(),
+        ) ||
+        _mentorProfile.nickname.toLowerCase() == cleanNick.toLowerCase();
+    if (taken) {
+      throw const FormatException(
+        'That nickname is already taken. Choose another one.',
+      );
+    }
+
+    final id = _nextId('demo-stu');
+    final resolvedMentorId = mentorId ?? _mentorProfile.id;
+    final profile = UserProfile(
+      id: id,
+      role: AppRole.student,
+      displayName: cleanName,
+      nickname: cleanNick,
+      avatarKey: 'default',
+      mentorId: resolvedMentorId,
+      timezone: 'Africa/Addis_Ababa',
+    );
+    students.add(
+      StudentSummary(
+        id: id,
+        displayName: cleanName,
+        nickname: cleanNick,
+        avatarKey: 'default',
+        timezone: 'Africa/Addis_Ababa',
+      ),
+    );
+    currentUser = profile;
+    return profile;
+  }
+
   void _awardXp(int amount, String reason) {
     studentXp += amount;
     xpHistory.insert(

@@ -43,10 +43,10 @@ Verify `.gitignore` keeps `*.jks`, `*.keystore`, and `android/key.properties` un
 ## 3. Supabase Backend Setup (Code-Only Migrations Ready)
 
 When your Supabase project is ready:
-1. Run `supabase/migrations/0001_init.sql` through `0023_checkin_elapsed_and_logic_guards.sql` in strict order.
+1. Run `supabase/migrations/0001_init.sql` through `0024_student_self_registration.sql` in strict order.
 2. Deploy the `supabase/functions/create-student/index.ts` and `supabase/functions/manage-student/index.ts` Edge Functions.
-3. Disable public email sign-up in **Supabase Auth -> Providers -> Email** (`SECURITY.md`).
-4. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql`, `0002_phase3_and_phase4_rls_test.sql`, and `0003_phase8_mentor_controls_test.sql` to verify RLS and server rules.
+3. Keep Email sign-up enabled in **Supabase Auth -> Providers -> Email** for student self-registration (`RegisterScreen`; `complete_student_registration` enforces `role = 'student'`).
+4. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql`, `0002_phase3_and_phase4_rls_test.sql`, `0003_phase8_mentor_controls_test.sql`, and `0004_student_registration_test.sql` to verify RLS and server rules.
 
 ## 4. Build the Signed Release APK
 

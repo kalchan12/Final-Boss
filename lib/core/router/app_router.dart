@@ -5,6 +5,7 @@ import 'package:final_boss/features/arena/presentation/arena_screen.dart';
 import 'package:final_boss/features/auth/domain/user_profile.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/auth/presentation/login_screen.dart';
+import 'package:final_boss/features/auth/presentation/register_screen.dart';
 import 'package:final_boss/features/checkin/presentation/study_session_screen.dart';
 import 'package:final_boss/features/game_lock/presentation/game_lock_overlay_screen.dart';
 import 'package:final_boss/features/game_lock/presentation/game_lock_setup_screen.dart';
@@ -35,6 +36,7 @@ class AppRoutes {
 
   static const String splash = '/splash';
   static const String login = '/login';
+  static const String register = '/register';
 
   static const String studentHome = '/student/home';
   static const String studentPlan = '/student/plan';
@@ -82,7 +84,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       final role = authState.role;
       if (role == null) {
-        return location == AppRoutes.login ? null : AppRoutes.login;
+        if (location == AppRoutes.login || location == AppRoutes.register) {
+          return null;
+        }
+        return AppRoutes.login;
       }
 
       switch (role) {
@@ -106,6 +111,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.login,
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) => const RegisterScreen(),
       ),
       GoRoute(
         path: AppRoutes.studentSession,

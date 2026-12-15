@@ -5,7 +5,7 @@
 ## Current status
 - **Phase:** 10 + Post-Phase 10 Polish & Logic Integrity — COMPLETE
 - **Last updated by:** Lead Engineer Agent / 2026-12-15
-- **Next action:** Create Supabase project, apply migrations `0001`–`0023` + Edge Functions (`create-student`, `manage-student`), and test on an Android device/tablet
+- **Next action:** Create Supabase project, apply migrations `0001`–`0024` + Edge Functions (`create-student`, `manage-student`), and test on an Android device/tablet
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -39,8 +39,9 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
   21. `supabase/migrations/0021_weekly_prize_money.sql`
   22. `supabase/migrations/0022_submission_work_source.sql`
   23. `supabase/migrations/0023_checkin_elapsed_and_logic_guards.sql`
-  24. Deploy Edge Functions `supabase/functions/create-student/index.ts` and `supabase/functions/manage-student/index.ts`, and turn **OFF** public email sign-ups in Supabase Auth settings.
-  25. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql`, `0002_phase3_and_phase4_rls_test.sql`, and `0003_phase8_mentor_controls_test.sql` to verify RLS and RPG rules (roll back automatically).
+  24. `supabase/migrations/0024_student_self_registration.sql`
+  25. Deploy Edge Functions `supabase/functions/create-student/index.ts` and `supabase/functions/manage-student/index.ts`, and provision your initial mentor account in Supabase Auth + `profiles` (`role = 'mentor'`).
+  26. Run `supabase/tests/0001_phase1_rls_and_rpcs_test.sql`, `0002_phase3_and_phase4_rls_test.sql`, `0003_phase8_mentor_controls_test.sql`, and `0004_student_registration_test.sql` to verify RLS and RPG rules (roll back automatically).
 
 ## Done
 - Updated project docs (`AGENT.md`, `ARCHITECTURE.md`, `MASTER_PROMPT.md`, `PLAN.md`, `STATE.md`) to use the app name **Final Boss**
@@ -132,12 +133,13 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
   - Collapsed today's study blocks into a single `GameCard` of hairline-separated `_TodayBlockRow`s (`Full Week` link + compact empty state), and consolidated `DailyQuests`, `MysteryChestCard(grouped: true)`, and `WeeklyGoalCard(grouped: true)` into one unified summary `GameCard` (4 cards total instead of 9+); verified on `360x640` at `1.3x` font scale and `1024x768` tablet with 97/97 tests passing and `dart analyze` clean
 - **Documentation & README Sync:** Replaced starter `README.md` with full project documentation and synchronized `docs/` (`ARCHITECTURE.md`, `DATABASE.md`, `DESIGN.md`, `GAMIFICATION.md`, `PLAN.md`, `RELEASE.md`, `SECURITY.md`, `STATE.md`) with the current codebase and migrations `0001`–`0023`
 - **Modern Login Redesign:** Streamlined `LoginScreen` (`lib/features/auth/presentation/login_screen.dart`) into a cleaner single-card form (`AppBreakpoints.formMaxWidth`, `GameCardAccent.none`), removed top tagline pill and demo notice card clutter, added animated inline error banner (`_InlineErrorBanner`), and moved offline preview role actions below a clean divider (`AppStrings.demoModeLabel`)
+- **Student Self-Registration:** Added `RegisterScreen` (`/register`), shared `AuthBrandHeader` & `AuthStatusBanner` (`lib/features/auth/presentation/auth_widgets.dart`), `StudentRegistrationRepository` + `DemoStore.registerDemoStudent`, and code-only migration `0024_student_self_registration.sql` (`list_available_mentors`, `is_nickname_available`, `complete_student_registration` enforcing `role = 'student'` linked to selected/default mentor) + `supabase/tests/0004_student_registration_test.sql`
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-- Client-side Phases 0–10 and follow-up polish/logic fixes are complete and pushed. Ready for Supabase project creation, applying migrations `0001`–`0023`, and deploying `create-student` + `manage-student`.
+- Client-side Phases 0–10 and follow-up polish/logic/registration features are complete. Ready for Supabase project creation, applying migrations `0001`–`0024`, and deploying `create-student` + `manage-student`.
 
 ## Decisions log
 | Date | Decision | Why |

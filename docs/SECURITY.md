@@ -8,14 +8,15 @@ This app stores data about **minors** (students) and their schoolwork photos. Se
 | Cheating | Student edits XP, changes phone clock, taps "Done" instantly | XP only in DB functions, server time, minimum duration, mentor approval for uploads |
 | Data leak | One student sees another's photos or details | RLS on all tables, private storage, signed URLs |
 | Key leak | Keys pushed to GitHub or pasted in chat | No secrets in code, `.gitignore`, only anon key in client |
-| Account abuse | Random people sign up | Public sign-up disabled; mentor creates accounts |
+| Account abuse | Random people register as mentors | Self-registration forces `role = 'student'` linked to a valid mentor; mentor accounts are created only by admins |
 | Privacy of minors | Real names, locations, tracking | Nicknames on leaderboard, no analytics/ads SDKs, EXIF stripped |
 | Spam/DoS | Mass uploads or RPC calls | Rate limits in RPC functions, storage size limits |
 | Device tampering | Rooted phone, uninstalling the blocker | Accept risk for XP (server-side checks); device admin for blocker |
 
 ## 2. Authentication
-- Supabase Auth, email + password. **Disable public sign-ups** in the Supabase dashboard.
-- Mentor creates students through the Edge Function `create-student` (service role stays on the server), and resets passwords or deletes student accounts + storage via `manage-student`.
+- Supabase Auth, email + password.
+- Students can self-register via `RegisterScreen`, which calls `supabase.auth.signUp` followed by the `SECURITY DEFINER` RPC `complete_student_registration` (forces `role = 'student'` and binds a valid `mentor_id`). Mentor accounts cannot be self-registered.
+- Mentors can also create student accounts directly through `create-student`, and reset passwords or delete student accounts + storage via `manage-student`.
 - Minimum password length 8. Let the mentor reset a student's password.
 - Keep sessions with Supabase's secure storage. Sign out clears local cache.
 - The role is read from `profiles.role` on the server side (RLS). Never trust a role stored only on the device.

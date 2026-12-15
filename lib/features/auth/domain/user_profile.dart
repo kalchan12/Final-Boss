@@ -59,3 +59,30 @@ class UserProfile {
     'timezone': timezone,
   };
 }
+
+/// Mentor summary shown during student self-registration.
+class MentorOption {
+  const MentorOption({
+    required this.id,
+    required this.displayName,
+    required this.nickname,
+  });
+
+  final String id;
+  final String displayName;
+  final String nickname;
+
+  factory MentorOption.fromJson(Map<String, dynamic> json) {
+    return MentorOption(
+      id: json['id'] as String,
+      displayName: (json['display_name'] as String?) ?? 'Mentor',
+      nickname: (json['nickname'] as String?) ?? 'mentor',
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'display_name': displayName,
+    'nickname': nickname,
+  };
+}

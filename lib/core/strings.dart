@@ -8,7 +8,25 @@ class AppStrings {
   // Auth & Login
   static const String loginTitle = 'Sign in to play';
   static const String loginSubtitle =
-      'Use the account created by your mentor. No public sign-ups.';
+      'Sign in with your account, or register as a student below.';
+  static const String registerTitle = 'Create student account';
+  static const String registerSubtitle = 'Join your mentor\'s study arena.';
+  static const String registerButton = 'Register';
+  static const String creatingAccount = 'Creating account...';
+  static const String newStudentPrompt = 'New student?';
+  static const String haveAccountPrompt = 'Already have an account?';
+  static const String mentorSelectLabel = 'Mentor';
+  static const String mentorLinkedPrefix = 'Linked mentor: ';
+  static const String noMentorsAvailable =
+      'No mentor account is available yet. Ask your mentor to sign in first.';
+  static const String registerEmailTaken =
+      'An account with that email already exists.';
+  static const String registerNicknameTaken =
+      'That nickname is already taken. Choose another one.';
+  static const String registerCheckEmailNotice =
+      'Account created! Check your email to confirm, then log in.';
+  static const String registerGenericError =
+      'Could not register right now. Please try again.';
   static const String emailLabel = 'Email';
   static const String emailHint = 'student@example.com';
   static const String passwordLabel = 'Password';

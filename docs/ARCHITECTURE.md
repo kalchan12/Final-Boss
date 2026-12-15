@@ -66,7 +66,7 @@ final_boss/
 │     ├─ game_lock/            # Kotlin MethodChannel bridge, overlay gate, parent setup
 │     └─ mentor/               # dashboard, review queue, students, detail, mock tests, questions, settings
 ├─ supabase/
-│  ├─ migrations/              # 0001_init.sql .. 0023_checkin_elapsed_and_logic_guards.sql
+│  ├─ migrations/              # 0001_init.sql .. 0024_student_self_registration.sql
 │  ├─ functions/               # Edge Functions (create-student, manage-student)
 │  └─ tests/                   # SQL RLS & RPC test scripts
 ├─ android/                    # Kotlin Study Lock service, Device Admin, R8 release config

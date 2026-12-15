@@ -7,6 +7,7 @@
 ## Features
 
 ### Student Shell
+- **Student Registration & Login:** Clean email/password login plus self-registration (`RegisterScreen`) linked to a default or selected mentor (`complete_student_registration` enforces `role = 'student'`).
 - **Home Executive Summary:** 4-card overview featuring a featured carousel (Weekly Prize / Final Sprint / Double XP), a compact HUD summary card (level, XP progress bar, streak & freeze count, exam countdown), today's scheduled study blocks, and a consolidated Daily Quests + Mystery Chest + Weekly Submission Goal card.
 - **Study Plan (`Plan`):** Self-arranged Mon–Sun weekly study blocks with subject color accents, optional 4-week repeat (`series_id`), read-only past days, and mutation locks once a block's check-in starts.
 - **Focus Study Session:** Monotonic `Stopwatch` countdown synced against server timestamps; completion requires at least 80% of planned duration (verified on the server) and records actual studied seconds before showing `RewardPopup`.
@@ -54,7 +55,7 @@ final_boss/
 │  └─ features/                                     # auth, home, plan, checkin, submissions, arena, quests,
 │                                                   # profile, practice, subjects, game_lock, mentor
 ├─ supabase/
-│  ├─ migrations/                                   # 0001_init.sql .. 0023_checkin_elapsed_and_logic_guards.sql
+│  ├─ migrations/                                   # 0001_init.sql .. 0024_student_self_registration.sql
 │  ├─ functions/                                    # create-student, manage-student Edge Functions
 │  └─ tests/                                        # SQL RLS & RPC verification scripts
 └─ test/                                            # Unit, widget, layout, theme, and privacy tests
@@ -86,13 +87,12 @@ flutter run \
 ```
 
 ### 3. Supabase Backend Setup
-1. Apply every migration in `supabase/migrations/` in strict numerical order (`0001_init.sql` through `0023_checkin_elapsed_and_logic_guards.sql`) via the Supabase SQL Editor or `supabase db push`.
+1. Apply every migration in `supabase/migrations/` in strict numerical order (`0001_init.sql` through `0024_student_self_registration.sql`) via the Supabase SQL Editor or `supabase db push`.
 2. Deploy the Edge Functions in `supabase/functions/`:
    - `create-student`
    - `manage-student`
-3. In **Supabase Auth -> Providers -> Email**, disable public sign-ups so only mentors can create student accounts.
-4. Create the initial mentor user in Auth + `profiles` (`role = 'mentor'`), then create students from inside the Mentor app.
-5. Run the SQL verification scripts in `supabase/tests/` (`0001_phase1_rls_and_rpcs_test.sql`, `0002_phase3_and_phase4_rls_test.sql`, `0003_phase8_mentor_controls_test.sql`) to verify RLS isolation and RPG rules (each script wraps itself in a rolled-back transaction).
+3. Create the initial mentor user in Auth + `profiles` (`role = 'mentor'`), then students can register directly from the app (`RegisterScreen`) or be added from inside the Mentor app.
+4. Run the SQL verification scripts in `supabase/tests/` (`0001` through `0004`) to verify RLS isolation and RPG rules (each script wraps itself in a rolled-back transaction).
 
 ---
 

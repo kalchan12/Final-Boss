@@ -11,14 +11,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _FakeAuthRepository implements AuthRepository {
+class _FakeAuthRepository
+    implements AuthRepository, StudentRegistrationRepository {
   _FakeAuthRepository({
     this.initialProfile,
     this.loginResult,
+    this.registerResult,
+    this.mentors = const [
+      MentorOption(
+        id: 'mentor-1',
+        displayName: 'Coach Kal',
+        nickname: 'CoachKal',
+      ),
+    ],
   });
 
   UserProfile? initialProfile;
   Result<UserProfile>? loginResult;
+  Result<UserProfile>? registerResult;
+  final List<MentorOption> mentors;
+  String? registeredMentorId;
   final StreamController<bool> _authController =
       StreamController<bool>.broadcast();
 
@@ -38,6 +50,28 @@ class _FakeAuthRepository implements AuthRepository {
     required String password,
   }) async {
     final result = loginResult!;
+    if (result is Success<UserProfile>) {
+      initialProfile = result.data;
+      _authController.add(true);
+    }
+    return result;
+  }
+
+  @override
+  Future<Result<List<MentorOption>>> fetchAvailableMentors() async {
+    return Success(mentors);
+  }
+
+  @override
+  Future<Result<UserProfile>> registerStudent({
+    required String email,
+    required String password,
+    required String displayName,
+    required String nickname,
+    String? mentorId,
+  }) async {
+    registeredMentorId = mentorId;
+    final result = registerResult!;
     if (result is Success<UserProfile>) {
       initialProfile = result.data;
       _authController.add(true);
@@ -201,5 +235,102 @@ void main() {
     container.read(appRouterProvider).go(AppRoutes.studentHome);
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.navDashboard), findsOneWidget);
+  });
+
+  testWidgets('Student can open Register screen, validate, and register', (
+    tester,
+  ) async {
+    final repo = _FakeAuthRepository(
+      registerResult: const Success(_studentProfile),
+      mentors: const [
+        MentorOption(
+          id: 'mentor-1',
+          displayName: 'Coach Kal',
+          nickname: 'CoachKal',
+        ),
+        MentorOption(
+          id: 'mentor-2',
+          displayName: 'Coach Sara',
+          nickname: 'CoachSara',
+        ),
+      ],
+    );
+    addTearDown(repo.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [authRepositoryProvider.overrideWithValue(repo)],
+        child: const FinalBossApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Navigate to Register screen.
+    await tester.tap(find.text(AppStrings.registerButton));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.registerTitle), findsOneWidget);
+
+    // Empty submit shows validation errors.
+    await tester.ensureVisible(find.text(AppStrings.registerButton));
+    await tester.tap(find.text(AppStrings.registerButton));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.displayNameError), findsOneWidget);
+    expect(find.text(AppStrings.nicknameError), findsOneWidget);
+
+    // Fill valid student details and pick second mentor.
+    await tester.enterText(find.byType(TextFormField).at(0), 'Abebe Kebede');
+    await tester.enterText(find.byType(TextFormField).at(1), 'FlashAbebe');
+    await tester.enterText(
+      find.byType(TextFormField).at(2),
+      'abebe@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).at(3), 'secret123');
+
+    await tester.ensureVisible(find.byType(DropdownButtonFormField<String>));
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Coach Sara (@CoachSara)').last);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text(AppStrings.registerButton));
+    await tester.tap(find.text(AppStrings.registerButton));
+    await tester.pumpAndSettle();
+
+    expect(repo.registeredMentorId, 'mentor-2');
+    expect(find.text(AppStrings.navHome), findsOneWidget);
+  });
+
+  testWidgets('Register screen shows confirmation notice when email verify needed', (
+    tester,
+  ) async {
+    final repo = _FakeAuthRepository(
+      registerResult: const Failure(AppStrings.registerCheckEmailNotice),
+    );
+    addTearDown(repo.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [authRepositoryProvider.overrideWithValue(repo)],
+        child: const FinalBossApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppStrings.registerButton));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'Hana Bekele');
+    await tester.enterText(find.byType(TextFormField).at(1), 'HanaStar');
+    await tester.enterText(
+      find.byType(TextFormField).at(2),
+      'hana@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).at(3), 'secret123');
+
+    await tester.ensureVisible(find.text(AppStrings.registerButton));
+    await tester.tap(find.text(AppStrings.registerButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.registerCheckEmailNotice), findsOneWidget);
   });
 }

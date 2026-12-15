@@ -1,16 +1,18 @@
 import 'package:final_boss/core/config/env.dart';
+import 'package:final_boss/core/router/app_router.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
-import 'package:final_boss/shared/widgets/app_icon_badge.dart';
+import 'package:final_boss/features/auth/presentation/auth_widgets.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-/// Email + password login screen. Public sign-ups are disabled by design.
+/// Email + password login screen.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -50,12 +52,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         .signIn(email: email, password: 'demopassword');
   }
 
+  void _goToRegister() {
+    ref.read(authControllerProvider.notifier).clearMessages();
+    GoRouter.maybeOf(context)?.go(AppRoutes.register);
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final authState = ref.watch(authControllerProvider);
     final envConfigured = Env.isConfigured;
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
 
     return Scaffold(
       body: SafeArea(
@@ -72,26 +78,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Center(
-                      child: AppIconBadge(
-                        icon: Icons.shield_rounded,
-                        color: p.primary,
-                        size: 56,
-                        iconSize: 28,
-                        filled: true,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      AppStrings.appName,
-                      style: AppTextStyles.display.copyWith(color: p.textHigh),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      AppStrings.appTagline,
-                      style: AppTextStyles.caption.copyWith(color: p.textMid),
-                      textAlign: TextAlign.center,
+                    const AuthBrandHeader(
+                      title: AppStrings.appName,
+                      subtitle: AppStrings.appTagline,
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     GameCard(
@@ -113,21 +102,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               color: p.textMid,
                             ),
                           ),
-                          AnimatedSize(
-                            duration: reduceMotion
-                                ? Duration.zero
-                                : const Duration(milliseconds: 200),
-                            curve: Curves.easeOut,
-                            child: authState.errorMessage == null
-                                ? const SizedBox.shrink()
-                                : Padding(
-                                    padding: const EdgeInsets.only(
-                                      top: AppSpacing.md,
-                                    ),
-                                    child: _InlineErrorBanner(
-                                      message: authState.errorMessage!,
-                                    ),
-                                  ),
+                          AuthStatusBanner(
+                            errorMessage: authState.errorMessage,
+                            infoMessage: authState.infoMessage,
                           ),
                           const SizedBox(height: AppSpacing.lg),
                           TextFormField(
@@ -209,8 +186,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(height: AppSpacing.md),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          AppStrings.newStudentPrompt,
+                          style: AppTextStyles.caption.copyWith(
+                            color: p.textMid,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: authState.isSubmitting
+                              ? null
+                              : _goToRegister,
+                          child: const Text(AppStrings.registerButton),
+                        ),
+                      ],
+                    ),
                     if (!envConfigured) ...[
-                      const SizedBox(height: AppSpacing.lg),
+                      const SizedBox(height: AppSpacing.md),
                       Row(
                         children: [
                           Expanded(child: Divider(color: p.border, height: 1)),
@@ -268,43 +264,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _InlineErrorBanner extends StatelessWidget {
-  const _InlineErrorBanner({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: p.danger.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: p.danger.withValues(alpha: 0.35)),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.error_outline_rounded, size: 18, color: p.danger),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                message,
-                style: AppTextStyles.caption.copyWith(color: p.danger),
-              ),
-            ),
-          ],
         ),
       ),
     );

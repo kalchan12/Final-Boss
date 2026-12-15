@@ -11,6 +11,7 @@ import 'package:final_boss/features/auth/data/auth_repository.dart';
 import 'package:final_boss/features/auth/domain/user_profile.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/auth/presentation/login_screen.dart';
+import 'package:final_boss/features/auth/presentation/register_screen.dart';
 import 'package:final_boss/features/home/data/home_repository.dart';
 import 'package:final_boss/features/home/domain/home_summary.dart';
 import 'package:final_boss/features/home/presentation/home_providers.dart';
@@ -187,6 +188,28 @@ void main() {
         child: MaterialApp(
           theme: AppTheme.darkTheme,
           home: const LoginScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('RegisterScreen renders cleanly on 360x640 with 1.3x font scale', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.darkTheme,
+          home: const RegisterScreen(),
         ),
       ),
     );

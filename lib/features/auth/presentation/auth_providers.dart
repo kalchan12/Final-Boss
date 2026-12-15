@@ -15,12 +15,14 @@ class AuthSessionState {
     this.isSubmitting = false,
     this.profile,
     this.errorMessage,
+    this.infoMessage,
   });
 
   final bool isBootstrapping;
   final bool isSubmitting;
   final UserProfile? profile;
   final String? errorMessage;
+  final String? infoMessage;
 
   AppRole? get role => profile?.role;
   bool get isAuthenticated => profile != null;
@@ -32,12 +34,15 @@ class AuthSessionState {
     bool clearProfile = false,
     String? errorMessage,
     bool clearError = false,
+    String? infoMessage,
+    bool clearInfo = false,
   }) {
     return AuthSessionState(
       isBootstrapping: isBootstrapping ?? this.isBootstrapping,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       profile: clearProfile ? null : (profile ?? this.profile),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      infoMessage: clearInfo ? null : (infoMessage ?? this.infoMessage),
     );
   }
 }
@@ -121,7 +126,7 @@ class AuthController extends Notifier<AuthSessionState> {
     required String password,
   }) async {
     final repo = ref.read(authRepositoryProvider);
-    state = state.copyWith(isSubmitting: true, clearError: true);
+    state = state.copyWith(isSubmitting: true, clearError: true, clearInfo: true);
 
     final result = await repo.signIn(email: email, password: password);
     if (!ref.mounted) return;
@@ -140,9 +145,62 @@ class AuthController extends Notifier<AuthSessionState> {
     }
   }
 
+  Future<void> registerStudent({
+    required String email,
+    required String password,
+    required String displayName,
+    required String nickname,
+    String? mentorId,
+  }) async {
+    final repo = ref.read(authRepositoryProvider);
+    if (repo is! StudentRegistrationRepository) {
+      state = const AuthSessionState(
+        isBootstrapping: false,
+        errorMessage: AppStrings.registerGenericError,
+      );
+      return;
+    }
+
+    state = state.copyWith(isSubmitting: true, clearError: true, clearInfo: true);
+    final result = await (repo as StudentRegistrationRepository).registerStudent(
+      email: email,
+      password: password,
+      displayName: displayName,
+      nickname: nickname,
+      mentorId: mentorId,
+    );
+    if (!ref.mounted) return;
+
+    switch (result) {
+      case Success(:final data):
+        state = AuthSessionState(
+          isBootstrapping: false,
+          profile: data,
+        );
+      case Failure(:final message):
+        if (message == AppStrings.registerCheckEmailNotice) {
+          state = AuthSessionState(
+            isBootstrapping: false,
+            infoMessage: message,
+          );
+        } else {
+          state = AuthSessionState(
+            isBootstrapping: false,
+            errorMessage: message,
+          );
+        }
+    }
+  }
+
+  void clearMessages() {
+    if (state.errorMessage != null || state.infoMessage != null) {
+      state = state.copyWith(clearError: true, clearInfo: true);
+    }
+  }
+
   Future<void> signOut() async {
     final repo = ref.read(authRepositoryProvider);
-    state = state.copyWith(isSubmitting: true, clearError: true);
+    state = state.copyWith(isSubmitting: true, clearError: true, clearInfo: true);
 
     await repo.signOut();
     if (!ref.mounted) return;
@@ -153,3 +211,19 @@ class AuthController extends Notifier<AuthSessionState> {
 
 final authControllerProvider =
     NotifierProvider<AuthController, AuthSessionState>(AuthController.new);
+
+final availableMentorsProvider = FutureProvider<List<MentorOption>>(
+  retry: (_, _) => null,
+  (ref) async {
+    final repo = ref.watch(authRepositoryProvider);
+    if (repo is! StudentRegistrationRepository) {
+      return const <MentorOption>[];
+    }
+    final result = await (repo as StudentRegistrationRepository)
+        .fetchAvailableMentors();
+    return switch (result) {
+      Success(:final data) => data,
+      Failure() => const <MentorOption>[],
+    };
+  },
+);

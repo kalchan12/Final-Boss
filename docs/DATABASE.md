@@ -214,6 +214,7 @@ Test each policy with a SQL script: "student A cannot see student B", "student c
 | `set_double_xp` / `get_double_xp_status` | mentor | activates or clears mentor-wide student `double_xp_until` window |
 | `get_practice_questions` / `submit_question_attempt` | student | serves mentor MCQs without `correct_index` and awards +5 XP on first right answer |
 | `get_game_lock_settings` / `sync_game_lock_settings` / fallback code RPCs | student / mentor | syncs Study Lock config/unlocks and 24h mentor fallback codes |
+| `list_available_mentors` / `is_nickname_available` / `complete_student_registration` | anon / student | powers student self-registration (`role = 'student'`, linked to selected/default mentor) |
 
 Level is derived: `level = floor(sqrt(total_xp / 50)) + 1` (single SQL function `level_for_xp`).
 
@@ -223,4 +224,4 @@ Level is derived: `level = floor(sqrt(total_xp / 50)) + 1` (single SQL function 
 - Policies: student can insert/select objects where first folder = own id; mentor can select objects of own students. Use signed URLs (60 seconds) for display.
 
 ## 8. Account creation & management
-Public sign-up is **disabled**. The mentor creates students through the Edge Function `create-student` (uses service role on the server, checks caller is a mentor, creates auth user + `profiles` + `student_settings` + `streaks` rows), and manages password resets or cascade student/storage deletion through `manage-student`.
+Students can self-register from `RegisterScreen` using Supabase Auth (`signUp`) + `complete_student_registration` (`0024`), which forces `role = 'student'`, binds a selected or default `mentor_id`, and initializes `profiles`, `student_settings`, and `streaks`. The mentor can also create students directly through `create-student` and manage password resets or cascade student/storage deletion through `manage-student`.

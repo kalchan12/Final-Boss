@@ -15,6 +15,19 @@ abstract interface class CachedAuthProfileReader {
   Future<UserProfile?> readCachedProfile();
 }
 
+/// Optional student self-registration contract.
+abstract interface class StudentRegistrationRepository {
+  Future<Result<List<MentorOption>>> fetchAvailableMentors();
+
+  Future<Result<UserProfile>> registerStudent({
+    required String email,
+    required String password,
+    required String displayName,
+    required String nickname,
+    String? mentorId,
+  });
+}
+
 /// Contract for authentication and current user profile loading.
 abstract class AuthRepository {
   Stream<bool> get onAuthStateChanged;
@@ -31,7 +44,10 @@ abstract class AuthRepository {
 
 /// Supabase-backed implementation of [AuthRepository].
 class SupabaseAuthRepository
-    implements AuthRepository, CachedAuthProfileReader {
+    implements
+        AuthRepository,
+        CachedAuthProfileReader,
+        StudentRegistrationRepository {
   SupabaseAuthRepository(this._client);
 
   static const String _cachedProfileKey = 'cached_user_profile_v1';
@@ -105,7 +121,17 @@ class SupabaseAuthRepository
         return const Failure(AppStrings.authGenericError);
       }
 
-      final profile = await _fetchProfile(user.id);
+      var profile = await _fetchProfile(user.id);
+      if (profile == null) {
+        final meta = user.userMetadata;
+        if (meta != null && meta['pending_student_registration'] == true) {
+          profile = await _completePendingStudentRegistration(
+            displayName: (meta['display_name'] as String?) ?? '',
+            nickname: (meta['nickname'] as String?) ?? '',
+            mentorId: meta['mentor_id'] as String?,
+          );
+        }
+      }
       if (profile == null) {
         await _clearLocalSessionAndCache();
         return const Failure(AppStrings.authProfileMissing);
@@ -116,6 +142,97 @@ class SupabaseAuthRepository
     } catch (error) {
       return Failure(_mapFriendlyError(error));
     }
+  }
+
+  @override
+  Future<Result<List<MentorOption>>> fetchAvailableMentors() async {
+    try {
+      final raw = await _client
+          .rpc('list_available_mentors')
+          .timeout(const Duration(seconds: 6));
+      final list = raw is List ? raw : const <dynamic>[];
+      final mentors = list
+          .whereType<Map<String, dynamic>>()
+          .map(MentorOption.fromJson)
+          .toList(growable: false);
+      return Success(mentors);
+    } catch (error) {
+      return Failure(_mapFriendlyError(error));
+    }
+  }
+
+  @override
+  Future<Result<UserProfile>> registerStudent({
+    required String email,
+    required String password,
+    required String displayName,
+    required String nickname,
+    String? mentorId,
+  }) async {
+    try {
+      final cleanName = displayName.trim();
+      final cleanNick = nickname.trim();
+
+      final nickAvailable = await _client.rpc(
+        'is_nickname_available',
+        params: {'p_nickname': cleanNick},
+      );
+      if (nickAvailable == false) {
+        return const Failure(AppStrings.registerNicknameTaken);
+      }
+
+      final response = await _client.auth.signUp(
+        email: email.trim(),
+        password: password,
+        data: <String, dynamic>{
+          'pending_student_registration': true,
+          'display_name': cleanName,
+          'nickname': cleanNick,
+          if (mentorId != null && mentorId.isNotEmpty) 'mentor_id': mentorId,
+        },
+      );
+
+      if (response.user == null) {
+        return const Failure(AppStrings.registerGenericError);
+      }
+
+      if (response.session == null) {
+        return const Failure(AppStrings.registerCheckEmailNotice);
+      }
+
+      final profile = await _completePendingStudentRegistration(
+        displayName: cleanName,
+        nickname: cleanNick,
+        mentorId: mentorId,
+      );
+      if (profile == null) {
+        await _clearLocalSessionAndCache();
+        return const Failure(AppStrings.registerGenericError);
+      }
+      await _cacheProfile(profile);
+      return Success(profile);
+    } catch (error) {
+      return Failure(_mapFriendlyRegistrationError(error));
+    }
+  }
+
+  Future<UserProfile?> _completePendingStudentRegistration({
+    required String displayName,
+    required String nickname,
+    String? mentorId,
+  }) async {
+    final raw = await _client.rpc(
+      'complete_student_registration',
+      params: {
+        'p_display_name': displayName.trim(),
+        'p_nickname': nickname.trim(),
+        if (mentorId != null && mentorId.isNotEmpty) 'p_mentor_id': mentorId,
+      },
+    );
+    if (raw is Map<String, dynamic>) {
+      return UserProfile.fromJson(raw);
+    }
+    return null;
   }
 
   @override
@@ -182,10 +299,39 @@ class SupabaseAuthRepository
     }
     return AppStrings.authGenericError;
   }
+
+  String _mapFriendlyRegistrationError(Object error) {
+    if (error is AuthException) {
+      final lower = error.message.toLowerCase();
+      if (lower.contains('already registered') ||
+          lower.contains('already exists')) {
+        return AppStrings.registerEmailTaken;
+      }
+      if (lower.contains('network') || lower.contains('socket')) {
+        return AppStrings.networkOfflineError;
+      }
+      return AppStrings.registerGenericError;
+    }
+    if (error is PostgrestException) {
+      final msg = error.message.toLowerCase();
+      if (msg.contains('nickname') && msg.contains('taken')) {
+        return AppStrings.registerNicknameTaken;
+      }
+      if (msg.contains('no mentor account')) {
+        return AppStrings.noMentorsAvailable;
+      }
+      return AppStrings.registerGenericError;
+    }
+    if (error is SocketException || error is TimeoutException) {
+      return AppStrings.networkOfflineError;
+    }
+    return AppStrings.registerGenericError;
+  }
 }
 
 /// Offline/unconfigured repository used when `--dart-define` keys are missing.
-class UnconfiguredAuthRepository implements AuthRepository {
+class UnconfiguredAuthRepository
+    implements AuthRepository, StudentRegistrationRepository {
   const UnconfiguredAuthRepository();
 
   @override
@@ -202,6 +348,32 @@ class UnconfiguredAuthRepository implements AuthRepository {
     required String password,
   }) async {
     return Success(DemoStore.instance.signInDemo(email));
+  }
+
+  @override
+  Future<Result<List<MentorOption>>> fetchAvailableMentors() async {
+    return Success(DemoStore.instance.listDemoMentors());
+  }
+
+  @override
+  Future<Result<UserProfile>> registerStudent({
+    required String email,
+    required String password,
+    required String displayName,
+    required String nickname,
+    String? mentorId,
+  }) async {
+    try {
+      return Success(
+        DemoStore.instance.registerDemoStudent(
+          displayName: displayName,
+          nickname: nickname,
+          mentorId: mentorId,
+        ),
+      );
+    } on FormatException catch (e) {
+      return Failure(e.message);
+    }
   }
 
   @override

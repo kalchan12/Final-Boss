@@ -16,7 +16,7 @@ void main() {
     expect(find.text(AppStrings.appName), findsOneWidget);
     expect(find.text(AppStrings.loginTitle), findsOneWidget);
     expect(find.text(AppStrings.loginButton), findsOneWidget);
-    expect(find.textContaining('Sign up'), findsNothing);
+    expect(find.text(AppStrings.registerButton), findsOneWidget);
   });
 
   testWidgets('Shared HUD widgets render XP, streak, and freeze chips', (
