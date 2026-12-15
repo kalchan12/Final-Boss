@@ -43,7 +43,7 @@ class _XpHistoryCardState extends State<XpHistoryCard> {
         : entries.take(_compactCount).toList();
 
     return GameCard(
-      accentColor: p.xpGold,
+      accentPlacement: GameCardAccent.none,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

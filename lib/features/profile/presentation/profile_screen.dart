@@ -4,8 +4,8 @@ import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/utils/app_feedback.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
-import 'package:final_boss/features/home/presentation/home_providers.dart';
 import 'package:final_boss/features/profile/domain/level_titles.dart';
+import 'package:final_boss/features/home/presentation/home_providers.dart';
 import 'package:final_boss/features/profile/presentation/badges_grid.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
 import 'package:final_boss/shared/widgets/app_icon_badge.dart';
@@ -21,7 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Clean, uncluttered Student Profile with hero stats, Quest Score, badges, and preferences.
+/// Clean, modern Student Profile with borderless identity header, Quest Score, and settings.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -55,111 +55,17 @@ class ProfileScreen extends ConsumerWidget {
           builder: (context) {
             final p = context.palette;
 
-            final heroCard = summary == null
+            final identityHeader = summary == null
                 ? null
-                : GameCard(
-                    accentColor: p.xpGold,
-                    hero: true,
-                    child: Column(
-                      children: [
-                        Container(
-                          width: 64,
-                          height: 64,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                p.xpGold,
-                                Color.lerp(p.xpGold, p.flame, 0.25)!,
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(AppRadius.card),
-                          ),
-                          child: Center(
-                            child: Text(
-                              summary.nickname.isNotEmpty
-                                  ? summary.nickname[0].toUpperCase()
-                                  : '?',
-                              style: AppTextStyles.display.copyWith(
-                                color: p.onXpGold,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        Text(
-                          summary.nickname,
-                          style: AppTextStyles.display,
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Wrap(
-                          spacing: AppSpacing.sm,
-                          runSpacing: AppSpacing.xs,
-                          alignment: WrapAlignment.center,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            if (profile != null)
-                              Text(
-                                profile.displayName,
-                                style: AppTextStyles.caption,
-                              ),
-                            StatusPill(
-                              label: LevelTitles.titleForLevel(summary.level),
-                              icon: Icons.auto_awesome_rounded,
-                              color: p.xpGold,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.md,
-                            horizontal: AppSpacing.sm,
-                          ),
-                          decoration: BoxDecoration(
-                            color: p.surfaceHigh.withValues(alpha: 0.65),
-                            borderRadius: BorderRadius.circular(AppRadius.card),
-                            border: Border.all(color: p.border),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: _StatColumn(
-                                  value: '${summary.totalXp}',
-                                  label: 'Total XP',
-                                  color: p.xpGold,
-                                ),
-                              ),
-                              _VerticalHairline(color: p.border),
-                              Expanded(
-                                child: _StatColumn(
-                                  value: '${summary.streak}d',
-                                  label: 'Streak',
-                                  color: p.flame,
-                                ),
-                              ),
-                              _VerticalHairline(color: p.border),
-                              Expanded(
-                                child: _StatColumn(
-                                  value: '${summary.longestStreak}d',
-                                  label: 'Best',
-                                  color: p.primary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        XpBar(
-                          level: summary.level,
-                          currentXp: summary.totalXp,
-                          levelStartXp: summary.levelStartXp,
-                          nextLevelXp: summary.nextLevelXp,
-                        ),
-                      ],
-                    ),
+                : _ProfileIdentityHeader(
+                    nickname: summary.nickname,
+                    displayName: profile?.displayName,
+                    level: summary.level,
+                    totalXp: summary.totalXp,
+                    levelStartXp: summary.levelStartXp,
+                    nextLevelXp: summary.nextLevelXp,
+                    streak: summary.streak,
+                    longestStreak: summary.longestStreak,
                   );
 
             final questScoreCard = questScoreAsync.when(
@@ -187,6 +93,7 @@ class ProfileScreen extends ConsumerWidget {
             );
 
             final toolsAndPrefsCard = GameCard(
+              accentPlacement: GameCardAccent.none,
               padding: EdgeInsets.zero,
               child: Column(
                 children: [
@@ -225,9 +132,11 @@ class ProfileScreen extends ConsumerWidget {
                         size: 36,
                         iconSize: 18,
                       ),
-                      title: const Text(
+                      title: Text(
                         AppStrings.soundEffectsTitle,
-                        style: AppTextStyles.body,
+                        style: AppTextStyles.body.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       subtitle: const Text(
                         AppStrings.soundEffectsSubtitle,
@@ -244,40 +153,167 @@ class ProfileScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(AppSpacing.lg),
               gap: AppSpacing.lg,
               leftChildren: [
-                if (heroCard != null) ...[
-                  heroCard,
+                if (identityHeader != null) ...[
+                  identityHeader,
                   const SizedBox(height: AppSpacing.lg),
                 ],
                 toolsAndPrefsCard,
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
                 const ThemeSelectorCard(),
               ],
               rightChildren: [
                 questScoreCard,
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
                 badgesCard,
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
                 xpHistoryCard,
               ],
               mobileChildren: [
-                if (heroCard != null) ...[
-                  heroCard,
+                if (identityHeader != null) ...[
+                  identityHeader,
                   const SizedBox(height: AppSpacing.lg),
                 ],
                 questScoreCard,
-                const SizedBox(height: AppSpacing.lg),
-                badgesCard,
-                const SizedBox(height: AppSpacing.lg),
-                xpHistoryCard,
-                const SizedBox(height: AppSpacing.lg),
-                const ThemeSelectorCard(),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
                 toolsAndPrefsCard,
+                const SizedBox(height: AppSpacing.md),
+                badgesCard,
+                const SizedBox(height: AppSpacing.md),
+                xpHistoryCard,
+                const SizedBox(height: AppSpacing.md),
+                const ThemeSelectorCard(),
               ],
             );
           },
         ),
       ),
+    );
+  }
+}
+
+class _ProfileIdentityHeader extends StatelessWidget {
+  const _ProfileIdentityHeader({
+    required this.nickname,
+    required this.displayName,
+    required this.level,
+    required this.totalXp,
+    required this.levelStartXp,
+    required this.nextLevelXp,
+    required this.streak,
+    required this.longestStreak,
+  });
+
+  final String nickname;
+  final String? displayName;
+  final int level;
+  final int totalXp;
+  final int levelStartXp;
+  final int nextLevelXp;
+  final int streak;
+  final int longestStreak;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final rankTitle = LevelTitles.titleForLevel(level);
+    final subtitle = displayName != null && displayName!.isNotEmpty
+        ? '$displayName · $rankTitle'
+        : rankTitle;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: p.primary.withValues(alpha: 0.14),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: p.primary.withValues(alpha: 0.35),
+                  width: 1.5,
+                ),
+              ),
+              child: Center(
+                child: Text(
+                  nickname.isNotEmpty ? nickname[0].toUpperCase() : '?',
+                  style: AppTextStyles.title.copyWith(color: p.primary),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    nickname,
+                    style: AppTextStyles.title.copyWith(color: p.textHigh),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: AppTextStyles.caption.copyWith(color: p.textMid),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            StatusPill(
+              label: 'LVL $level',
+              color: p.primary,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        XpBar(
+          level: level,
+          currentXp: totalXp,
+          levelStartXp: levelStartXp,
+          nextLevelXp: nextLevelXp,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        GameCard(
+          accentPlacement: GameCardAccent.none,
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.md,
+            horizontal: AppSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: _StatColumn(
+                  value: '$totalXp',
+                  label: 'Total XP',
+                  color: p.xpGold,
+                ),
+              ),
+              _VerticalHairline(color: p.border),
+              Expanded(
+                child: _StatColumn(
+                  value: '${streak}d',
+                  label: 'Streak',
+                  color: p.flame,
+                ),
+              ),
+              _VerticalHairline(color: p.border),
+              Expanded(
+                child: _StatColumn(
+                  value: '${longestStreak}d',
+                  label: 'Best',
+                  color: p.primary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

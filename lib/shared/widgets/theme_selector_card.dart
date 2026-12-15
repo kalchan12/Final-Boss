@@ -18,7 +18,7 @@ class ThemeSelectorCard extends ConsumerWidget {
     final p = context.palette;
 
     return GameCard(
-      accentColor: p.primary,
+      accentPlacement: GameCardAccent.none,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

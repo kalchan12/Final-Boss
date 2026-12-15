@@ -48,7 +48,7 @@ class BadgesGrid extends StatelessWidget {
     }
 
     return GameCard(
-      accentColor: p.xpGold,
+      accentPlacement: GameCardAccent.none,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
