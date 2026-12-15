@@ -5,7 +5,7 @@
 ## Current status
 - **Phase:** 10 + Post-Phase 10 Polish & Logic Integrity — COMPLETE
 - **Last updated by:** Lead Engineer Agent / 2026-12-15
-- **Next action:** Create Supabase project, apply migrations `0001`–`0025` + Edge Functions (`create-student`, `manage-student`), insert a mentor invite code hash in `mentor_invite_codes`, and test on an Android device/tablet
+- **Next action:** Create Supabase project, apply migrations `0001`–`0026` + Edge Functions (`create-student`, `manage-student`), insert a mentor invite code hash in `mentor_invite_codes`, and test on an Android device/tablet
 
 ## Project summary
 Final Boss: Android app (Flutter + Supabase) that turns studying into a competitive game for two 11th graders and their mentor. Server-side XP/streaks/score. See `PLAN.md`.
@@ -41,8 +41,9 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
   23. `supabase/migrations/0023_checkin_elapsed_and_logic_guards.sql`
   24. `supabase/migrations/0024_student_self_registration.sql`
   25. `supabase/migrations/0025_multi_role_registration_and_parent.sql`
-  26. Deploy Edge Functions `supabase/functions/create-student/index.ts` and `supabase/functions/manage-student/index.ts`, and insert a mentor invite code hash into `public.mentor_invite_codes`.
-  27. Run `supabase/tests/0001` through `0005` to verify RLS and RPG rules (roll back automatically).
+  26. `supabase/migrations/0026_cross_role_polish_and_avatars.sql`
+  27. Deploy Edge Functions `supabase/functions/create-student/index.ts` and `supabase/functions/manage-student/index.ts`, and insert a mentor invite code hash into `public.mentor_invite_codes`.
+  28. Run `supabase/tests/0001` through `0006` to verify RLS and RPG rules (roll back automatically).
 
 ## Done
 - Updated project docs (`AGENT.md`, `ARCHITECTURE.md`, `MASTER_PROMPT.md`, `PLAN.md`, `STATE.md`) to use the app name **Final Boss**
@@ -138,12 +139,13 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
 - **2-Page Multi-Role Registration & Parent View:** Upgraded `RegisterScreen` into a 2-step flow (Page 1: `Student` / `Mentor` / `Parent` role dropdown, name, email, password; Page 2: optional EXIF-stripped profile photo upload to private `avatars` bucket, nickname, and role-specific mentor link / mentor invite code / student nickname link), added `AppRole.parent` + read-only `ParentHomeScreen` (`lib/features/parent/`), and added code-only `0025_multi_role_registration_and_parent.sql` + `0005_multi_role_registration_test.sql`
 - **Modern Profile Redesign:** Streamlined `ProfileScreen` and its cards for less text and cleaner visual hierarchy: unified `_ProfileHeroCard` (single avatar crest + `XpBar` + inline 3-stat footer), simplified `QuestScoreCard` (ring + 2 progress bars + hairline tip), horizontal scrollable medal shelf in `BadgesGrid`, compact swatch pills in `ThemeSelectorCard`, single-line action/sound rows, and 3-row default `XpHistoryCard`
 - **Mentor Workspace UI/UX Overhaul:** Added `_CohortPulseCard` KPI summary strip (`Reviews` triage jump, `Avg Score`, `On Streak`) to `MentorDashboardScreen` with clean circular-avatar student cards; unified `MentorReviewScreen` into 2 clean hairline panels (photo viewport + combined context/grading card); consolidated `MentorStudentsScreen` into a single hairline roster card without duplicate bottom CTAs; grouped `MentorSettingsScreen` into Prize/Winner + Boost/Tools + Theme cards; and calmed chart card borders in `student_detail_charts.dart`
+- **Cross-Role Architecture & Avatar Sync:** Added code-only migration `0026_cross_role_polish_and_avatars.sql` + `supabase/tests/0006_cross_role_integration_test.sql` (cohort avatar read policy `avatars_select_authorized`, `link_parent_to_student`, `avatar_path` in Home/Arena/Mentor/Parent RPCs, `mentor_display_name`/`mentor_nickname` and unlinked response in `get_parent_overview`); added shared `UserAvatar` widget integrated across Student Profile (with live upload/remove photo sheet), Arena rivalry cards, Mentor dashboard/roster, and Parent Home; added `ParentHomeScreen` unlinked recovery, Switch Student dialog, and Theme bottom sheet; fixed `studentDetailProvider`/`studentMockTestsProvider` auth scoping, cross-role Riverpod invalidations, and `DemoStore` active-user sync (`flutter analyze` clean, 108 unit/widget tests pass)
 
 ## In progress
 - (none)
 
 ## Next up (from PLAN.md)
-- Client-side Phases 0–10 and follow-up polish/logic/registration features are complete. Ready for Supabase project creation, applying migrations `0001`–`0025`, and deploying `create-student` + `manage-student`.
+- Client-side Phases 0–10 and follow-up polish/logic/registration/cross-role architecture are complete. Ready for Supabase project creation, applying migrations `0001`–`0026`, and deploying `create-student` + `manage-student`.
 
 ## Decisions log
 | Date | Decision | Why |

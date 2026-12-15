@@ -221,7 +221,8 @@ Test each policy with a SQL script: "student A cannot see student B", "student c
 | `get_practice_questions` / `submit_question_attempt` | student | serves mentor MCQs without `correct_index` and awards +5 XP on first right answer |
 | `get_game_lock_settings` / `sync_game_lock_settings` / fallback code RPCs | student / mentor | syncs Study Lock config/unlocks and 24h mentor fallback codes |
 | `list_available_mentors` / `validate_registration_input` / `complete_user_registration` | anon / authenticated | powers 2-page multi-role registration (`student`, `mentor` via `mentor_invite_codes`, `parent` via student nickname) |
-| `update_my_avatar_path` / `get_parent_overview` | authenticated / parent | binds optional `avatars` storage path and returns read-only linked student overview |
+| `update_my_avatar_path` / `get_parent_overview` | authenticated / parent | binds optional `avatars` storage path and returns linked student overview (`linked: false` when unlinked, plus `avatar_path` and mentor attribution) |
+| `link_parent_to_student` (`0026`) | parent | links or switches the signed-in parent profile to a student by Arena nickname |
 
 Level is derived: `level = floor(sqrt(total_xp / 50)) + 1` (single SQL function `level_for_xp`).
 
@@ -229,9 +230,9 @@ Level is derived: `level = floor(sqrt(total_xp / 50)) + 1` (single SQL function 
 - Bucket `submissions`: **private**, max 5 MB, allowed MIME `image/jpeg`, `image/png`.
   - Path: `{student_id}/{uuid}.jpg`.
   - Policies: student can insert/select objects where first folder = own id; mentor can select objects of own students. Use signed URLs (60 seconds) for display.
-- Bucket `avatars`: **private**, max 5 MB, allowed MIME `image/jpeg`, `image/png` (`0025`).
-  - Path: `{user_id}/avatar.jpg` (optional profile photo uploaded during registration).
-  - Policies: user inserts/updates/selects own folder; mentors and linked parents can select authorized student avatars.
+- Bucket `avatars`: **private**, max 5 MB, allowed MIME `image/jpeg`, `image/png` (`0025`, cohort read policy refined in `0026`).
+  - Path: `{user_id}/avatar.jpg` (optional profile photo uploaded during registration or updated from `ProfileScreen`).
+  - Policies: user inserts/updates/selects own folder; mentors, linked parents, and fellow cohort students/mentors can read authorized cohort avatars (`avatars_select_authorized`) via 60s signed URLs.
 
 ## 8. Account creation & management
 Users can self-register from the 2-page `RegisterScreen` using Supabase Auth (`signUp`) + `complete_user_registration` (`0025`) as `student` (linked to selected/default mentor), `mentor` (requires an active invite code in `mentor_invite_codes`), or `parent` (linked to a student's Arena nickname for read-only progress). Mentors can also create students directly through `create-student` and manage password resets or cascade student/storage deletion through `manage-student`.

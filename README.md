@@ -8,7 +8,7 @@
 
 ### Student, Mentor & Parent Registration
 - **2-Page Registration (`RegisterScreen`):** Choose **Student**, **Mentor** (protected by a server-side `mentor_invite_codes` hash), or **Parent** (linked to a student's Arena nickname) on Page 1, then add an optional EXIF-stripped profile photo (stored in private `avatars` bucket), nickname, and account link on Page 2.
-- **Parent View (`ParentHomeScreen`):** Read-only student progress screen showing Quest Score, XP/level, streak, today's study blocks, weekly submission goal, 14-day adherence heatmap, and mock test trend.
+- **Parent View (`ParentHomeScreen`):** Read-only student progress screen showing the linked student's avatar, mentor attribution, Quest Score, XP/level, streak, today's study blocks, weekly submission goal, 14-day adherence heatmap, and mock test trend—plus unlinked nickname recovery, Switch Student modal, and theme selector sheet.
 
 ### Student Shell
 - **Login:** Clean email/password login with offline preview buttons when Supabase keys are omitted.
@@ -18,7 +18,7 @@
 - **Proof-of-Work Uploads:** Camera/gallery capture compressed to max 1600 px JPEG (quality 85, EXIF stripped, SHA-256 deduplicated), tagged by source (`School Worksheet`, `Mentor Worksheet`, `Student Question`), with an offline upload queue and automatic retry.
 - **Arena:** Weekly (Mon–Sun in `Africa/Addis_Ababa`) and All-Time leaderboards showing nicknames and avatars only, head-to-head rivalry battle bar, and the mentor's weekly cash/ETB prize pot.
 - **Practice Mode:** Mentor-written multiple-choice questions that award XP on a student's first correct answer.
-- **Profile & Customization:** Quest Score (`0–100`: 50% Effort + 50% Exam Readiness) with improvement tips, trophy badges, collapsible XP history, sound toggle, 3 Gen-Z theme presets (**Navy Dark**, **Clean Light**, **Pinkish**), and parent-supervised **Study Lock** setup.
+- **Profile & Customization:** Editable profile avatar (camera/gallery/remove), Quest Score (`0–100`: 50% Effort + 50% Exam Readiness) with improvement tips, trophy badges, collapsible XP history, sound toggle, 3 Gen-Z theme presets (**Navy Dark**, **Clean Light**, **Pinkish**), and parent-supervised **Study Lock** setup.
 - **Android Study Lock (Parent-Supervised):** Optional native Kotlin foreground-package watcher (`AppBlockerAccessibilityService`) with Device Admin uninstall protection, local hashed Parent PIN, daily MCQ unlock, and 24-hour mentor fallback codes.
 
 ### Mentor Shell
@@ -54,11 +54,11 @@ final_boss/
 ├─ lib/
 │  ├─ main.dart / app.dart                          # Startup cache preload, Supabase init, MaterialApp.router
 │  ├─ core/                                         # config, demo store, notifications, router, theme, strings, utils
-│  ├─ shared/widgets/                               # GameCard, XpBar, StreakFlame, RivalryCard, QuestScoreCard, etc.
+│  ├─ shared/widgets/                               # GameCard, UserAvatar, XpBar, StreakFlame, RivalryCard, etc.
 │  └─ features/                                     # auth, home, plan, checkin, submissions, arena, quests,
 │                                                   # profile, practice, subjects, game_lock, mentor
 ├─ supabase/
-│  ├─ migrations/                                   # 0001_init.sql .. 0025_multi_role_registration_and_parent.sql
+│  ├─ migrations/                                   # 0001_init.sql .. 0026_cross_role_polish_and_avatars.sql
 │  ├─ functions/                                    # create-student, manage-student Edge Functions
 │  └─ tests/                                        # SQL RLS & RPC verification scripts
 └─ test/                                            # Unit, widget, layout, theme, and privacy tests
@@ -90,12 +90,12 @@ flutter run \
 ```
 
 ### 3. Supabase Backend Setup
-1. Apply every migration in `supabase/migrations/` in strict numerical order (`0001_init.sql` through `0025_multi_role_registration_and_parent.sql`) via the Supabase SQL Editor or `supabase db push`.
+1. Apply every migration in `supabase/migrations/` in strict numerical order (`0001_init.sql` through `0026_cross_role_polish_and_avatars.sql`) via the Supabase SQL Editor or `supabase db push`.
 2. Deploy the Edge Functions in `supabase/functions/`:
    - `create-student`
    - `manage-student`
 3. Seed at least one invite code hash in `public.mentor_invite_codes` (see [docs/RELEASE.md](docs/RELEASE.md)) so a mentor can register (or seed a mentor profile in Auth + `profiles`). Students and parents can register directly from the app (`RegisterScreen`).
-4. Run the SQL verification scripts in `supabase/tests/` (`0001` through `0005`) to verify RLS isolation and RPG rules (each script wraps itself in a rolled-back transaction).
+4. Run the SQL verification scripts in `supabase/tests/` (`0001` through `0006`) to verify RLS isolation and RPG rules (each script wraps itself in a rolled-back transaction).
 
 ---
 

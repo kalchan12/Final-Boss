@@ -53,8 +53,8 @@ final_boss/
 │  │                           # WeeklyPrizeCard, WeeklyGoalCard, XpHistoryCard, AppIconBadge,
 │  │                           # ResponsiveCenter/AdaptiveNavShell, SkeletonBox, Empty/ErrorState
 │  └─ features/
-│     ├─ auth/                 # login, 2-page multi-role register, session, role provider
-│     ├─ parent/               # read-only parent progress dashboard linked to student
+│     ├─ auth/                 # login, 2-page multi-role register, session, role & avatar providers
+│     ├─ parent/               # read-only parent progress dashboard, student link recovery & switch, theme sheet
 │     ├─ home/                 # student executive summary + featured carousel
 │     ├─ plan/                 # study blocks, weekly view, 4-week repeat
 │     ├─ checkin/              # monotonic Stopwatch timer, 80% rule, RewardPopup
@@ -67,7 +67,7 @@ final_boss/
 │     ├─ game_lock/            # Kotlin MethodChannel bridge, overlay gate, parent setup
 │     └─ mentor/               # dashboard, review queue, students, detail, mock tests, questions, settings
 ├─ supabase/
-│  ├─ migrations/              # 0001_init.sql .. 0025_multi_role_registration_and_parent.sql
+│  ├─ migrations/              # 0001_init.sql .. 0026_cross_role_polish_and_avatars.sql
 │  ├─ functions/               # Edge Functions (create-student, manage-student)
 │  └─ tests/                   # SQL RLS & RPC test scripts
 ├─ android/                    # Kotlin Study Lock service, Device Admin, R8 release config
@@ -77,6 +77,11 @@ final_boss/
 ## 4. Layers inside a feature
 `data` (Supabase calls, DTOs) → `domain` (models) → `presentation` (providers + widgets).
 Keep Supabase calls inside `data/` repositories. Widgets never call Supabase directly.
+
+Cross-role state consistency:
+- User-facing data providers (`studentDetailProvider`, `studentMockTestsProvider`, `parentOverviewProvider`, etc.) watch `authControllerProvider.select((s) => (s.profile?.id, ...))` so account switches invalidate cached state cleanly.
+- Cross-role mutations (mentor review, student create/delete, mentor settings/prize/double-XP, avatar updates, parent re-linking) explicitly invalidate sibling role providers (`homeControllerProvider`, `mentorDashboardProvider`, `mentorStudentsProvider`, `parentOverviewProvider`, `arenaLeaderboardProvider`).
+- `UserAvatar` (`lib/shared/widgets/user_avatar.dart`) resolves 60-second signed URLs lazily inside `_SignedAvatarImage` with clean initial fallback when offline or unconfigured.
 
 ## 5. Responsibilities
 | Thing | Client | Database |
