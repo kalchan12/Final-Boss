@@ -55,14 +55,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final p = context.palette;
     final authState = ref.watch(authControllerProvider);
     final envConfigured = Env.isConfigured;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
 
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.xl),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.xl,
+            ),
             child: ResponsiveCenter(
-              maxWidth: 560,
+              maxWidth: AppBreakpoints.formMaxWidth,
               child: Form(
                 key: _formKey,
                 child: Column(
@@ -72,86 +76,58 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       child: AppIconBadge(
                         icon: Icons.shield_rounded,
                         color: p.primary,
-                        size: 72,
-                        iconSize: 36,
+                        size: 56,
+                        iconSize: 28,
                         filled: true,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    const Text(
+                    Text(
                       AppStrings.appName,
-                      style: AppTextStyles.display,
+                      style: AppTextStyles.display.copyWith(color: p.textHigh),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    Center(
-                      child: StatusPill(
-                        label: AppStrings.appTagline,
-                        icon: Icons.bolt_rounded,
-                        color: p.xpGold,
-                      ),
+                    Text(
+                      AppStrings.appTagline,
+                      style: AppTextStyles.caption.copyWith(color: p.textMid),
+                      textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: AppSpacing.lg),
-                    if (!envConfigured) ...[
-                      GameCard(
-                        accentColor: p.info,
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.visibility_rounded,
-                              color: p.info,
-                            ),
-                            const SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: Text(
-                                AppStrings.demoModeNotice,
-                                style: AppTextStyles.caption.copyWith(
-                                  color: p.info,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
-                    if (authState.errorMessage != null) ...[
-                      GameCard(
-                        accentColor: p.danger,
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.error_outline_rounded,
-                              color: p.danger,
-                            ),
-                            const SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: Text(
-                                authState.errorMessage!,
-                                style: AppTextStyles.caption.copyWith(
-                                  color: p.danger,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                    ],
+                    const SizedBox(height: AppSpacing.xl),
                     GameCard(
-                      accentColor: p.primary,
-                      hero: true,
+                      accentPlacement: GameCardAccent.none,
+                      padding: const EdgeInsets.all(AppSpacing.xl),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const Text(
+                          Text(
                             AppStrings.loginTitle,
-                            style: AppTextStyles.title,
+                            style: AppTextStyles.title.copyWith(
+                              color: p.textHigh,
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
-                          const Text(
+                          Text(
                             AppStrings.loginSubtitle,
-                            style: AppTextStyles.caption,
+                            style: AppTextStyles.caption.copyWith(
+                              color: p.textMid,
+                            ),
+                          ),
+                          AnimatedSize(
+                            duration: reduceMotion
+                                ? Duration.zero
+                                : const Duration(milliseconds: 200),
+                            curve: Curves.easeOut,
+                            child: authState.errorMessage == null
+                                ? const SizedBox.shrink()
+                                : Padding(
+                                    padding: const EdgeInsets.only(
+                                      top: AppSpacing.md,
+                                    ),
+                                    child: _InlineErrorBanner(
+                                      message: authState.errorMessage!,
+                                    ),
+                                  ),
                           ),
                           const SizedBox(height: AppSpacing.lg),
                           TextFormField(
@@ -160,10 +136,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.next,
                             autofillHints: const [AutofillHints.email],
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               labelText: AppStrings.emailLabel,
                               hintText: AppStrings.emailHint,
-                              prefixIcon: Icon(Icons.mail_outline_rounded),
+                              prefixIcon: Icon(
+                                Icons.mail_outline_rounded,
+                                color: p.textMid,
+                              ),
                             ),
                             validator: (value) {
                               final trimmed = value?.trim() ?? '';
@@ -188,8 +167,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             decoration: InputDecoration(
                               labelText: AppStrings.passwordLabel,
                               hintText: AppStrings.passwordHint,
-                              prefixIcon: const Icon(
+                              prefixIcon: Icon(
                                 Icons.lock_outline_rounded,
+                                color: p.textMid,
                               ),
                               suffixIcon: IconButton(
                                 tooltip: _obscurePassword
@@ -204,6 +184,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   _obscurePassword
                                       ? Icons.visibility_rounded
                                       : Icons.visibility_off_rounded,
+                                  color: p.textMid,
                                 ),
                               ),
                             ),
@@ -218,59 +199,112 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               return null;
                             },
                           ),
-                          const SizedBox(height: AppSpacing.xl),
+                          const SizedBox(height: AppSpacing.lg),
                           BigButton(
                             label: authState.isSubmitting
                                 ? AppStrings.loggingIn
                                 : AppStrings.loginButton,
-                            icon: Icons.login_rounded,
                             onPressed: authState.isSubmitting ? null : _submit,
                           ),
-                          if (!envConfigured) ...[
-                            const SizedBox(height: AppSpacing.md),
-                            Wrap(
-                              alignment: WrapAlignment.center,
-                              spacing: AppSpacing.sm,
-                              runSpacing: AppSpacing.sm,
-                              children: [
-                                OutlinedButton.icon(
-                                  onPressed: authState.isSubmitting
-                                      ? null
-                                      : () => _enterDemo(
-                                          'student@finalboss.demo',
-                                        ),
-                                  icon: const Icon(
-                                    Icons.school_rounded,
-                                    size: 18,
-                                  ),
-                                  label: const Text(
-                                    AppStrings.demoStudentButton,
-                                  ),
-                                ),
-                                OutlinedButton.icon(
-                                  onPressed: authState.isSubmitting
-                                      ? null
-                                      : () =>
-                                            _enterDemo('mentor@finalboss.demo'),
-                                  icon: const Icon(
-                                    Icons.dashboard_rounded,
-                                    size: 18,
-                                  ),
-                                  label: const Text(
-                                    AppStrings.demoMentorButton,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
                         ],
                       ),
                     ),
+                    if (!envConfigured) ...[
+                      const SizedBox(height: AppSpacing.lg),
+                      Row(
+                        children: [
+                          Expanded(child: Divider(color: p.border, height: 1)),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                            ),
+                            child: Text(
+                              AppStrings.demoModeLabel,
+                              style: AppTextStyles.caption.copyWith(
+                                color: p.textMid,
+                              ),
+                            ),
+                          ),
+                          Expanded(child: Divider(color: p.border, height: 1)),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: authState.isSubmitting
+                                ? null
+                                : () => _enterDemo('student@finalboss.demo'),
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: p.surface,
+                              textStyle: AppTextStyles.caption.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            icon: const Icon(Icons.school_rounded, size: 18),
+                            label: const Text(AppStrings.demoStudentButton),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: authState.isSubmitting
+                                ? null
+                                : () => _enterDemo('mentor@finalboss.demo'),
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: p.surface,
+                              textStyle: AppTextStyles.caption.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            icon: const Icon(Icons.dashboard_rounded, size: 18),
+                            label: const Text(AppStrings.demoMentorButton),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InlineErrorBanner extends StatelessWidget {
+  const _InlineErrorBanner({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        decoration: BoxDecoration(
+          color: p.danger.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          border: Border.all(color: p.danger.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.error_outline_rounded, size: 18, color: p.danger),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                message,
+                style: AppTextStyles.caption.copyWith(color: p.danger),
+              ),
+            ),
+          ],
         ),
       ),
     );

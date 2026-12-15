@@ -131,6 +131,7 @@ Final Boss: Android app (Flutter + Supabase) that turns studying into a competit
   - Put `FeaturedHomeCarousel` (`132dp` base height) cleanly at the top, followed by one unified `_CompactHudSummaryCard` (identity, `XpBar`, `StreakFlame`, `CountdownPill`, and inline `_FinalSprintStrip`) instead of placing level/streak headers above the hero
   - Collapsed today's study blocks into a single `GameCard` of hairline-separated `_TodayBlockRow`s (`Full Week` link + compact empty state), and consolidated `DailyQuests`, `MysteryChestCard(grouped: true)`, and `WeeklyGoalCard(grouped: true)` into one unified summary `GameCard` (4 cards total instead of 9+); verified on `360x640` at `1.3x` font scale and `1024x768` tablet with 97/97 tests passing and `dart analyze` clean
 - **Documentation & README Sync:** Replaced starter `README.md` with full project documentation and synchronized `docs/` (`ARCHITECTURE.md`, `DATABASE.md`, `DESIGN.md`, `GAMIFICATION.md`, `PLAN.md`, `RELEASE.md`, `SECURITY.md`, `STATE.md`) with the current codebase and migrations `0001`–`0023`
+- **Modern Login Redesign:** Streamlined `LoginScreen` (`lib/features/auth/presentation/login_screen.dart`) into a cleaner single-card form (`AppBreakpoints.formMaxWidth`, `GameCardAccent.none`), removed top tagline pill and demo notice card clutter, added animated inline error banner (`_InlineErrorBanner`), and moved offline preview role actions below a clean divider (`AppStrings.demoModeLabel`)
 
 ## In progress
 - (none)

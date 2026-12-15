@@ -482,6 +482,7 @@ class AppStrings {
   static const String routeNotFoundSubtitle =
       'That link does not exist. Head back to your home screen.';
   static const String returnHomeButton = 'Go Back Home';
+  static const String demoModeLabel = 'Offline preview';
   static const String demoModeNotice =
       'Offline Preview Mode — tap a role or sign in with any email.';
   static const String demoStudentButton = 'Preview Student';
