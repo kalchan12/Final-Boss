@@ -15,7 +15,7 @@ This app stores data about **minors** (students) and their schoolwork photos. Se
 
 ## 2. Authentication
 - Supabase Auth, email + password. **Disable public sign-ups** in the Supabase dashboard.
-- Mentor creates students through the Edge Function `create-student` (service role stays on the server).
+- Mentor creates students through the Edge Function `create-student` (service role stays on the server), and resets passwords or deletes student accounts + storage via `manage-student`.
 - Minimum password length 8. Let the mentor reset a student's password.
 - Keep sessions with Supabase's secure storage. Sign out clears local cache.
 - The role is read from `profiles.role` on the server side (RLS). Never trust a role stored only on the device.
@@ -33,7 +33,7 @@ This app stores data about **minors** (students) and their schoolwork photos. Se
 - Check-in window: start −10 min to end +30 min of the planned block, on the planned local date.
 - Finish requires elapsed ≥ 80% of planned duration (measured between server timestamps).
 - Max 3 XP-bearing blocks per day, 100 auto-XP per day.
-- Blocks may be created only for today or future dates; editing past blocks is blocked.
+- Blocks may be created only for today or future dates; editing past blocks is blocked, and `guard_checked_in_study_block` prevents editing or deleting a block once check-in has started.
 - `xp_ledger` has `unique (student_id, dedupe_key)` so nothing is awarded twice.
 - Submissions give XP only after mentor approval. The same image should not be rewarded twice: store a hash (`sha256` of the compressed file) in `submissions` (add column `image_hash`) and reject duplicates per student.
 

@@ -61,6 +61,7 @@ create table check_ins (
   started_at timestamptz not null default now(),   -- server time
   completed_at timestamptz,
   status text not null default 'started' check (status in ('started','done')),
+  actual_seconds int not null default 0 check (actual_seconds >= 0), -- added in 0023
   xp_awarded int not null default 0
 );
 
@@ -70,7 +71,10 @@ create table submissions (
   subject_id uuid references subjects(id) on delete set null,
   block_id uuid references study_blocks(id) on delete set null,
   storage_path text not null,                -- {student_id}/{uuid}.jpg in private bucket
+  image_hash text not null,                  -- sha256 of compressed image, unique per student
   note text,
+  work_source text not null default 'school_worksheet'
+    check (work_source in ('school_worksheet', 'mentor_worksheet', 'student_question')), -- added in 0022
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
   reviewer_id uuid references profiles(id),
   feedback text,
@@ -150,14 +154,17 @@ create table prizes (
   mentor_id uuid not null references profiles(id) on delete cascade,
   week_start date not null,
   title text not null,
-  winner_id uuid references profiles(id),
+  reward_amount_etb int not null default 0 check (reward_amount_etb >= 0), -- added in 0021
+  winner_id uuid references profiles(id) on delete set null,               -- FK updated in 0020
   awarded_at timestamptz,
   unique (mentor_id, week_start)
 );
 ```
 
-## 3. Phase 4 tables (do not create earlier)
-`questions` (mentor-written MCQ: text, options jsonb, correct_index, explanation, subject_id), `question_attempts` (student_id, question_id, chosen_index, correct, created_at), `game_lock_settings` (student_id, blocked_packages text[], enabled bool, unlocked_until timestamptz).
+## 3. Phase 3 & 4 tables (migrations `0017`–`0018`)
+- `questions`: `id`, `mentor_id`, `subject_id`, `text`, `options` (`jsonb` array, 2–6 items), `correct_index`, `explanation`, `created_at` (mentor-only direct RLS; students read via `get_practice_questions`).
+- `question_attempts`: `id`, `student_id`, `question_id`, `chosen_index`, `correct`, `created_at` (read own/mentor; insert via `submit_question_attempt`).
+- `game_lock_settings`: `student_id` PK, `blocked_packages` (`text[]`), `enabled`, `unlocked_until`, `blocked_event_count`, `fallback_code_hash`, `fallback_code_expires_at`, `updated_at`.
 
 ## 4. Helper functions
 ```sql
@@ -176,7 +183,7 @@ $$;
 - `profiles`: user reads own row; mentor reads own students; students read **only** `id, nickname, avatar_key` of peers through `get_leaderboard` (not by direct select).
 - `student_settings`: mentor read/write for own students; student read own.
 - `subjects`: mentor full access to own; student read subjects of their mentor.
-- `study_blocks`: student insert/update/delete own blocks **only for today or future dates**; mentor read all of own students, insert for them.
+- `study_blocks`: student insert/update/delete own blocks **only for today or future dates** (plus `guard_checked_in_study_block` trigger in `0023` blocking update/delete once check-in starts); mentor read all of own students, insert for them.
 - `check_ins`: student read own; **no direct insert/update** (RPC only); mentor read.
 - `submissions`: student insert own with `status='pending'` only, read own; mentor read own students and update only via `review_submission`.
 - `xp_ledger`, `streaks`, `daily_quests`, `student_badges`: select own (student) / own students (mentor); **no insert/update/delete from clients**.
@@ -192,14 +199,21 @@ Test each policy with a SQL script: "student A cannot see student B", "student c
 | `award_xp(student, amount, reason, dedupe_key, ref_type, ref_id)` | internal only | inserts into ledger; ignores duplicates; applies double-XP window and daily cap for auto sources; returns awarded amount |
 | `sync_streak(student)` | internal + called on app open | processes missed days: uses freezes, else converts streak to XP and resets (see GAMIFICATION.md) |
 | `start_check_in(block_id)` | student | validates ownership, today, time window (start −10 min to end +30 min) |
-| `complete_check_in(block_id)` | student | requires elapsed ≥ 80% of duration; awards XP; updates streak and quests; returns summary json |
-| `submit_work(storage_path, subject_id, block_id, note)` | student | rate limit (max 20/day), validates path prefix = own id, inserts pending row |
+| `complete_check_in(block_id)` | student | requires elapsed ≥ 80% within window; captures `actual_seconds`; awards XP; updates streak and quests; returns summary json |
+| `submit_work(storage_path, image_hash, subject_id, block_id, note, work_source)` | student | rate limit (max 20/day), validates path prefix = own id, `image_hash` dedupe, mentor subject check, inserts pending row |
 | `review_submission(id, approve, bonus_xp, feedback)` | mentor | verifies mentor-of-student; sets status; awards XP; updates quests |
 | `add_mock_test(...)` | mentor | inserts test; awards XP; recomputes score |
-| `get_home_summary()` | student | level, XP, streak, freezes, today's blocks, quests, exam countdown, Quest Score |
-| `get_leaderboard(period)` | student/mentor | `period` = 'week' or 'all'; returns nickname, avatar, xp, level, streak, rank |
-| `get_quest_score(student)` | student (own) / mentor | returns effort, readiness, total |
+| `get_home_summary()` | student | level, XP, streak, freezes, today's blocks (+ `actual_minutes`), quests, chest, weekly goal/prize, exam countdown |
+| `open_daily_chest()` | student | opens Mystery Chest once all 3 daily quests are done and awards 5–25 random XP |
+| `get_badges(student)` / `get_my_xp_history(limit)` | student / mentor | returns earned/locked badges and recent `xp_ledger` entries |
+| `get_leaderboard(period)` | student/mentor | `period` = 'week' or 'all'; returns nickname, avatar, xp, level, streak, rank, weekly prize |
+| `get_quest_score(student)` | student (own) / mentor | returns effort, readiness, total, and improvement tip |
 | `get_mentor_overview()` | mentor | per student: Quest Score, streak, last active, pending reviews |
+| `get_student_detail(student)` / `update_student_settings(...)` | mentor | 14-day adherence, XP history, upcoming blocks, exam/target/final-score lock |
+| `set_weekly_prize` / `award_weekly_prize` / `get_weekly_prize_status` | mentor | manages weekly prize title, `reward_amount_etb`, and winner |
+| `set_double_xp` / `get_double_xp_status` | mentor | activates or clears mentor-wide student `double_xp_until` window |
+| `get_practice_questions` / `submit_question_attempt` | student | serves mentor MCQs without `correct_index` and awards +5 XP on first right answer |
+| `get_game_lock_settings` / `sync_game_lock_settings` / fallback code RPCs | student / mentor | syncs Study Lock config/unlocks and 24h mentor fallback codes |
 
 Level is derived: `level = floor(sqrt(total_xp / 50)) + 1` (single SQL function `level_for_xp`).
 
@@ -208,5 +222,5 @@ Level is derived: `level = floor(sqrt(total_xp / 50)) + 1` (single SQL function 
 - Path: `{student_id}/{uuid}.jpg`.
 - Policies: student can insert/select objects where first folder = own id; mentor can select objects of own students. Use signed URLs (60 seconds) for display.
 
-## 8. Account creation
-Public sign-up is **disabled**. The mentor creates students through the Edge Function `create-student` (uses service role on the server, checks caller is a mentor, creates auth user + `profiles` + `student_settings` + `streaks` rows).
+## 8. Account creation & management
+Public sign-up is **disabled**. The mentor creates students through the Edge Function `create-student` (uses service role on the server, checks caller is a mentor, creates auth user + `profiles` + `student_settings` + `streaks` rows), and manages password resets or cascade student/storage deletion through `manage-student`.

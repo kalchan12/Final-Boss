@@ -18,6 +18,7 @@ Goal: make students *want* to open the app every day, while rewarding **real, ve
 | Mock test entered by mentor | `score_pct` XP (80% → 80 XP) | +25 "boss bonus" if better than the previous mock |
 | Daily quests | 10 / 10 / 15 | See section 5 |
 | Mystery chest | 5-25 random | Opens when all daily quests are done (variable reward) |
+| Practice MCQ (`practice_correct_xp`) | 5 | Awarded once per question on first correct answer (`0017`) |
 | Streak conversion (when a streak breaks) | `streak_days × 2`, max 150 | Only if streak ≥ 3. See section 3 |
 
 **Daily cap for automatic XP** (check-ins, streak bonus, quests, chest): 100 XP per day. Verified work (approved submissions, mock tests) is not capped.
@@ -45,7 +46,7 @@ Created lazily on first app open each day (3 per student):
 All three done → **mystery chest** with a short opening animation.
 
 ## 6. Leaderboard (Arena)
-- **Weekly XP**: week runs Monday 00:00 to Sunday 23:59 in `Africa/Addis_Ababa`. Resets every week. The weekly winner gets the mentor's prize (stored in `prizes`).
+- **Weekly XP**: week runs Monday 00:00 to Sunday 23:59 in `Africa/Addis_Ababa`. Resets every week. The weekly winner gets the mentor's prize (stored in `prizes`, with optional `reward_amount_etb` cash pot shown on Home and Arena).
 - **All-time XP**: lifetime ranking, never resets.
 - With two students it is a **head-to-head rivalry card**: "You are 35 XP behind Sara. 2 blocks would take the lead." Always show a concrete way to close the gap.
 - Show nicknames only (no real names).

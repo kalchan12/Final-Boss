@@ -27,9 +27,9 @@ Read this before building or changing any screen. If a rule here conflicts with 
 Build all of these in one `AppTheme` file (`ThemeData` with Material 3, `ColorScheme`, `TextTheme`, `ThemeExtension<AppPalette>` for custom tokens). Never hardcode colors, sizes or radii in widgets.
 
 - **Themes (3 Gen-Z presets, selectable in Profile / Mentor Settings):**
-  1. **Navy Dark (default):** Deep midnight navy background (`#070D1F`), navy surface (`#0F1A36`), cobalt-slate elevated field (`#182750`), hairline border (`#263B70`), electric blue accent (`#4F7CFF`), crisp light text (`#F4F7FF`), muted slate text (`#A3B4DC`).
+  1. **Navy Dark (default):** Deep midnight navy background (`#070D1F`), navy surface (`#0F1A36`), cobalt-slate elevated field (`#182750`), hairline border (`#263B70`), electric blue accent (`#2E58FF`), crisp light text (`#F4F7FF`), muted slate text (`#A3B4DC`).
   2. **Clean Light:** Crisp daylight ice background (`#F4F7FC`), pure white surface (`#FFFFFF`), soft ice field (`#E9EFFA`), hairline border (`#D5DFEF`), electric cobalt accent (`#2455FF`), deep ink text (`#0F172A`), slate secondary (`#475569`).
-  3. **Pinkish (for the ladies):** Warm blush background (`#FFF3F7`), crisp white surface (`#FFFFFF`), blush tint field (`#FCE4EE`), rose border (`#F5C7DA`), vivid berry-rose accent (`#D81B60`), deep espresso-plum text (`#28101C`), muted berry secondary (`#6D4257`).
+  3. **Pinkish (for the ladies):** Warm blush background (`#FFF3F7`), crisp white surface (`#FFFFFF`), blush tint field (`#FCE4EE`), rose border (`#F5C7DA`), vivid berry-rose accent (`#D1175B`), deep espresso-plum text (`#28101C`), muted berry secondary (`#6D4257`).
 - Semantic colors in every theme: one brand accent, one reward color (XP/gold), streak flame, success, warning, error, plus surface and `onSurface`. Text on any background must reach **4.5:1** contrast (**3:1** for large text).
 - Spacing scale: `4, 8, 12, 16, 24, 32`. Nothing outside this scale.
 - Radius: `12` for cards, buttons, and fields; `999` for pills and chips. Only these two.
@@ -37,12 +37,12 @@ Build all of these in one `AppTheme` file (`ThemeData` with Material 3, `ColorSc
 - Elevation: prefer tonal surfaces and subtle hairline borders over heavy shadows.
 
 ## Components (build once, reuse everywhere)
-`XpBar`, `StreakFlame`, `QuestScoreCard` (0 to 100), `BigButton`, `GameCard`, `QuestTile`, `RivalryCard`, `CountdownPill`, `EmptyState`, `ErrorState`, `OfflineBanner`, `SkeletonBox` / `SkeletonCard` / `SkeletonList`.
+`XpBar`, `StreakFlame`, `QuestScoreCard` (0 to 100), `BigButton`, `GameCard` (semantic accents: `topGlow`, `leftBar`, `halo`), `AppIconBadge`, `StatusPill`, `SectionHeader`, `QuestTile`, `RivalryCard`, `WeeklyPrizeCard`, `WeeklyGoalCard`, `XpHistoryCard`, `ThemeSelectorCard`, `RewardPopup`, `CountdownPill`, `ResponsiveCenter` / `AdaptiveNavShell`, `EmptyState`, `ErrorState`, `OfflineBanner`, `SkeletonBox` / `SkeletonCard` / `SkeletonList`.
 If a screen needs a new component, add it to `lib/shared/widgets/` first.
 
 ## Screens
-- **Student:** Home (today's plan, streak, XP, daily quests, exam countdown), Plan (self-arranged week), Study Session check-in, Upload proof, Practice Quiz, Arena leaderboard, Profile (Quest Score, badges, theme/sound, Study Lock parent setup).
-- **Mentor:** Dashboard (activity per student), Review queue (photos and bonus XP), Students + Subjects, Student detail (adherence, mock trend, settings, fallback code), Settings (weekly prize, Double-XP, Question Bank, theme).
+- **Student:** Home (4-card executive summary: featured carousel, compact HUD summary, today's blocks, quests + chest + weekly goal), Plan (self-arranged week), Study Session check-in (monotonic timer), Upload proof (`School Worksheet` / `Mentor Worksheet` / `Student Question` + offline queue), Practice Quiz, Arena leaderboard (battle bar + weekly prize), Profile (Quest Score, badges, collapsible XP history, theme/sound, Study Lock parent setup), Game Lock Overlay.
+- **Mentor:** Dashboard (activity per student), Review queue (zoomable photos, work-source pill, bonus XP), Students + Subjects, Student detail (adherence heatmap, mock trend, weekly target, final exam score lock, password reset, cascade delete, fallback code), Settings (weekly prize + ETB pot, Double-XP, Question Bank, theme).
 
 ## Motion (Flutter)
 - Use `flutter_animate` or implicit animations (`AnimatedContainer`, `AnimatedScale`). No custom controllers unless needed.

@@ -80,6 +80,21 @@ Work in order. Finish a phase completely (all acceptance checks) before starting
 1. [x] Student XP History card on Profile & Weekly Submission Goal tracker (plus code-only SQL `0019`)
 2. [x] Offline upload queue Home shortcut, Mentor Students search, Mentor Question Bank subject filter, and router fallback page
 
+## Phase 8 — Security controls, theme audit & mentor management
+1. [x] Complete `AppPalette` migration across all features (`Navy Dark`, `Clean Light`, `Pinkish`)
+2. [x] Cross-tab state sync, `DemoStore` rule alignment, and `XpHistoryCard` label formatting
+3. [x] Edge Function `manage-student` (password reset & cascade deletion), final exam score lock, and weekly prize status (`0020`)
+4. [x] Study session leave guard, plan delete confirm, and pull-to-refresh flows
+
+## Phase 9 — Premium UI & card craft polish
+1. [x] Redesigned `GameCard` accents (`topGlow`, `leftBar`, `halo`) and shared primitives (`AppIconBadge`, `StatusPill`, `SectionHeader`)
+2. [x] Upgraded gamification, badge, theme-preview, and chart cards across Student & Mentor screens
+
+## Phase 10 — Weekly cash prize & fast cold start
+1. [x] Weekly ETB cash pot (`0021_weekly_prize_money.sql`) + shared `WeeklyPrizeCard` on Home and Arena
+2. [x] Cache-first startup (`AppStartupCache`), parallel prefs preload, and lazy Game Lock loading
+3. [x] Post-Phase 10 polish: Profile remake, enlarged Arena stage, Final Boss branding, submission `WorkSource` sync (`0022`), check-in `actual_seconds` & block mutation guards (`0023`), and 4-card Home executive summary
+
 ## Later (do not build now)
 - Parent view (read-only progress)
 - 4th and 7th grade accounts

@@ -17,16 +17,16 @@
 ## 2. Stack
 | Area | Choice | Notes |
 |---|---|---|
-| UI | Flutter (stable), Material 3 | Android only, minSdk 24 |
-| State | `flutter_riverpod` | AsyncNotifier / providers per feature |
-| Routing | `go_router` | role-based redirect |
-| Backend | `supabase_flutter` | Auth, DB, Storage, Realtime |
-| Images | `image_picker`, `flutter_image_compress` | compress + strip EXIF before upload |
-| Notifications | `flutter_local_notifications` | study reminders; FCM only if needed later |
-| Animation | `flutter_animate`, `confetti`, optional `lottie` | XP count-up, level-up, flame |
-| Fonts | `google_fonts` **or** bundled font assets | prefer bundled (unreliable internet) |
-| Storage (local) | `shared_preferences` or `hive` | cache last home summary for fast start |
-| Haptics | `HapticFeedback` (built in) | |
+| UI | Flutter (stable), Material 3 | Android only, `minSdk 24`, `compileSdk 37` |
+| State | `flutter_riverpod` | AsyncNotifier / providers per feature (auto-retry disabled) |
+| Routing | `go_router` | role-based redirect + adaptive `NavigationRail` (>= 600 dp) |
+| Backend | `supabase_flutter` | Auth, DB, Private Storage, `SECURITY DEFINER` RPCs, Edge Functions |
+| Images | `image_picker`, `flutter_image_compress`, `crypto` | compress <=1600 px JPEG, strip EXIF, SHA-256 hash |
+| Notifications | `flutter_local_notifications`, `timezone` | study reminders + streak-at-risk (quiet hours 21:30–06:30) |
+| Animation | `flutter_animate`, `confetti` | XP count-up, level-up, finite flame pulse, reduce-motion aware |
+| Fonts | Bundled `assets/fonts/` (`Nunito.ttf`, `Baloo2.ttf`) | offline-first; `Nunito` is the active UI font (`DESIGN.md`) |
+| Storage (local) | `shared_preferences`, `path_provider` | startup cache, theme/sound prefs, offline upload queue, Parent PIN |
+| Haptics | `HapticFeedback` (built in) | via `AppFeedback` |
 Verify the latest stable versions on pub.dev before adding. Pin versions in `pubspec.yaml`.
 
 ## 3. Folder structure
@@ -34,35 +34,42 @@ Verify the latest stable versions on pub.dev before adding. Pin versions in `pub
 final_boss/
 ├─ docs/
 │  ├─ AGENT.md  ARCHITECTURE.md  DATABASE.md  DESIGN.md  GAMIFICATION.md
-│  └─ MASTER_PROMPT.md  PLAN.md  SECURITY.md  STATE.md
+│  └─ MASTER_PROMPT.md  PLAN.md  RELEASE.md  SECURITY.md  STATE.md
 ├─ assets/
 │  └─ fonts/                   # Baloo2.ttf, Nunito.ttf
 ├─ lib/
 │  ├─ main.dart
-│  ├─ app.dart                 # MaterialApp.router, theme
+│  ├─ app.dart                 # MaterialApp.router, theme, Game Lock trigger
 │  ├─ core/
 │  │  ├─ config/env.dart       # reads --dart-define
+│  │  ├─ demo/demo_store.dart  # interactive offline preview when Env is unconfigured
+│  │  ├─ notifications/        # NotificationPlanner, LocalStudyNotificationService
 │  │  ├─ supabase/client.dart
 │  │  ├─ router/app_router.dart
-│  │  ├─ theme/                # tokens, theme, text styles
+│  │  ├─ theme/                # AppPalette presets, AppTheme, AppTextStyles, ThemeProvider
 │  │  ├─ strings.dart
-│  │  └─ utils/                # date helpers, formatters, result/error types
-│  ├─ shared/widgets/          # XpBar, StreakFlame, GameCard, BigButton, EmptyState
+│  │  └─ utils/                # AppFeedback, DateHelpers, Result, AppStartupCache
+│  ├─ shared/widgets/          # GameCard, XpBar, StreakFlame, RivalryCard, QuestScoreCard,
+│  │                           # WeeklyPrizeCard, WeeklyGoalCard, XpHistoryCard, AppIconBadge,
+│  │                           # ResponsiveCenter/AdaptiveNavShell, SkeletonBox, Empty/ErrorState
 │  └─ features/
-│     ├─ auth/                 # login, session, role provider
-│     ├─ home/                 # student HUD
-│     ├─ plan/                 # study blocks, weekly view
-│     ├─ checkin/              # start/finish study session
-│     ├─ submissions/          # camera/gallery upload, history
-│     ├─ arena/                # leaderboard, rivalry card
-│     ├─ quests/               # daily quests, chest
-│     ├─ profile/              # stats, badges, Quest Score
-│     └─ mentor/               # dashboard, review queue, student detail, mock tests, prizes
+│     ├─ auth/                 # login, session, cache-first restore, role provider
+│     ├─ home/                 # student executive summary + featured carousel
+│     ├─ plan/                 # study blocks, weekly view, 4-week repeat
+│     ├─ checkin/              # monotonic Stopwatch timer, 80% rule, RewardPopup
+│     ├─ submissions/          # camera/gallery upload, work source, offline queue, history
+│     ├─ arena/                # weekly & all-time leaderboard, rivalry battle bar, prize card
+│     ├─ quests/               # daily quests, mystery chest
+│     ├─ profile/              # Quest Score, badges, XP history, theme/sound, Study Lock link
+│     ├─ practice/             # MCQ practice mode backed by mentor question bank
+│     ├─ subjects/             # subject models, repository, picker
+│     ├─ game_lock/            # Kotlin MethodChannel bridge, overlay gate, parent setup
+│     └─ mentor/               # dashboard, review queue, students, detail, mock tests, questions, settings
 ├─ supabase/
-│  ├─ migrations/              # 0001_init.sql, 0002_...
-│  ├─ functions/               # Edge Functions (create-student)
-│  └─ tests/                   # SQL test scripts
-├─ android/                    # + native module in Phase 4
+│  ├─ migrations/              # 0001_init.sql .. 0023_checkin_elapsed_and_logic_guards.sql
+│  ├─ functions/               # Edge Functions (create-student, manage-student)
+│  └─ tests/                   # SQL RLS & RPC test scripts
+├─ android/                    # Kotlin Study Lock service, Device Admin, R8 release config
 └─ test/
 ```
 
@@ -80,7 +87,9 @@ Keep Supabase calls inside `data/` repositories. Widgets never call Supabase dir
 | Approve/reject | mentor UI calls `review_submission` | awards XP, updates quests |
 | Leaderboard | displays | `get_leaderboard` |
 | Quest Score | displays | `get_quest_score` |
-| Account creation | mentor UI → Edge Function `create-student` | uses service role on server only |
+| Account creation & management | mentor UI → Edge Functions `create-student` / `manage-student` | uses service role on server only |
+| Practice MCQs | displays questions, submits chosen index | `get_practice_questions`, `submit_question_attempt` |
+| Study Lock sync | native watcher + parent PIN + local midnight state | `get_game_lock_settings`, `sync_game_lock_settings`, fallback code RPCs |
 
 ## 6. Data flow example (check-in)
 1. Student taps **Start** on a block → `rpc('start_check_in', block_id)`.
@@ -108,11 +117,11 @@ Keep Supabase calls inside `data/` repositories. Widgets never call Supabase dir
 - SQL tests (`supabase/tests/`) for: streak logic, freeze usage, conversion XP, XP dedupe, RLS isolation (student A cannot read student B's submissions), check-in window and duration rules.
 - Widget tests for XpBar, StreakFlame, role redirect.
 
-## 11. Phase 4 preview: game lock (Android native)
-Kotlin module exposed through a Flutter `MethodChannel`:
-- `ForegroundWatcherService` (foreground service) reads the foreground package name only.
-- `LockOverlayActivity` shows the daily question screen when a blocked package opens and today's question is unsolved.
-- Blocked package list and "unlocked until" timestamp are stored locally and synced from Supabase.
-- `DeviceAdminReceiver` (set up with a parent present) prevents uninstalling.
-- Needs: Usage Access, Display over other apps, Accessibility (read package name only), battery optimization exemption, autostart on Tecno/Infinix/Itel.
-See `SECURITY.md` section 8 for privacy rules. Do not start before Phases 1-3 are stable.
+## 11. Phase 4 implemented: game lock (Android native)
+Kotlin module in `android/app/src/main/kotlin/com/finalboss/app/` exposed through `MethodChannel('com.finalboss.app/game_lock')`:
+- `AppBlockerAccessibilityService` (`canRetrieveWindowContent="false"`) listens only to `TYPE_WINDOW_STATE_CHANGED` for the foreground package name and shows a persistent notification while active.
+- `GameLockOverlayScreen` (`/student/game-lock`) shows the daily Grade 11 MCQ (or accepts a mentor 24-hour fallback code) when a blocked package opens and today's unlock is not active.
+- `GameLockStore` persists blocked packages, local "unlocked until midnight" timestamp, and block counts, synced with Supabase (`game_lock_settings`).
+- `FinalBossDeviceAdminReceiver` (configured in `GameLockSetupScreen` with a parent present and a local salted SHA-256 `ParentPinStore`) prevents accidental uninstallation.
+- `GameLockSetupScreen` includes battery optimization exemption shortcuts and Tecno/Infinix/Itel Phone Master autostart guidance.
+See `SECURITY.md` section 9 for privacy rules.
