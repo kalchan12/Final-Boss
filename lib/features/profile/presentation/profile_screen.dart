@@ -4,8 +4,8 @@ import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/utils/app_feedback.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
-import 'package:final_boss/features/profile/domain/level_titles.dart';
 import 'package:final_boss/features/home/presentation/home_providers.dart';
+import 'package:final_boss/features/profile/domain/level_titles.dart';
 import 'package:final_boss/features/profile/presentation/badges_grid.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
 import 'package:final_boss/shared/widgets/app_icon_badge.dart';
@@ -21,7 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Clean, modern Student Profile with borderless identity header, Quest Score, and settings.
+/// Minimal, elegant Student Profile with airy cards and concise copy.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -55,9 +55,9 @@ class ProfileScreen extends ConsumerWidget {
           builder: (context) {
             final p = context.palette;
 
-            final identityHeader = summary == null
+            final heroCard = summary == null
                 ? null
-                : _ProfileIdentityHeader(
+                : _ProfileHeroCard(
                     nickname: summary.nickname,
                     displayName: profile?.displayName,
                     level: summary.level,
@@ -101,7 +101,6 @@ class ProfileScreen extends ConsumerWidget {
                     icon: Icons.quiz_rounded,
                     color: p.primary,
                     title: AppStrings.practiceCardTitle,
-                    subtitle: AppStrings.practiceCardSubtitle,
                     onTap: () => context.push(AppRoutes.studentPractice),
                   ),
                   Divider(height: 1, color: p.border),
@@ -109,7 +108,6 @@ class ProfileScreen extends ConsumerWidget {
                     icon: Icons.shield_rounded,
                     color: p.info,
                     title: AppStrings.gameLockSetupTitle,
-                    subtitle: AppStrings.gameLockSetupProfileSubtitle,
                     onTap: () => context.push(AppRoutes.studentGameLockSetup),
                   ),
                   Divider(height: 1, color: p.border),
@@ -138,10 +136,6 @@ class ProfileScreen extends ConsumerWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      subtitle: const Text(
-                        AppStrings.soundEffectsSubtitle,
-                        style: AppTextStyles.caption,
-                      ),
                       activeTrackColor: p.primary,
                     ),
                   ),
@@ -153,9 +147,9 @@ class ProfileScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(AppSpacing.lg),
               gap: AppSpacing.lg,
               leftChildren: [
-                if (identityHeader != null) ...[
-                  identityHeader,
-                  const SizedBox(height: AppSpacing.lg),
+                if (heroCard != null) ...[
+                  heroCard,
+                  const SizedBox(height: AppSpacing.md),
                 ],
                 toolsAndPrefsCard,
                 const SizedBox(height: AppSpacing.md),
@@ -169,9 +163,9 @@ class ProfileScreen extends ConsumerWidget {
                 xpHistoryCard,
               ],
               mobileChildren: [
-                if (identityHeader != null) ...[
-                  identityHeader,
-                  const SizedBox(height: AppSpacing.lg),
+                if (heroCard != null) ...[
+                  heroCard,
+                  const SizedBox(height: AppSpacing.md),
                 ],
                 questScoreCard,
                 const SizedBox(height: AppSpacing.md),
@@ -191,8 +185,8 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-class _ProfileIdentityHeader extends StatelessWidget {
-  const _ProfileIdentityHeader({
+class _ProfileHeroCard extends StatelessWidget {
+  const _ProfileHeroCard({
     required this.nickname,
     required this.displayName,
     required this.level,
@@ -220,72 +214,66 @@ class _ProfileIdentityHeader extends StatelessWidget {
         ? '$displayName · $rankTitle'
         : rankTitle;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: p.primary.withValues(alpha: 0.14),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: p.primary.withValues(alpha: 0.35),
-                  width: 1.5,
+    return GameCard(
+      accentColor: p.primary,
+      hero: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: p.primary.withValues(alpha: 0.16),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: p.primary.withValues(alpha: 0.4),
+                    width: 1.5,
+                  ),
+                ),
+                child: Center(
+                  child: Text(
+                    nickname.isNotEmpty ? nickname[0].toUpperCase() : '?',
+                    style: AppTextStyles.title.copyWith(color: p.primary),
+                  ),
                 ),
               ),
-              child: Center(
-                child: Text(
-                  nickname.isNotEmpty ? nickname[0].toUpperCase() : '?',
-                  style: AppTextStyles.title.copyWith(color: p.primary),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      nickname,
+                      style: AppTextStyles.title.copyWith(color: p.textHigh),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: AppTextStyles.caption.copyWith(color: p.textMid),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    nickname,
-                    style: AppTextStyles.title.copyWith(color: p.textHigh),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: AppTextStyles.caption.copyWith(color: p.textMid),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            StatusPill(
-              label: 'LVL $level',
-              color: p.primary,
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.md),
-        XpBar(
-          level: level,
-          currentXp: totalXp,
-          levelStartXp: levelStartXp,
-          nextLevelXp: nextLevelXp,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        GameCard(
-          accentPlacement: GameCardAccent.none,
-          padding: const EdgeInsets.symmetric(
-            vertical: AppSpacing.md,
-            horizontal: AppSpacing.sm,
+            ],
           ),
-          child: Row(
+          const SizedBox(height: AppSpacing.lg),
+          XpBar(
+            level: level,
+            currentXp: totalXp,
+            levelStartXp: levelStartXp,
+            nextLevelXp: nextLevelXp,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Divider(height: 1, color: p.border),
+          const SizedBox(height: AppSpacing.md),
+          Row(
             children: [
               Expanded(
                 child: _StatColumn(
@@ -312,8 +300,8 @@ class _ProfileIdentityHeader extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -352,7 +340,7 @@ class _VerticalHairline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(width: 1, height: 28, color: color);
+    return Container(width: 1, height: 24, color: color);
   }
 }
 
@@ -361,14 +349,12 @@ class _ProfileActionTile extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.title,
-    required this.subtitle,
     required this.onTap,
   });
 
   final IconData icon;
   final Color color;
   final String title;
-  final String subtitle;
   final VoidCallback onTap;
 
   @override
@@ -389,12 +375,6 @@ class _ProfileActionTile extends StatelessWidget {
       title: Text(
         title,
         style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: AppTextStyles.caption,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
       ),
       trailing: Icon(Icons.chevron_right_rounded, color: p.textMid),
     );

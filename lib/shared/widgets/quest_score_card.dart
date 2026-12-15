@@ -21,7 +21,7 @@ class QuestScoreCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return GameCard(
-      accentColor: score.isLocked ? p.xpGold : p.primary,
+      accentPlacement: GameCardAccent.none,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -30,7 +30,7 @@ class QuestScoreCard extends StatelessWidget {
               const Expanded(
                 child: Text(
                   AppStrings.questScoreLabel,
-                  style: AppTextStyles.title,
+                  style: AppTextStyles.subtitle,
                 ),
               ),
               if (score.isLocked)
@@ -45,8 +45,8 @@ class QuestScoreCard extends StatelessWidget {
           Row(
             children: [
               SizedBox(
-                width: 112,
-                height: 112,
+                width: 96,
+                height: 96,
                 child: RepaintBoundary(
                   child: CustomPaint(
                     painter: _QuestScoreRingPainter(
@@ -60,44 +60,42 @@ class QuestScoreCard extends StatelessWidget {
                       readinessColor: p.success,
                     ),
                     child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '${score.total}',
-                          style: AppTextStyles.display.copyWith(
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${score.total}',
+                            style: AppTextStyles.display.copyWith(
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
                           ),
-                        ),
-                        const Text('/ 100', style: AppTextStyles.caption),
-                      ],
+                          Text(
+                            '/ 100',
+                            style: AppTextStyles.caption.copyWith(
+                              color: p.textMid,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
                 ),
               ),
               const SizedBox(width: AppSpacing.lg),
               Expanded(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _SegmentRow(
+                    _SegmentMeter(
                       color: p.primary,
                       label: AppStrings.effortLabel,
-                      value: '${score.effort.toStringAsFixed(1)} / 50',
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      '${AppStrings.consistencyLabel}: ${score.consistencyPts.toStringAsFixed(0)}/20 · '
-                      '${AppStrings.streakPtsLabel}: ${score.streakPts.toStringAsFixed(0)}/10 · '
-                      '${AppStrings.workPtsLabel}: ${score.workPts.toStringAsFixed(0)}/20',
-                      style: AppTextStyles.caption.copyWith(color: p.textMid),
+                      points: score.effort,
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    _SegmentRow(
+                    _SegmentMeter(
                       color: p.success,
                       label: AppStrings.readinessLabel,
-                      value: '${score.readiness.toStringAsFixed(1)} / 50',
+                      points: score.readiness,
                     ),
                   ],
                 ),
@@ -106,28 +104,23 @@ class QuestScoreCard extends StatelessWidget {
           ),
           if (score.tip.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: p.surfaceHigh,
-                borderRadius: BorderRadius.circular(AppRadius.button),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.lightbulb_outline_rounded,
-                    size: 18,
-                    color: p.info,
+            Divider(height: 1, color: p.border),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                Icon(
+                  Icons.lightbulb_outline_rounded,
+                  size: 16,
+                  color: p.info,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    score.tip,
+                    style: AppTextStyles.caption.copyWith(color: p.textMid),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      score.tip,
-                      style: AppTextStyles.caption.copyWith(color: p.textHigh),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ],
@@ -136,49 +129,62 @@ class QuestScoreCard extends StatelessWidget {
   }
 }
 
-class _SegmentRow extends StatelessWidget {
-  const _SegmentRow({
+class _SegmentMeter extends StatelessWidget {
+  const _SegmentMeter({
     required this.color,
     required this.label,
-    required this.value,
+    required this.points,
   });
 
   final Color color;
   final String label;
-  final String value;
+  final double points;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: Wrap(
-        spacing: AppSpacing.xs,
-        runSpacing: 2,
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Flexible(child: Text(label, style: AppTextStyles.subtitle)),
-            ],
-          ),
-          Text(
-            value,
-            style: AppTextStyles.caption.copyWith(
-              color: context.palette.textHigh,
-              fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
+    final p = context.palette;
+    final ratio = (points / 50.0).clamp(0.0, 1.0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: Text(
+                label,
+                style: AppTextStyles.caption.copyWith(
+                  color: p.textHigh,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            Text(
+              '${points.toStringAsFixed(0)} / 50',
+              style: AppTextStyles.caption.copyWith(
+                color: p.textMid,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.chip),
+          child: LinearProgressIndicator(
+            value: ratio,
+            minHeight: 6,
+            backgroundColor: p.surfaceHigh,
+            valueColor: AlwaysStoppedAnimation<Color>(color),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -200,39 +206,44 @@ class _QuestScoreRingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const strokeWidth = 11.0;
-    final rect = Offset.zero & size;
-    final arcRect = rect.deflate(strokeWidth / 2);
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = math.min(size.width, size.height) / 2 - 7;
+    const stroke = 9.0;
 
     final trackPaint = Paint()
       ..color = trackColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth;
-    canvas.drawArc(arcRect, 0, math.pi * 2, false, trackPaint);
+      ..strokeWidth = stroke;
+    canvas.drawCircle(center, radius, trackPaint);
 
+    final rect = Rect.fromCircle(center: center, radius: radius);
     const startAngle = -math.pi / 2;
-    final effortSweep = effortFraction * math.pi * 2;
-    final readinessSweep = readinessFraction * math.pi * 2;
 
-    if (effortSweep > 0) {
+    if (effortFraction > 0) {
       final effortPaint = Paint()
         ..color = effortColor
         ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth
+        ..strokeWidth = stroke
         ..strokeCap = StrokeCap.round;
-      canvas.drawArc(arcRect, startAngle, effortSweep, false, effortPaint);
+      canvas.drawArc(
+        rect,
+        startAngle,
+        2 * math.pi * effortFraction,
+        false,
+        effortPaint,
+      );
     }
 
-    if (readinessSweep > 0) {
+    if (readinessFraction > 0) {
       final readinessPaint = Paint()
         ..color = readinessColor
         ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth
+        ..strokeWidth = stroke
         ..strokeCap = StrokeCap.round;
       canvas.drawArc(
-        arcRect,
-        startAngle + effortSweep,
-        readinessSweep,
+        rect,
+        startAngle + 2 * math.pi * effortFraction,
+        2 * math.pi * readinessFraction,
         false,
         readinessPaint,
       );
@@ -240,10 +251,11 @@ class _QuestScoreRingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_QuestScoreRingPainter oldDelegate) =>
-      oldDelegate.effortFraction != effortFraction ||
-      oldDelegate.readinessFraction != readinessFraction ||
-      oldDelegate.trackColor != trackColor ||
-      oldDelegate.effortColor != effortColor ||
-      oldDelegate.readinessColor != readinessColor;
+  bool shouldRepaint(covariant _QuestScoreRingPainter oldDelegate) {
+    return oldDelegate.effortFraction != effortFraction ||
+        oldDelegate.readinessFraction != readinessFraction ||
+        oldDelegate.trackColor != trackColor ||
+        oldDelegate.effortColor != effortColor ||
+        oldDelegate.readinessColor != readinessColor;
+  }
 }

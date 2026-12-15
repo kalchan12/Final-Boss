@@ -31,7 +31,7 @@ class XpHistoryCard extends StatefulWidget {
 }
 
 class _XpHistoryCardState extends State<XpHistoryCard> {
-  static const int _compactCount = 4;
+  static const int _compactCount = 3;
   bool _expanded = false;
 
   @override

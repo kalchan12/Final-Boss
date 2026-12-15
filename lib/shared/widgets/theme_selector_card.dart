@@ -8,7 +8,7 @@ import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Shared 3-preset theme switcher with miniature live palette previews.
+/// Clean 3-preset theme switcher with compact swatch pills.
 class ThemeSelectorCard extends ConsumerWidget {
   const ThemeSelectorCard({super.key});
 
@@ -27,44 +27,36 @@ class ThemeSelectorCard extends ConsumerWidget {
             icon: Icons.palette_rounded,
             accent: p.primary,
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            AppStrings.themePickerSubtitle,
-            style: AppTextStyles.caption.copyWith(color: p.textMid),
-          ),
           const SizedBox(height: AppSpacing.md),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: _ThemePreviewTile(
-                    label: AppStrings.themeNavyDarkLabel,
-                    preview: AppPalette.navyDark,
-                    selected: active == AppThemePreset.navyDark,
-                    onTap: () => _select(context, ref, AppThemePreset.navyDark),
-                  ),
+          Row(
+            children: [
+              Expanded(
+                child: _ThemeSwatchTile(
+                  label: AppStrings.themeNavyDarkLabel,
+                  preview: AppPalette.navyDark,
+                  selected: active == AppThemePreset.navyDark,
+                  onTap: () => _select(context, ref, AppThemePreset.navyDark),
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: _ThemePreviewTile(
-                    label: AppStrings.themeLightLabel,
-                    preview: AppPalette.light,
-                    selected: active == AppThemePreset.light,
-                    onTap: () => _select(context, ref, AppThemePreset.light),
-                  ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _ThemeSwatchTile(
+                  label: AppStrings.themeLightLabel,
+                  preview: AppPalette.light,
+                  selected: active == AppThemePreset.light,
+                  onTap: () => _select(context, ref, AppThemePreset.light),
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: _ThemePreviewTile(
-                    label: AppStrings.themePinkishLabel,
-                    preview: AppPalette.pinkish,
-                    selected: active == AppThemePreset.pinkish,
-                    onTap: () => _select(context, ref, AppThemePreset.pinkish),
-                  ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _ThemeSwatchTile(
+                  label: AppStrings.themePinkishLabel,
+                  preview: AppPalette.pinkish,
+                  selected: active == AppThemePreset.pinkish,
+                  onTap: () => _select(context, ref, AppThemePreset.pinkish),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
@@ -77,8 +69,8 @@ class ThemeSelectorCard extends ConsumerWidget {
   }
 }
 
-class _ThemePreviewTile extends StatelessWidget {
-  const _ThemePreviewTile({
+class _ThemeSwatchTile extends StatelessWidget {
+  const _ThemeSwatchTile({
     required this.label,
     required this.preview,
     required this.selected,
@@ -105,7 +97,11 @@ class _ThemePreviewTile extends StatelessWidget {
           duration: MediaQuery.of(context).disableAnimations
               ? Duration.zero
               : const Duration(milliseconds: 180),
-          padding: const EdgeInsets.all(AppSpacing.sm),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.sm,
+          ),
           decoration: BoxDecoration(
             color: selected
                 ? p.primary.withValues(alpha: 0.12)
@@ -113,81 +109,39 @@ class _ThemePreviewTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(
               color: selected ? p.primary : p.border,
-              width: selected ? 2 : 1,
+              width: selected ? 1.5 : 1,
             ),
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                height: 44,
-                padding: const EdgeInsets.all(6),
+                width: 24,
+                height: 24,
                 decoration: BoxDecoration(
-                  color: preview.bg,
-                  borderRadius: BorderRadius.circular(AppRadius.button - 4),
-                  border: Border.all(color: preview.border),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 18,
-                          height: 5,
-                          decoration: BoxDecoration(
-                            color: preview.primary,
-                            borderRadius: BorderRadius.circular(AppRadius.chip),
-                          ),
-                        ),
-                        const Spacer(),
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color: preview.xpGold,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Container(
-                      height: 14,
-                      decoration: BoxDecoration(
-                        color: preview.surface,
-                        borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: preview.border, width: 0.75),
-                      ),
-                    ),
-                  ],
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [preview.bg, preview.primary],
+                    stops: const [0.45, 0.55],
+                  ),
+                  border: Border.all(
+                    color: selected ? p.primary : preview.border,
+                    width: 1.5,
+                  ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (selected) ...[
-                    Icon(
-                      Icons.check_circle_rounded,
-                      size: 14,
-                      color: p.primary,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                  ],
-                  Flexible(
-                    child: Text(
-                      label,
-                      style: AppTextStyles.caption.copyWith(
-                        color: selected ? p.primary : p.textHigh,
-                        fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
-                      ),
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                label,
+                style: AppTextStyles.caption.copyWith(
+                  color: selected ? p.primary : p.textHigh,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
