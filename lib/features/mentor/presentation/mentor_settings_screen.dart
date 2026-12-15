@@ -15,7 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Mentor settings screen for weekly prizes, announcing winners, and shortcuts.
+/// Mentor settings screen: weekly prize, winner announcement, boosts, and workspace tools.
 class MentorSettingsScreen extends ConsumerStatefulWidget {
   const MentorSettingsScreen({super.key});
 
@@ -173,7 +173,7 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
               GameCard(
-                accentColor: p.xpGold,
+                accentPlacement: GameCardAccent.none,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -248,15 +248,9 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
                       icon: Icons.payments_rounded,
                       onPressed: _isSaving ? null : _savePrize,
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              GameCard(
-                accentColor: p.success,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                    const SizedBox(height: AppSpacing.lg),
+                    Divider(height: 1, color: p.border),
+                    const SizedBox(height: AppSpacing.md),
                     SectionHeader(
                       title: AppStrings.announceWinnerTitle,
                       icon: Icons.emoji_events_rounded,
@@ -270,79 +264,136 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
                       ),
                     ],
                     const SizedBox(height: AppSpacing.sm),
-                  studentsAsync.when(
-                    loading: () =>
-                        LinearProgressIndicator(color: p.primary),
-                    error: (_, _) => const Text(
-                      AppStrings.loadStudentsError,
-                      style: AppTextStyles.caption,
-                    ),
-                    data: (students) {
-                      if (students.isEmpty) {
-                        return const Text(
-                          AppStrings.mentorStudentsEmptyTitle,
-                          style: AppTextStyles.caption,
-                        );
-                      }
-                      return Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.sm,
-                        children: [
-                          for (final s in students)
-                            ActionChip(
-                              avatar: Icon(
-                                Icons.emoji_events_rounded,
-                                size: 16,
-                                color: p.xpGold,
+                    studentsAsync.when(
+                      loading: () => LinearProgressIndicator(color: p.primary),
+                      error: (_, _) => const Text(
+                        AppStrings.loadStudentsError,
+                        style: AppTextStyles.caption,
+                      ),
+                      data: (students) {
+                        if (students.isEmpty) {
+                          return const Text(
+                            AppStrings.mentorStudentsEmptyTitle,
+                            style: AppTextStyles.caption,
+                          );
+                        }
+                        return Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
+                          children: [
+                            for (final s in students)
+                              ActionChip(
+                                avatar: Icon(
+                                  Icons.emoji_events_rounded,
+                                  size: 16,
+                                  color: p.xpGold,
+                                ),
+                                label: Text('${s.displayName} (@${s.nickname})'),
+                                onPressed: _isSaving
+                                    ? null
+                                    : () => _awardWinner(s.id, s.nickname),
                               ),
-                              label: Text('${s.displayName} (@${s.nickname})'),
-                              onPressed: _isSaving
-                                  ? null
-                                  : () => _awardWinner(s.id, s.nickname),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            GameCard(
-              accentColor: p.primary,
-              child: SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                value: _doubleXpEnabled,
-                onChanged: _isSaving ? null : _toggleDoubleXp,
-                title: const Text(
-                  AppStrings.doubleXpTitle,
-                  style: AppTextStyles.subtitle,
+                          ],
+                        );
+                      },
+                    ),
+                  ],
                 ),
-                subtitle: const Text(
-                  AppStrings.doubleXpSubtitle,
-                  style: AppTextStyles.caption,
-                ),
-                activeTrackColor: p.xpGold,
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            const ThemeSelectorCard(),
-            const SizedBox(height: AppSpacing.lg),
-            OutlinedButton.icon(
-              onPressed: () => context.push(AppRoutes.mentorSubjects),
-              icon: const Icon(Icons.menu_book_rounded),
-              label: const Text(AppStrings.manageSubjectsButton),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            OutlinedButton.icon(
-              onPressed: () => context.push(AppRoutes.mentorQuestions),
-              icon: const Icon(Icons.quiz_rounded),
-              label: const Text(AppStrings.manageQuestionsButton),
-            ),
-          ],
-        ),
+              const SizedBox(height: AppSpacing.md),
+              GameCard(
+                accentPlacement: GameCardAccent.none,
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                        vertical: AppSpacing.xs,
+                      ),
+                      child: SwitchListTile.adaptive(
+                        contentPadding: EdgeInsets.zero,
+                        value: _doubleXpEnabled,
+                        onChanged: _isSaving ? null : _toggleDoubleXp,
+                        secondary: AppIconBadge(
+                          icon: Icons.bolt_rounded,
+                          color: p.xpGold,
+                          size: 36,
+                          iconSize: 18,
+                        ),
+                        title: Text(
+                          AppStrings.doubleXpTitle,
+                          style: AppTextStyles.body.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        subtitle: const Text(
+                          AppStrings.doubleXpSubtitle,
+                          style: AppTextStyles.caption,
+                        ),
+                        activeTrackColor: p.xpGold,
+                      ),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    _SettingsNavTile(
+                      icon: Icons.menu_book_rounded,
+                      color: p.primary,
+                      title: AppStrings.manageSubjectsButton,
+                      onTap: () => context.push(AppRoutes.mentorSubjects),
+                    ),
+                    Divider(height: 1, color: p.border),
+                    _SettingsNavTile(
+                      icon: Icons.quiz_rounded,
+                      color: p.info,
+                      title: AppStrings.manageQuestionsButton,
+                      onTap: () => context.push(AppRoutes.mentorQuestions),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              const ThemeSelectorCard(),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _SettingsNavTile extends StatelessWidget {
+  const _SettingsNavTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return ListTile(
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xs,
+      ),
+      leading: AppIconBadge(
+        icon: icon,
+        color: color,
+        size: 36,
+        iconSize: 18,
+      ),
+      title: Text(
+        title,
+        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+      ),
+      trailing: Icon(Icons.chevron_right_rounded, color: p.textMid),
     );
   }
 }

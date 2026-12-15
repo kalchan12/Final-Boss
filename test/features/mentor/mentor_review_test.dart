@@ -106,6 +106,9 @@ void main() {
       expect(find.text(AppStrings.questionReviewHint), findsOneWidget);
 
       // Reject second item -> shows empty caught up state
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(AppStrings.rejectButton));
       await tester.tap(find.text(AppStrings.rejectButton));
       await tester.pumpAndSettle();
       expect(find.text(AppStrings.reviewQueueEmptyTitle), findsOneWidget);

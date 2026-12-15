@@ -14,7 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Mentor screen showing all assigned students and an action to add new ones.
+/// Mentor screen showing all assigned students in a clean searchable roster.
 class MentorStudentsScreen extends ConsumerStatefulWidget {
   const MentorStudentsScreen({super.key});
 
@@ -35,6 +35,7 @@ class _MentorStudentsScreenState extends ConsumerState<MentorStudentsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final studentsAsync = ref.watch(mentorStudentsProvider);
 
     return Scaffold(
@@ -78,7 +79,7 @@ class _MentorStudentsScreenState extends ConsumerState<MentorStudentsScreen> {
                         icon: Icons.groups_rounded,
                         title: AppStrings.mentorStudentsEmptyTitle,
                         subtitle: AppStrings.mentorStudentsSubtitle,
-                        accentColor: context.palette.info,
+                        accentColor: p.info,
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       BigButton(
@@ -147,7 +148,7 @@ class _MentorStudentsScreenState extends ConsumerState<MentorStudentsScreen> {
                               icon: Icons.search_off_rounded,
                               title: AppStrings.noSearchResultsTitle,
                               subtitle: AppStrings.noSearchResultsSubtitle,
-                              accentColor: context.palette.info,
+                              accentColor: p.info,
                             ),
                           ),
                         )
@@ -155,50 +156,30 @@ class _MentorStudentsScreenState extends ConsumerState<MentorStudentsScreen> {
                           onRefresh: () => ref
                               .read(mentorStudentsProvider.notifier)
                               .refresh(),
-                          child: ListView.separated(
+                          child: ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
                             padding: const EdgeInsets.all(AppSpacing.lg),
-                            itemCount: filtered.length + 1,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: AppSpacing.md),
-                            itemBuilder: (context, index) {
-                              if (index == filtered.length) {
-                                return Padding(
-                                  padding: const EdgeInsets.only(
-                                    top: AppSpacing.sm,
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      BigButton(
-                                        label: AppStrings.addStudentButton,
-                                        icon: Icons.person_add_rounded,
-                                        onPressed: () => context.push(
-                                          AppRoutes.mentorAddStudent,
-                                        ),
-                                      ),
-                                      const SizedBox(height: AppSpacing.md),
-                                      OutlinedButton.icon(
-                                        onPressed: () => context.push(
-                                          AppRoutes.mentorSubjects,
-                                        ),
-                                        icon: const Icon(
-                                          Icons.menu_book_rounded,
-                                        ),
-                                        label: const Text(
-                                          AppStrings.manageSubjectsButton,
+                            children: [
+                              GameCard(
+                                accentPlacement: GameCardAccent.none,
+                                padding: EdgeInsets.zero,
+                                child: Column(
+                                  children: [
+                                    for (var i = 0; i < filtered.length; i++) ...[
+                                      if (i > 0)
+                                        Divider(height: 1, color: p.border),
+                                      _StudentRosterTile(
+                                        student: filtered[i],
+                                        onTap: () => context.push(
+                                          '${AppRoutes.mentorStudentDetail}/${filtered[i].id}',
+                                          extra: filtered[i].displayName,
                                         ),
                                       ),
                                     ],
-                                  ),
-                                );
-                              }
-                              return _StudentRowCard(
-                                student: filtered[index],
-                                onTap: () => context.push(
-                                  '${AppRoutes.mentorStudentDetail}/${filtered[index].id}',
-                                  extra: filtered[index].displayName,
+                                  ],
                                 ),
-                              );
-                            },
+                              ),
+                            ],
                           ),
                         ),
                 ),
@@ -211,8 +192,8 @@ class _MentorStudentsScreenState extends ConsumerState<MentorStudentsScreen> {
   }
 }
 
-class _StudentRowCard extends StatelessWidget {
-  const _StudentRowCard({required this.student, required this.onTap});
+class _StudentRosterTile extends StatelessWidget {
+  const _StudentRosterTile({required this.student, required this.onTap});
 
   final StudentSummary student;
   final VoidCallback onTap;
@@ -220,48 +201,38 @@ class _StudentRowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return GameCard(
-      accentColor: p.primary,
-      style: GameCardStyle.tonal,
+    return ListTile(
       onTap: onTap,
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: p.primary.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              border: Border.all(color: p.primary.withValues(alpha: 0.32)),
-            ),
-            child: Center(
-              child: Text(
-                student.nickname.isNotEmpty
-                    ? student.nickname[0].toUpperCase()
-                    : '?',
-                style: AppTextStyles.title.copyWith(color: p.primary),
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(student.displayName, style: AppTextStyles.subtitle),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  '@${student.nickname}',
-                  style: AppTextStyles.caption.copyWith(
-                    color: p.xpGold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Icon(Icons.chevron_right_rounded, color: p.textMid),
-        ],
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xs,
       ),
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: p.primary.withValues(alpha: 0.14),
+          shape: BoxShape.circle,
+          border: Border.all(color: p.primary.withValues(alpha: 0.3)),
+        ),
+        child: Center(
+          child: Text(
+            student.nickname.isNotEmpty
+                ? student.nickname[0].toUpperCase()
+                : '?',
+            style: AppTextStyles.subtitle.copyWith(color: p.primary),
+          ),
+        ),
+      ),
+      title: Text(
+        student.displayName,
+        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+      ),
+      subtitle: Text(
+        '@${student.nickname}',
+        style: AppTextStyles.caption.copyWith(color: p.textMid),
+      ),
+      trailing: Icon(Icons.chevron_right_rounded, color: p.textMid),
     );
   }
 }

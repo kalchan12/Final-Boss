@@ -17,7 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Mentor Dashboard: one card per student with Quest Score, streak, weekly XP, and pending dot.
+/// Mentor Dashboard: top cohort KPI pulse strip + clean student overview cards.
 class MentorDashboardScreen extends ConsumerWidget {
   const MentorDashboardScreen({super.key});
 
@@ -25,15 +25,13 @@ class MentorDashboardScreen extends ConsumerWidget {
     BuildContext context,
     MentorStudentOverview student,
   ) {
-    return GestureDetector(
+    return _OverviewStudentCard(
+      student: student,
       onTap: () => context.push(
         '${AppRoutes.mentorStudentDetail}/${student.studentId}',
         extra: student.displayName,
       ),
-      child: _OverviewStudentCard(
-        student: student,
-        onTapPending: () => context.go(AppRoutes.mentorReview),
-      ),
+      onTapPending: () => context.go(AppRoutes.mentorReview),
     );
   }
 
@@ -45,6 +43,12 @@ class MentorDashboardScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text(AppStrings.mentorDashboardTitle),
         actions: [
+          IconButton(
+            tooltip: AppStrings.refreshTooltip,
+            onPressed: () =>
+                ref.read(mentorDashboardProvider.notifier).refresh(),
+            icon: const Icon(Icons.refresh_rounded),
+          ),
           IconButton(
             tooltip: AppStrings.signOut,
             onPressed: () =>
@@ -90,23 +94,46 @@ class MentorDashboardScreen extends ConsumerWidget {
             );
           }
 
+          final totalPending = students.fold<int>(
+            0,
+            (sum, s) => sum + s.pendingReviews,
+          );
+          final avgScore =
+              (students.fold<int>(0, (sum, s) => sum + s.questScore) /
+                      students.length)
+                  .round();
+          final activeStreaks = students.where((s) => s.streak > 0).length;
+
           return RefreshIndicator(
             onRefresh: () =>
                 ref.read(mentorDashboardProvider.notifier).refresh(),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final isWide = constraints.maxWidth >= AppBreakpoints.twoColumn;
+                final pulseHeader = _CohortPulseCard(
+                  totalPending: totalPending,
+                  avgQuestScore: avgScore,
+                  activeStreaks: activeStreaks,
+                  totalStudents: students.length,
+                  onTapPending: totalPending > 0
+                      ? () => context.go(AppRoutes.mentorReview)
+                      : null,
+                );
+
                 if (!isWide) {
                   return ResponsiveCenter(
                     maxWidth: AppBreakpoints.contentMaxWidth,
-                    child: ListView.separated(
+                    child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.all(AppSpacing.lg),
-                      itemCount: students.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(height: AppSpacing.md),
-                      itemBuilder: (context, index) =>
-                          _buildStudentTile(context, students[index]),
+                      children: [
+                        pulseHeader,
+                        const SizedBox(height: AppSpacing.md),
+                        for (var i = 0; i < students.length; i++) ...[
+                          if (i > 0) const SizedBox(height: AppSpacing.md),
+                          _buildStudentTile(context, students[i]),
+                        ],
+                      ],
                     ),
                   );
                 }
@@ -114,31 +141,36 @@ class MentorDashboardScreen extends ConsumerWidget {
                 final rowCount = (students.length / 2).ceil();
                 return ResponsiveCenter(
                   maxWidth: AppBreakpoints.wideContentMaxWidth,
-                  child: ListView.separated(
+                  child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(AppSpacing.lg),
-                    itemCount: rowCount,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.md),
-                    itemBuilder: (context, rowIndex) {
-                      final left = students[rowIndex * 2];
-                      final rightIndex = rowIndex * 2 + 1;
-                      final right = rightIndex < students.length
-                          ? students[rightIndex]
-                          : null;
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: _buildStudentTile(context, left)),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: right == null
-                                ? const SizedBox.shrink()
-                                : _buildStudentTile(context, right),
-                          ),
-                        ],
-                      );
-                    },
+                    children: [
+                      pulseHeader,
+                      const SizedBox(height: AppSpacing.md),
+                      for (var rowIndex = 0; rowIndex < rowCount; rowIndex++) ...[
+                        if (rowIndex > 0) const SizedBox(height: AppSpacing.md),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: _buildStudentTile(
+                                context,
+                                students[rowIndex * 2],
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: rowIndex * 2 + 1 < students.length
+                                  ? _buildStudentTile(
+                                      context,
+                                      students[rowIndex * 2 + 1],
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
                   ),
                 );
               },
@@ -150,38 +182,134 @@ class MentorDashboardScreen extends ConsumerWidget {
   }
 }
 
+class _CohortPulseCard extends StatelessWidget {
+  const _CohortPulseCard({
+    required this.totalPending,
+    required this.avgQuestScore,
+    required this.activeStreaks,
+    required this.totalStudents,
+    this.onTapPending,
+  });
+
+  final int totalPending;
+  final int avgQuestScore;
+  final int activeStreaks;
+  final int totalStudents;
+  final VoidCallback? onTapPending;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return GameCard(
+      accentPlacement: GameCardAccent.none,
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpacing.md,
+        horizontal: AppSpacing.sm,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: onTapPending,
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                child: _PulseMetric(
+                  value: '$totalPending',
+                  label: 'Reviews',
+                  color: totalPending > 0 ? p.flame : p.textMid,
+                ),
+              ),
+            ),
+          ),
+          Container(width: 1, height: 28, color: p.border),
+          Expanded(
+            child: _PulseMetric(
+              value: '$avgQuestScore',
+              label: 'Avg Score',
+              color: p.primary,
+            ),
+          ),
+          Container(width: 1, height: 28, color: p.border),
+          Expanded(
+            child: _PulseMetric(
+              value: '$activeStreaks/$totalStudents',
+              label: 'On Streak',
+              color: p.success,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PulseMetric extends StatelessWidget {
+  const _PulseMetric({
+    required this.value,
+    required this.label,
+    required this.color,
+  });
+
+  final String value;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          style: AppTextStyles.statNumber.copyWith(color: color),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: AppTextStyles.caption.copyWith(color: p.textMid),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    );
+  }
+}
+
 class _OverviewStudentCard extends StatelessWidget {
   const _OverviewStudentCard({
     required this.student,
+    required this.onTap,
     required this.onTapPending,
   });
 
   final MentorStudentOverview student;
+  final VoidCallback onTap;
   final VoidCallback onTapPending;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final hasPending = student.pendingReviews > 0;
-    final accent = hasPending ? p.danger : p.primary;
+    final accent = hasPending ? p.flame : p.primary;
 
     return GameCard(
       accentColor: accent,
-      style: hasPending ? GameCardStyle.action : GameCardStyle.tonal,
-      accentPlacement: hasPending
-          ? GameCardAccent.leftBar
-          : GameCardAccent.none,
+      accentPlacement:
+          hasPending ? GameCardAccent.leftBar : GameCardAccent.none,
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 42,
+                height: 42,
                 decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  color: accent.withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
                   border: Border.all(color: accent.withValues(alpha: 0.35)),
                 ),
                 child: Center(
@@ -201,12 +329,13 @@ class _OverviewStudentCard extends StatelessWidget {
                     Text(
                       student.displayName,
                       style: AppTextStyles.subtitle,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
                       '@${student.nickname} · '
                       '${AppStrings.levelPrefix} ${student.level}',
-                      style: AppTextStyles.caption,
+                      style: AppTextStyles.caption.copyWith(color: p.textMid),
                     ),
                   ],
                 ),
@@ -219,6 +348,8 @@ class _OverviewStudentCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
+          Divider(height: 1, color: p.border),
+          const SizedBox(height: AppSpacing.sm),
           Wrap(
             spacing: AppSpacing.md,
             runSpacing: AppSpacing.sm,
@@ -247,7 +378,7 @@ class _OverviewStudentCard extends StatelessWidget {
                   student.lastActiveDate != null
                       ? '${AppStrings.lastActiveLabel}: ${student.lastActiveDate}'
                       : AppStrings.neverActiveLabel,
-                  style: AppTextStyles.caption,
+                  style: AppTextStyles.caption.copyWith(color: p.textMid),
                 ),
                 if (hasPending)
                   InkWell(
@@ -256,7 +387,7 @@ class _OverviewStudentCard extends StatelessWidget {
                     child: StatusPill(
                       label: '${student.pendingReviews} pending',
                       icon: Icons.rate_review_rounded,
-                      color: p.danger,
+                      color: p.flame,
                     ),
                   ),
               ],

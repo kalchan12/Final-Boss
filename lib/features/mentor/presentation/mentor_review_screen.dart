@@ -16,7 +16,7 @@ import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Mentor review queue: pinch-zoom worksheet viewer, bonus XP slider, and quick feedback.
+/// Mentor review queue: focused 2-panel worksheet viewer and unified grading controls.
 class MentorReviewScreen extends ConsumerStatefulWidget {
   const MentorReviewScreen({super.key});
 
@@ -63,10 +63,22 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
             ? 'Approved! Awarded +${data.xpAwarded} XP.'
             : 'Sent back to student.';
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(message)));
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(message),
+              duration: const Duration(seconds: 2),
+            ),
+          );
       case Failure(:final message):
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(message)));
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(message),
+              duration: const Duration(seconds: 3),
+            ),
+          );
     }
   }
 
@@ -137,25 +149,29 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
           return LayoutBuilder(
             builder: (context, constraints) {
               final isWide = constraints.maxWidth >= AppBreakpoints.twoColumn;
-              final photoHeight = isWide ? 360.0 : 260.0;
+              final photoHeight = isWide ? 380.0 : 240.0;
 
               final photoCard = GameCard(
-                accentColor: p.primary,
+                accentPlacement: GameCardAccent.none,
                 padding: EdgeInsets.zero,
-                child: SizedBox(
-                  height: photoHeight,
-                  child: RepaintBoundary(
-                    child: InteractiveViewer(
-                      minScale: 1.0,
-                      maxScale: 4.0,
-                      child: current.signedImageUrl != null
-                          ? Image.network(
-                              current.signedImageUrl!,
-                              cacheWidth: 1400,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, _, _) => const _PhotoFallback(),
-                            )
-                          : const _PhotoFallback(),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  child: SizedBox(
+                    height: photoHeight,
+                    child: RepaintBoundary(
+                      child: InteractiveViewer(
+                        minScale: 1.0,
+                        maxScale: 4.0,
+                        child: current.signedImageUrl != null
+                            ? Image.network(
+                                current.signedImageUrl!,
+                                cacheWidth: 1400,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, _, _) =>
+                                    const _PhotoFallback(),
+                              )
+                            : const _PhotoFallback(),
+                      ),
                     ),
                   ),
                 ),
@@ -167,11 +183,11 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                 WorkSource.studentQuestion => p.flame,
               };
 
-              final headerCard = GameCard(
-                accentColor: sourceColor,
-                hero: true,
+              final reviewCard = GameCard(
+                accentPlacement: GameCardAccent.none,
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Row(
                       children: [
@@ -179,6 +195,8 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                           child: Text(
                             current.studentName,
                             style: AppTextStyles.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         if (current.subjectName != null)
@@ -198,7 +216,7 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                           '@${current.studentNickname} · '
                           '${_formatSubmittedAt(current.createdAt)}',
                           style: AppTextStyles.caption.copyWith(
-                            color: p.xpGold,
+                            color: p.textMid,
                           ),
                         ),
                         StatusPill(
@@ -222,15 +240,9 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                       const SizedBox(height: AppSpacing.sm),
                       Text(current.note!, style: AppTextStyles.body),
                     ],
-                  ],
-                ),
-              );
-
-              final controlsCard = GameCard(
-                accentColor: p.primary,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
+                    const SizedBox(height: AppSpacing.sm),
+                    Divider(height: 1, color: p.border),
+                    const SizedBox(height: AppSpacing.sm),
                     SectionHeader(
                       title: AppStrings.bonusXpLabel,
                       icon: Icons.bolt_rounded,
@@ -251,15 +263,14 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                           ? null
                           : (value) => setState(() => _bonusXp = value),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
                     Wrap(
                       spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
                       children: [
                         for (final chip in AppStrings.quickFeedbackChips)
                           ActionChip(
                             label: Text(chip),
-                            backgroundColor: context.palette.surfaceHigh,
+                            backgroundColor: p.surfaceHigh,
                             side: BorderSide.none,
                             onPressed: _isSubmitting
                                 ? null
@@ -269,7 +280,7 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                           ),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.sm),
                     TextField(
                       controller: _feedbackController,
                       enabled: !_isSubmitting,
@@ -278,7 +289,7 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                         hintText: AppStrings.feedbackHint,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
+                    const SizedBox(height: AppSpacing.md),
                     Row(
                       children: [
                         Expanded(
@@ -301,14 +312,14 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                                 ? null
                                 : () => _submitReview(current, true),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: context.palette.success,
+                              backgroundColor: p.success,
                               foregroundColor:
                                   ThemeData.estimateBrightnessForColor(
-                                            context.palette.success,
+                                            p.success,
                                           ) ==
                                           Brightness.dark
                                       ? Colors.white
-                                      : context.palette.onXpGold,
+                                      : p.onXpGold,
                             ),
                             icon: const Icon(Icons.check_rounded),
                             label: const Text(AppStrings.approveButton),
@@ -324,11 +335,7 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 gap: AppSpacing.md,
                 leftChildren: [photoCard],
-                rightChildren: [
-                  headerCard,
-                  const SizedBox(height: AppSpacing.md),
-                  controlsCard,
-                ],
+                rightChildren: [reviewCard],
               );
             },
           );

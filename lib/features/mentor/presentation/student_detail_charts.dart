@@ -16,7 +16,7 @@ class AdherenceHeatmapCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return GameCard(
-      accentColor: p.success,
+      accentPlacement: GameCardAccent.none,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -76,7 +76,7 @@ class MockScoreChartCard extends StatelessWidget {
     final chronological = mocks.reversed.toList();
 
     return GameCard(
-      accentColor: p.info,
+      accentPlacement: GameCardAccent.none,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
