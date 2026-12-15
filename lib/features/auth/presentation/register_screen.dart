@@ -241,38 +241,40 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            AppStrings.roleLabel,
-            style: AppTextStyles.caption.copyWith(
-              color: p.textMid,
-              fontWeight: FontWeight.w700,
+          DropdownButtonFormField<AppRole>(
+            initialValue: _role,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: AppStrings.roleLabel,
+              prefixIcon: Icon(
+                switch (_role) {
+                  AppRole.student => Icons.school_rounded,
+                  AppRole.mentor => Icons.dashboard_rounded,
+                  AppRole.parent => Icons.family_restroom_rounded,
+                },
+                color: p.textMid,
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          SegmentedButton<AppRole>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment<AppRole>(
+            items: const [
+              DropdownMenuItem<AppRole>(
                 value: AppRole.student,
-                label: Text(AppStrings.roleStudent),
-                icon: Icon(Icons.school_rounded, size: 18),
+                child: Text(AppStrings.roleStudent),
               ),
-              ButtonSegment<AppRole>(
+              DropdownMenuItem<AppRole>(
                 value: AppRole.mentor,
-                label: Text(AppStrings.roleMentor),
-                icon: Icon(Icons.dashboard_rounded, size: 18),
+                child: Text(AppStrings.roleMentor),
               ),
-              ButtonSegment<AppRole>(
+              DropdownMenuItem<AppRole>(
                 value: AppRole.parent,
-                label: Text(AppStrings.roleParent),
-                icon: Icon(Icons.family_restroom_rounded, size: 18),
+                child: Text(AppStrings.roleParent),
               ),
             ],
-            selected: {_role},
-            onSelectionChanged: authState.isSubmitting
+            onChanged: authState.isSubmitting
                 ? null
                 : (selected) {
-                    setState(() => _role = selected.first);
+                    if (selected != null) {
+                      setState(() => _role = selected);
+                    }
                   },
           ),
           const SizedBox(height: AppSpacing.md),

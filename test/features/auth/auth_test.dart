@@ -388,8 +388,10 @@ void main() {
     await tester.tap(find.text(AppStrings.registerButton));
     await tester.pumpAndSettle();
 
-    // Select Mentor role on Page 1.
-    await tester.tap(find.text(AppStrings.roleMentor));
+    // Select Mentor role from dropdown on Page 1.
+    await tester.tap(find.byType(DropdownButtonFormField<AppRole>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.roleMentor).last);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(0), 'Coach Dawit');
     await tester.enterText(
@@ -437,7 +439,9 @@ void main() {
     await tester.tap(find.text(AppStrings.registerButton));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(AppStrings.roleParent));
+    await tester.tap(find.byType(DropdownButtonFormField<AppRole>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AppStrings.roleParent).last);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(0), 'Tigist Kebede');
     await tester.enterText(
