@@ -13,6 +13,7 @@ class LeaderboardEntry {
     required this.studentId,
     required this.nickname,
     required this.avatarKey,
+    this.avatarPath,
     required this.xp,
     required this.totalXp,
     required this.level,
@@ -26,6 +27,7 @@ class LeaderboardEntry {
   final String studentId;
   final String nickname;
   final String avatarKey;
+  final String? avatarPath;
   final int xp;
   final int totalXp;
   final int level;
@@ -40,6 +42,7 @@ class LeaderboardEntry {
       studentId: json['student_id'] as String,
       nickname: json['nickname'] as String,
       avatarKey: (json['avatar_key'] as String?) ?? 'default',
+      avatarPath: json['avatar_path'] as String?,
       xp: (json['xp'] as num?)?.toInt() ?? 0,
       totalXp: (json['total_xp'] as num?)?.toInt() ?? 0,
       level: (json['level'] as num?)?.toInt() ?? 1,

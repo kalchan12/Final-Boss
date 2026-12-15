@@ -3,6 +3,7 @@ import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/mentor/data/mentor_student_repository.dart';
 import 'package:final_boss/features/mentor/domain/mentor_student_models.dart';
+import 'package:final_boss/features/mentor/presentation/mentor_dashboard_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -46,6 +47,7 @@ class MentorStudentsController extends AsyncNotifier<List<StudentSummary>> {
     if (result case Success(:final data)) {
       final current = state.asData?.value ?? const <StudentSummary>[];
       state = AsyncData([...current, data]);
+      ref.invalidate(mentorDashboardProvider);
     }
     return result;
   }
@@ -69,6 +71,7 @@ class MentorStudentsController extends AsyncNotifier<List<StudentSummary>> {
     if (result is Success<void>) {
       final current = state.asData?.value ?? const <StudentSummary>[];
       state = AsyncData(current.where((s) => s.id != studentId).toList());
+      ref.invalidate(mentorDashboardProvider);
     }
     return result;
   }

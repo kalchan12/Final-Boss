@@ -114,6 +114,7 @@ class HomeSummary {
   const HomeSummary({
     required this.nickname,
     required this.avatarKey,
+    this.avatarPath,
     required this.totalXp,
     required this.level,
     required this.levelStartXp,
@@ -138,6 +139,7 @@ class HomeSummary {
 
   final String nickname;
   final String avatarKey;
+  final String? avatarPath;
   final int totalXp;
   final int level;
   final int levelStartXp;
@@ -173,6 +175,7 @@ class HomeSummary {
     return HomeSummary(
       nickname: (json['nickname'] as String?) ?? 'Player',
       avatarKey: (json['avatar_key'] as String?) ?? 'default',
+      avatarPath: json['avatar_path'] as String?,
       totalXp: (json['total_xp'] as num?)?.toInt() ?? 0,
       level: (json['level'] as num?)?.toInt() ?? 1,
       levelStartXp: (json['level_start_xp'] as num?)?.toInt() ?? 0,
@@ -205,6 +208,7 @@ class HomeSummary {
   Map<String, dynamic> toJson() => {
     'nickname': nickname,
     'avatar_key': avatarKey,
+    'avatar_path': avatarPath,
     'total_xp': totalXp,
     'level': level,
     'level_start_xp': levelStartXp,

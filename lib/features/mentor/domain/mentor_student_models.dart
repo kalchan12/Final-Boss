@@ -5,6 +5,7 @@ class StudentSummary {
     required this.displayName,
     required this.nickname,
     required this.avatarKey,
+    this.avatarPath,
     required this.timezone,
   });
 
@@ -12,6 +13,7 @@ class StudentSummary {
   final String displayName;
   final String nickname;
   final String avatarKey;
+  final String? avatarPath;
   final String timezone;
 
   factory StudentSummary.fromJson(Map<String, dynamic> json) {
@@ -20,6 +22,7 @@ class StudentSummary {
       displayName: json['display_name'] as String,
       nickname: json['nickname'] as String,
       avatarKey: (json['avatar_key'] as String?) ?? 'default',
+      avatarPath: json['avatar_path'] as String?,
       timezone: (json['timezone'] as String?) ?? 'Africa/Addis_Ababa',
     );
   }
@@ -29,6 +32,7 @@ class StudentSummary {
     'display_name': displayName,
     'nickname': nickname,
     'avatar_key': avatarKey,
+    'avatar_path': avatarPath,
     'timezone': timezone,
   };
 }

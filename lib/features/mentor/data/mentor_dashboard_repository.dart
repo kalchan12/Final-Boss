@@ -44,38 +44,29 @@ class UnconfiguredMentorDashboardRepository
   Future<Result<List<MentorStudentOverview>>> fetchOverview() async {
     final store = DemoStore.instance;
     return Success([
-      MentorStudentOverview(
-        studentId: 'demo-stu-1',
-        displayName: 'Abebe Kebede',
-        nickname: 'FlashAbebe',
-        avatarKey: 'lion',
-        questScore: 74,
-        streak: store.studentStreak,
-        freezes: store.freezes,
-        xpThisWeek: store.studentXp - 140,
-        totalXp: store.studentXp,
-        level: DemoStore.levelForXp(store.studentXp),
-        pendingReviews: store.reviewQueue
-            .where((r) => r.studentId == 'demo-stu-1')
-            .length,
-        lastActiveDate: 'Today',
-      ),
-      MentorStudentOverview(
-        studentId: 'demo-stu-2',
-        displayName: 'Sara Tadesse',
-        nickname: 'StarSara',
-        avatarKey: 'eagle',
-        questScore: 68,
-        streak: 6,
-        freezes: 1,
-        xpThisWeek: 145,
-        totalXp: 280,
-        level: DemoStore.levelForXp(280),
-        pendingReviews: store.reviewQueue
-            .where((r) => r.studentId == 'demo-stu-2')
-            .length,
-        lastActiveDate: 'Yesterday',
-      ),
+      for (var i = 0; i < store.students.length; i++)
+        () {
+          final stu = store.students[i];
+          final isPrimary = stu.id == 'demo-stu-1';
+          final xp = isPrimary ? store.studentXp : 280;
+          return MentorStudentOverview(
+            studentId: stu.id,
+            displayName: stu.displayName,
+            nickname: stu.nickname,
+            avatarKey: stu.avatarKey,
+            avatarPath: stu.avatarPath,
+            questScore: isPrimary ? 74 : 68,
+            streak: isPrimary ? store.studentStreak : 6,
+            freezes: isPrimary ? store.freezes : 1,
+            xpThisWeek: isPrimary ? (store.studentXp - 140) : 145,
+            totalXp: xp,
+            level: DemoStore.levelForXp(xp),
+            pendingReviews: store.reviewQueue
+                .where((r) => r.studentId == stu.id)
+                .length,
+            lastActiveDate: isPrimary ? 'Today' : 'Yesterday',
+          );
+        }(),
     ]);
   }
 }

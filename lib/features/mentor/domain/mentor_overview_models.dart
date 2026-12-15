@@ -5,6 +5,7 @@ class MentorStudentOverview {
     required this.displayName,
     required this.nickname,
     required this.avatarKey,
+    this.avatarPath,
     required this.questScore,
     required this.streak,
     required this.freezes,
@@ -19,6 +20,7 @@ class MentorStudentOverview {
   final String displayName;
   final String nickname;
   final String avatarKey;
+  final String? avatarPath;
   final int questScore;
   final int streak;
   final int freezes;
@@ -34,6 +36,7 @@ class MentorStudentOverview {
       displayName: json['display_name'] as String,
       nickname: json['nickname'] as String,
       avatarKey: (json['avatar_key'] as String?) ?? 'default',
+      avatarPath: json['avatar_path'] as String?,
       questScore: (json['quest_score'] as num?)?.toInt() ?? 0,
       streak: (json['streak'] as num?)?.toInt() ?? 0,
       freezes: (json['freezes'] as num?)?.toInt() ?? 0,

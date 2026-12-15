@@ -36,7 +36,7 @@ class SupabaseMentorStudentRepository implements MentorStudentRepository {
     try {
       final rows = await _client
           .from('profiles')
-          .select('id, display_name, nickname, avatar_key, timezone')
+          .select('id, display_name, nickname, avatar_key, avatar_path, timezone')
           .eq('role', 'student')
           .eq('mentor_id', user.id)
           .order('created_at', ascending: true);

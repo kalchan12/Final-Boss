@@ -203,6 +203,24 @@ class AuthController extends Notifier<AuthSessionState> {
     }
   }
 
+  Future<Result<void>> updateMyAvatar(Uint8List? avatarBytes) async {
+    final repo = ref.read(authRepositoryProvider);
+    if (repo is! AvatarRepository) {
+      return const Failure(AppStrings.uploadError);
+    }
+    final result = await (repo as AvatarRepository).updateMyAvatar(avatarBytes);
+    if (!ref.mounted) return result;
+    if (result case Success(:final data)) {
+      state = AuthSessionState(isBootstrapping: false, profile: data);
+    }
+    return result;
+  }
+
+  void setProfile(UserProfile profile) {
+    if (!ref.mounted) return;
+    state = AuthSessionState(isBootstrapping: false, profile: profile);
+  }
+
   void clearMessages() {
     if (state.errorMessage != null || state.infoMessage != null) {
       state = state.copyWith(clearError: true, clearInfo: true);
@@ -236,5 +254,16 @@ final availableMentorsProvider = FutureProvider<List<MentorOption>>(
       Success(:final data) => data,
       Failure() => const <MentorOption>[],
     };
+  },
+);
+
+final avatarSignedUrlProvider = FutureProvider.family<String?, String?>(
+  retry: (_, _) => null,
+  (ref, avatarPath) async {
+    ref.watch(authControllerProvider.select((s) => s.profile?.id));
+    if (avatarPath == null || avatarPath.trim().isEmpty) return null;
+    final repo = ref.watch(authRepositoryProvider);
+    if (repo is! AvatarRepository) return null;
+    return (repo as AvatarRepository).resolveAvatarUrl(avatarPath);
   },
 );

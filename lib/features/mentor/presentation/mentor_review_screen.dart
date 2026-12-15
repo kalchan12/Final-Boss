@@ -3,9 +3,11 @@ import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/utils/date_helpers.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/mentor/data/student_detail_repository.dart';
 import 'package:final_boss/features/mentor/domain/review_models.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_dashboard_providers.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_review_providers.dart';
+import 'package:final_boss/features/mentor/presentation/mentor_student_detail_screen.dart';
 import 'package:final_boss/features/submissions/domain/submission.dart';
 import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
@@ -59,6 +61,8 @@ class _MentorReviewScreenState extends ConsumerState<MentorReviewScreen> {
     switch (result) {
       case Success(:final data):
         ref.invalidate(mentorDashboardProvider);
+        ref.invalidate(studentDetailProvider(item.studentId));
+        ref.invalidate(studentQuestScoreProvider(item.studentId));
         final message = approve
             ? 'Approved! Awarded +${data.xpAwarded} XP.'
             : 'Sent back to student.';

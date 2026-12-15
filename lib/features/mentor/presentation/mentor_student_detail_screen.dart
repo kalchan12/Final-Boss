@@ -3,6 +3,7 @@ import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/utils/date_helpers.dart';
 import 'package:final_boss/core/utils/result.dart';
+import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/game_lock/data/game_lock_repository.dart';
 import 'package:final_boss/features/game_lock/presentation/game_lock_providers.dart';
 import 'package:final_boss/features/mentor/data/student_detail_repository.dart';
@@ -31,6 +32,7 @@ final studentQuestScoreProvider = FutureProvider.family<QuestScore, String>((
   ref,
   studentId,
 ) async {
+  ref.watch(authControllerProvider.select((s) => s.profile?.id));
   final repo = ref.read(profileRepositoryProvider);
   final result = await repo.fetchQuestScore(studentId: studentId);
   switch (result) {
@@ -70,6 +72,7 @@ class MentorStudentDetailScreen extends ConsumerWidget {
     if (outcome != null && context.mounted) {
       ref.invalidate(studentQuestScoreProvider(studentId));
       ref.invalidate(studentDetailProvider(studentId));
+      ref.invalidate(mentorDashboardProvider);
       final msg = outcome.bossBonus
           ? '${AppStrings.bossBonusLabel} (+${outcome.xpAwarded} XP)'
           : 'Saved! Awarded +${outcome.xpAwarded} XP.';

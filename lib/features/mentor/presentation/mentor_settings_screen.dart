@@ -4,6 +4,7 @@ import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/arena/presentation/arena_providers.dart';
+import 'package:final_boss/features/home/presentation/home_providers.dart';
 import 'package:final_boss/features/mentor/data/mentor_settings_repository.dart';
 import 'package:final_boss/features/mentor/presentation/mentor_student_providers.dart';
 import 'package:final_boss/shared/widgets/app_icon_badge.dart';
@@ -78,6 +79,9 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
         _doubleXpEnabled = data;
       }
     });
+    if (res is Success<bool>) {
+      ref.invalidate(homeControllerProvider);
+    }
     if (res case Failure(:final message)) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
@@ -110,6 +114,7 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
           _currentPrizeAmountEtb = amountEtb < 0 ? 0 : amountEtb;
         });
         ref.invalidate(arenaLeaderboardProvider);
+        ref.invalidate(homeControllerProvider);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text(AppStrings.prizeSavedMessage)),
         );
@@ -150,6 +155,7 @@ class _MentorSettingsScreenState extends ConsumerState<MentorSettingsScreen> {
       case Success():
         setState(() => _currentWinnerNickname = nickname);
         ref.invalidate(arenaLeaderboardProvider);
+        ref.invalidate(homeControllerProvider);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Winner announced: @$nickname!')),
         );

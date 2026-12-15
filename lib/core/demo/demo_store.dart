@@ -297,6 +297,23 @@ class DemoStore {
 
   static int nextXpForLevel(int lvl) => startXpForLevel(lvl + 1);
 
+  UserProfile get _activeStudentProfile {
+    if (currentUser?.role == AppRole.student) {
+      return currentUser!;
+    }
+    return _studentProfile;
+  }
+
+  StudentSummary? get _linkedParentStudent {
+    final linkedId = currentUser?.linkedStudentId;
+    if (linkedId != null) {
+      final found = students.where((s) => s.id == linkedId).firstOrNull;
+      if (found != null) return found;
+      return null;
+    }
+    return students.where((s) => s.id == _studentProfile.id).firstOrNull;
+  }
+
   UserProfile signInDemo(String email) {
     final lower = email.toLowerCase();
     if (lower.contains('mentor')) {
@@ -307,6 +324,64 @@ class DemoStore {
       currentUser = _studentProfile;
     }
     return currentUser!;
+  }
+
+  UserProfile updateDemoAvatar({String? avatarPath}) {
+    final active = currentUser ?? _studentProfile;
+    final updated = UserProfile(
+      id: active.id,
+      role: active.role,
+      displayName: active.displayName,
+      nickname: active.nickname,
+      avatarKey: active.avatarKey,
+      avatarPath: avatarPath,
+      mentorId: active.mentorId,
+      linkedStudentId: active.linkedStudentId,
+      timezone: active.timezone,
+    );
+    currentUser = updated;
+    if (active.role == AppRole.student) {
+      final idx = students.indexWhere((s) => s.id == active.id);
+      if (idx >= 0) {
+        final s = students[idx];
+        students[idx] = StudentSummary(
+          id: s.id,
+          displayName: s.displayName,
+          nickname: s.nickname,
+          avatarKey: s.avatarKey,
+          avatarPath: avatarPath,
+          timezone: s.timezone,
+        );
+      }
+    }
+    return updated;
+  }
+
+  UserProfile linkDemoParentToStudent(String studentNickname) {
+    final active = currentUser;
+    if (active == null || active.role != AppRole.parent) {
+      throw const FormatException('Only parents can link a student account.');
+    }
+    final cleanNick = studentNickname.trim().toLowerCase();
+    final match = students
+        .where((s) => s.nickname.toLowerCase() == cleanNick)
+        .firstOrNull;
+    if (match == null) {
+      throw const FormatException('No student found with that nickname.');
+    }
+    final updated = UserProfile(
+      id: active.id,
+      role: active.role,
+      displayName: active.displayName,
+      nickname: active.nickname,
+      avatarKey: active.avatarKey,
+      avatarPath: active.avatarPath,
+      mentorId: active.mentorId,
+      linkedStudentId: match.id,
+      timezone: active.timezone,
+    );
+    currentUser = updated;
+    return updated;
   }
 
   List<MentorOption> listDemoMentors() => [
@@ -361,6 +436,7 @@ class DemoStore {
             displayName: cleanName,
             nickname: cleanNick,
             avatarKey: avatarKey,
+            avatarPath: avatarPath,
             timezone: 'Africa/Addis_Ababa',
           ),
         );
@@ -488,9 +564,11 @@ class DemoStore {
     final q3Done = q3Progress >= q3Target;
     final allQuestsDone = q1Done && q2Done && q3Done;
 
+    final activeStudent = _activeStudentProfile;
     return HomeSummary(
-      nickname: _studentProfile.nickname,
-      avatarKey: _studentProfile.avatarKey,
+      nickname: activeStudent.nickname,
+      avatarKey: activeStudent.avatarKey,
+      avatarPath: activeStudent.avatarPath,
       totalXp: studentXp,
       level: lvl,
       levelStartXp: startXpForLevel(lvl),
@@ -746,16 +824,17 @@ class DemoStore {
     final seriesId = draft.repeatWeekly ? _nextId('series') : null;
     for (var w = 0; w < weeks; w++) {
       final date = draft.plannedDate.add(Duration(days: w * 7));
+      final activeId = _activeStudentProfile.id;
       final block = StudyBlock(
         id: _nextId('blk'),
-        studentId: _studentProfile.id,
+        studentId: activeId,
         subjectId: draft.subjectId,
         title: draft.title,
         plannedDate: DateHelpers.toIsoDate(date),
         startTime: draft.startTime,
         durationMin: draft.durationMin,
         seriesId: seriesId,
-        createdBy: _studentProfile.id,
+        createdBy: activeId,
       );
       blocks.add(block);
       created.add(block);
@@ -830,11 +909,13 @@ class DemoStore {
         : saraXpTotal;
     final meFirst = studentXpDisplay >= saraXpDisplay;
 
+    final activeStudent = _activeStudentProfile;
     final entries = <LeaderboardEntry>[
       LeaderboardEntry(
-        studentId: _studentProfile.id,
-        nickname: _studentProfile.nickname,
-        avatarKey: _studentProfile.avatarKey,
+        studentId: activeStudent.id,
+        nickname: activeStudent.nickname,
+        avatarKey: activeStudent.avatarKey,
+        avatarPath: activeStudent.avatarPath,
         xp: studentXpDisplay,
         totalXp: studentXp,
         level: levelForXp(studentXp),
@@ -996,17 +1077,21 @@ class DemoStore {
       );
 
   ParentOverview buildParentOverview() {
+    final student = _linkedParentStudent;
+    if (student == null) {
+      return const ParentOverview.unlinked();
+    }
     final home = buildHomeSummary();
     final detail = buildStudentDetail();
-    final linkedId = currentUser?.linkedStudentId ?? _studentProfile.id;
-    final student = students
-        .where((s) => s.id == linkedId)
-        .firstOrNull;
     return ParentOverview(
-      studentId: student?.id ?? _studentProfile.id,
-      studentDisplayName: student?.displayName ?? _studentProfile.displayName,
-      studentNickname: student?.nickname ?? _studentProfile.nickname,
-      avatarKey: student?.avatarKey ?? _studentProfile.avatarKey,
+      isLinked: true,
+      studentId: student.id,
+      studentDisplayName: student.displayName,
+      studentNickname: student.nickname,
+      avatarKey: student.avatarKey,
+      avatarPath: student.avatarPath,
+      mentorDisplayName: _mentorProfile.displayName,
+      mentorNickname: _mentorProfile.nickname,
       totalXp: home.totalXp,
       level: home.level,
       levelStartXp: home.levelStartXp,

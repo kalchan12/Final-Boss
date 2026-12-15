@@ -34,6 +34,13 @@ abstract interface class RegistrationRepository {
   });
 }
 
+/// Optional profile avatar upload & signed-URL resolution contract.
+abstract interface class AvatarRepository {
+  Future<Result<UserProfile>> updateMyAvatar(Uint8List? avatarBytes);
+
+  Future<String?> resolveAvatarUrl(String? avatarPath);
+}
+
 /// Contract for authentication and current user profile loading.
 abstract class AuthRepository {
   Stream<bool> get onAuthStateChanged;
@@ -50,7 +57,11 @@ abstract class AuthRepository {
 
 /// Supabase-backed implementation of [AuthRepository].
 class SupabaseAuthRepository
-    implements AuthRepository, CachedAuthProfileReader, RegistrationRepository {
+    implements
+        AuthRepository,
+        CachedAuthProfileReader,
+        RegistrationRepository,
+        AvatarRepository {
   SupabaseAuthRepository(this._client);
 
   static const String _cachedProfileKey = 'cached_user_profile_v1';
@@ -312,6 +323,49 @@ class SupabaseAuthRepository
   }
 
   @override
+  Future<Result<UserProfile>> updateMyAvatar(Uint8List? avatarBytes) async {
+    final user = _client.auth.currentUser;
+    if (user == null) {
+      return const Failure(AppStrings.authGenericError);
+    }
+
+    try {
+      String? newPath;
+      if (avatarBytes != null && avatarBytes.isNotEmpty) {
+        newPath = await _tryUploadAvatar(user.id, avatarBytes);
+        if (newPath == null) {
+          return const Failure(AppStrings.uploadError);
+        }
+      }
+
+      final raw = await _client.rpc(
+        'update_my_avatar_path',
+        params: {'p_avatar_path': newPath},
+      );
+      if (raw is Map<String, dynamic>) {
+        final profile = UserProfile.fromJson(raw);
+        await _cacheProfile(profile);
+        return Success(profile);
+      }
+      return const Failure(AppStrings.uploadError);
+    } catch (error) {
+      return Failure(_mapFriendlyError(error));
+    }
+  }
+
+  @override
+  Future<String?> resolveAvatarUrl(String? avatarPath) async {
+    if (avatarPath == null || avatarPath.trim().isEmpty) return null;
+    try {
+      return await _client.storage
+          .from(_avatarsBucket)
+          .createSignedUrl(avatarPath, 60);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
   Future<Result<void>> signOut() async {
     try {
       await _clearLocalSessionAndCache();
@@ -413,7 +467,7 @@ class SupabaseAuthRepository
 
 /// Offline/unconfigured repository used when `--dart-define` keys are missing.
 class UnconfiguredAuthRepository
-    implements AuthRepository, RegistrationRepository {
+    implements AuthRepository, RegistrationRepository, AvatarRepository {
   const UnconfiguredAuthRepository();
 
   @override
@@ -467,6 +521,18 @@ class UnconfiguredAuthRepository
       return Failure(e.message);
     }
   }
+
+  @override
+  Future<Result<UserProfile>> updateMyAvatar(Uint8List? avatarBytes) async {
+    return Success(
+      DemoStore.instance.updateDemoAvatar(
+        avatarPath: avatarBytes != null ? 'demo/avatar.jpg' : null,
+      ),
+    );
+  }
+
+  @override
+  Future<String?> resolveAvatarUrl(String? avatarPath) async => null;
 
   @override
   Future<Result<void>> signOut() async {
