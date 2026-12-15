@@ -10,6 +10,7 @@ import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/countdown_pill.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
+import 'package:final_boss/shared/widgets/featured_spotlight_card.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/quest_score_card.dart';
 import 'package:final_boss/shared/widgets/responsive_layout.dart';
@@ -332,19 +333,47 @@ class _ParentOverviewBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GameCard(
-                accentColor: p.primary,
-                hero: true,
+              FeaturedSpotlightCard(
+                accent: p.primary,
+                secondaryAccent: p.xpGold,
+                watermarkIcon: Icons.family_restroom_rounded,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Row(
                       children: [
+                        SpotlightTagPill(
+                          label: AppStrings.parentReadOnlyBadge,
+                          accent: p.info,
+                          icon: Icons.visibility_outlined,
+                        ),
+                        const Spacer(),
+                        if (overview.isFinalSprint)
+                          SpotlightTagPill(
+                            label: AppStrings.finalSprintBadge,
+                            accent: p.flame,
+                            icon: Icons.bolt_rounded,
+                            solid: true,
+                          )
+                        else if (overview.streak > 0)
+                          SpotlightTagPill(
+                            label: '${overview.streak}d streak',
+                            accent: p.flame,
+                            icon: Icons.local_fire_department_rounded,
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      children: [
                         UserAvatar(
                           displayName: overview.studentDisplayName,
                           avatarPath: overview.avatarPath,
-                          accentColor: p.primary,
-                          size: 48,
+                          accentColor: FeaturedSpotlightCard.brighten(
+                            p.primary,
+                          ),
+                          size: 56,
+                          borderWidth: 2,
                         ),
                         const SizedBox(width: AppSpacing.md),
                         Expanded(
@@ -353,30 +382,49 @@ class _ParentOverviewBody extends StatelessWidget {
                             children: [
                               Text(
                                 overview.studentDisplayName,
-                                style: AppTextStyles.title,
+                                style: AppTextStyles.title.copyWith(
+                                  color: FeaturedSpotlightCard.spotlightInk,
+                                  fontWeight: FontWeight.w800,
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
+                              const SizedBox(height: 2),
                               Text(
                                 '@${overview.studentNickname}'
                                 '${overview.mentorDisplayName != null ? ' · ${AppStrings.parentMentorPrefix}${overview.mentorDisplayName}' : ''}',
                                 style: AppTextStyles.caption.copyWith(
-                                  color: p.textMid,
+                                  color: FeaturedSpotlightCard.spotlightMuted,
                                 ),
-                                maxLines: 1,
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),
                         ),
-                        StatusPill(
-                          label: AppStrings.parentReadOnlyBadge,
-                          icon: Icons.visibility_outlined,
-                          color: p.info,
+                        const SizedBox(width: AppSpacing.sm),
+                        MetricRing(
+                          progress: (overview.questScore.total / 100)
+                              .clamp(0.0, 1.0),
+                          color: FeaturedSpotlightCard.brighten(p.xpGold),
+                          centerLabel: '${overview.questScore.total}',
+                          subLabel: 'score',
+                          size: 58,
+                          strokeWidth: 5.5,
+                          labelColor: FeaturedSpotlightCard.spotlightInk,
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              GameCard(
+                accentColor: p.primary,
+                hero: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                     XpBar(
                       level: overview.level,
                       currentXp: overview.totalXp,

@@ -9,6 +9,7 @@ import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/empty_state.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
+import 'package:final_boss/shared/widgets/featured_spotlight_card.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
@@ -104,6 +105,13 @@ class MentorDashboardScreen extends ConsumerWidget {
                       students.length)
                   .round();
           final activeStreaks = students.where((s) => s.streak > 0).length;
+          final totalWeeklyXp = students.fold<int>(
+            0,
+            (sum, s) => sum + s.xpThisWeek,
+          );
+          final topMover = students.reduce(
+            (a, b) => a.xpThisWeek >= b.xpThisWeek ? a : b,
+          );
 
           return RefreshIndicator(
             onRefresh: () =>
@@ -111,11 +119,13 @@ class MentorDashboardScreen extends ConsumerWidget {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final isWide = constraints.maxWidth >= AppBreakpoints.twoColumn;
-                final pulseHeader = _CohortPulseCard(
+                final pulseHeader = _FeaturedCohortHeroCard(
                   totalPending: totalPending,
                   avgQuestScore: avgScore,
                   activeStreaks: activeStreaks,
                   totalStudents: students.length,
+                  totalWeeklyXp: totalWeeklyXp,
+                  topMover: topMover.xpThisWeek > 0 ? topMover : null,
                   onTapPending: totalPending > 0
                       ? () => context.go(AppRoutes.mentorReview)
                       : null,
@@ -183,12 +193,14 @@ class MentorDashboardScreen extends ConsumerWidget {
   }
 }
 
-class _CohortPulseCard extends StatelessWidget {
-  const _CohortPulseCard({
+class _FeaturedCohortHeroCard extends StatelessWidget {
+  const _FeaturedCohortHeroCard({
     required this.totalPending,
     required this.avgQuestScore,
     required this.activeStreaks,
     required this.totalStudents,
+    required this.totalWeeklyXp,
+    this.topMover,
     this.onTapPending,
   });
 
@@ -196,48 +208,121 @@ class _CohortPulseCard extends StatelessWidget {
   final int avgQuestScore;
   final int activeStreaks;
   final int totalStudents;
+  final int totalWeeklyXp;
+  final MentorStudentOverview? topMover;
   final VoidCallback? onTapPending;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return GameCard(
-      accentPlacement: GameCardAccent.none,
-      padding: const EdgeInsets.symmetric(
-        vertical: AppSpacing.md,
-        horizontal: AppSpacing.sm,
-      ),
-      child: Row(
+    final hasPending = totalPending > 0;
+    final accent = hasPending ? p.flame : p.primary;
+    final brightAccent = FeaturedSpotlightCard.brighten(accent);
+
+    return FeaturedSpotlightCard(
+      accent: accent,
+      secondaryAccent: p.xpGold,
+      watermarkIcon: hasPending
+          ? Icons.rate_review_rounded
+          : Icons.insights_rounded,
+      onTap: onTapPending,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: InkWell(
-              onTap: onTapPending,
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                child: _PulseMetric(
-                  value: '$totalPending',
-                  label: 'Reviews',
-                  color: totalPending > 0 ? p.flame : p.textMid,
+          Row(
+            children: [
+              SpotlightTagPill(
+                label: 'COHORT PULSE',
+                accent: accent,
+                icon: Icons.bolt_rounded,
+              ),
+              const Spacer(),
+              if (hasPending)
+                SpotlightCtaPill(
+                  label: 'Review ($totalPending)',
+                  accent: accent,
+                )
+              else
+                SpotlightTagPill(
+                  label: '$totalStudents active',
+                  accent: p.success,
+                  icon: Icons.check_circle_rounded,
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      hasPending
+                          ? '$totalPending Submission${totalPending == 1 ? '' : 's'} Waiting'
+                          : 'Cohort On Track',
+                      style: AppTextStyles.title.copyWith(
+                        color: FeaturedSpotlightCard.spotlightInk,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      topMover != null
+                          ? 'Top mover: @${topMover!.nickname} (+${topMover!.xpThisWeek} XP this week)'
+                          : 'Tap a student below to view detailed progress.',
+                      style: AppTextStyles.caption.copyWith(
+                        color: FeaturedSpotlightCard.spotlightMuted,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
               ),
-            ),
+              const SizedBox(width: AppSpacing.md),
+              MetricRing(
+                progress: (avgQuestScore / 100).clamp(0.0, 1.0),
+                color: brightAccent,
+                centerLabel: '$avgQuestScore',
+                subLabel: 'avg score',
+                size: 64,
+                strokeWidth: 6,
+                labelColor: FeaturedSpotlightCard.spotlightInk,
+              ),
+            ],
           ),
-          Container(width: 1, height: 28, color: p.border),
-          Expanded(
-            child: _PulseMetric(
-              value: '$avgQuestScore',
-              label: 'Avg Score',
-              color: p.primary,
-            ),
-          ),
-          Container(width: 1, height: 28, color: p.border),
-          Expanded(
-            child: _PulseMetric(
-              value: '$activeStreaks/$totalStudents',
-              label: 'On Streak',
-              color: p.success,
-            ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: _SpotlightStatChip(
+                  value: '$activeStreaks/$totalStudents',
+                  label: 'On streak',
+                  accent: FeaturedSpotlightCard.brighten(p.success),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _SpotlightStatChip(
+                  value: '+$totalWeeklyXp',
+                  label: 'Weekly XP',
+                  accent: FeaturedSpotlightCard.brighten(p.xpGold),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _SpotlightStatChip(
+                  value: '$totalPending',
+                  label: 'Reviews',
+                  accent: hasPending
+                      ? FeaturedSpotlightCard.brighten(p.flame)
+                      : FeaturedSpotlightCard.spotlightMuted,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -245,35 +330,55 @@ class _CohortPulseCard extends StatelessWidget {
   }
 }
 
-class _PulseMetric extends StatelessWidget {
-  const _PulseMetric({
+class _SpotlightStatChip extends StatelessWidget {
+  const _SpotlightStatChip({
     required this.value,
     required this.label,
-    required this.color,
+    required this.accent,
   });
 
   final String value;
   final String label;
-  final Color color;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          value,
-          style: AppTextStyles.statNumber.copyWith(color: color),
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.14),
         ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: AppTextStyles.caption.copyWith(color: p.textMid),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            value,
+            style: AppTextStyles.subtitle.copyWith(
+              color: accent,
+              fontWeight: FontWeight.w800,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          Text(
+            label,
+            style: AppTextStyles.caption.copyWith(
+              color: FeaturedSpotlightCard.spotlightMuted,
+              fontSize: 11,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
     );
   }
 }
