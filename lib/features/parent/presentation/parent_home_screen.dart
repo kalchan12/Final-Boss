@@ -1,11 +1,13 @@
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
+import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/mentor/presentation/student_detail_charts.dart';
 import 'package:final_boss/features/parent/domain/parent_overview.dart';
 import 'package:final_boss/features/parent/presentation/parent_providers.dart';
 import 'package:final_boss/shared/widgets/app_icon_badge.dart';
+import 'package:final_boss/shared/widgets/big_button.dart';
 import 'package:final_boss/shared/widgets/countdown_pill.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
@@ -13,6 +15,8 @@ import 'package:final_boss/shared/widgets/quest_score_card.dart';
 import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
+import 'package:final_boss/shared/widgets/theme_selector_card.dart';
+import 'package:final_boss/shared/widgets/user_avatar.dart';
 import 'package:final_boss/shared/widgets/weekly_goal_card.dart';
 import 'package:final_boss/shared/widgets/xp_bar.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +25,113 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Read-only progress view for a parent linked to a student.
 class ParentHomeScreen extends ConsumerWidget {
   const ParentHomeScreen({super.key});
+
+  Future<void> _openThemeSheet(BuildContext context) async {
+    final p = context.palette;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: p.surface,
+      builder: (_) => const SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.lg,
+          ),
+          child: ThemeSelectorCard(),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openSwitchStudentDialog(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final formKey = GlobalKey<FormState>();
+    final nickCtrl = TextEditingController();
+    String? errorMsg;
+    var submitting = false;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text(AppStrings.parentLinkTitle),
+          content: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  AppStrings.parentLinkSubtitle,
+                  style: AppTextStyles.caption.copyWith(
+                    color: Theme.of(ctx).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: nickCtrl,
+                  enabled: !submitting,
+                  decoration: const InputDecoration(
+                    labelText: AppStrings.studentNicknameLinkLabel,
+                    hintText: AppStrings.studentNicknameLinkHint,
+                  ),
+                  validator: (v) {
+                    if ((v?.trim() ?? '').length < 2) {
+                      return AppStrings.studentNicknameLinkError;
+                    }
+                    return null;
+                  },
+                ),
+                if (errorMsg != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    errorMsg!,
+                    style: AppTextStyles.caption.copyWith(
+                      color: Theme.of(ctx).colorScheme.error,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: submitting ? null : () => Navigator.of(ctx).pop(),
+              child: const Text(AppStrings.cancelButton),
+            ),
+            FilledButton(
+              onPressed: submitting
+                  ? null
+                  : () async {
+                      if (!(formKey.currentState?.validate() ?? false)) return;
+                      setDialogState(() {
+                        submitting = true;
+                        errorMsg = null;
+                      });
+                      final res = await linkParentToStudent(ref, nickCtrl.text);
+                      if (!ctx.mounted) return;
+                      switch (res) {
+                        case Success():
+                          Navigator.of(ctx).pop();
+                        case Failure(:final message):
+                          setDialogState(() {
+                            submitting = false;
+                            errorMsg = message;
+                          });
+                      }
+                    },
+              child: const Text(AppStrings.parentLinkButton),
+            ),
+          ],
+        ),
+      ),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => nickCtrl.dispose());
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,6 +155,16 @@ class ParentHomeScreen extends ConsumerWidget {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: AppStrings.parentSwitchStudentTooltip,
+            onPressed: () => _openSwitchStudentDialog(context, ref),
+            icon: const Icon(Icons.swap_horiz_rounded),
+          ),
+          IconButton(
+            tooltip: AppStrings.themePickerTitle,
+            onPressed: () => _openThemeSheet(context),
+            icon: const Icon(Icons.palette_outlined),
+          ),
           IconButton(
             tooltip: AppStrings.refreshTooltip,
             onPressed: () => ref.invalidate(parentOverviewProvider),
@@ -71,9 +192,125 @@ class ParentHomeScreen extends ConsumerWidget {
               onRetry: () => ref.invalidate(parentOverviewProvider),
             ),
           ),
-          data: (overview) => _ParentOverviewBody(overview: overview),
+          data: (overview) => overview.isLinked
+              ? _ParentOverviewBody(overview: overview)
+              : const _ParentLinkRecoveryBody(),
         ),
       ),
+    );
+  }
+}
+
+class _ParentLinkRecoveryBody extends ConsumerStatefulWidget {
+  const _ParentLinkRecoveryBody();
+
+  @override
+  ConsumerState<_ParentLinkRecoveryBody> createState() =>
+      _ParentLinkRecoveryBodyState();
+}
+
+class _ParentLinkRecoveryBodyState
+    extends ConsumerState<_ParentLinkRecoveryBody> {
+  final _formKey = GlobalKey<FormState>();
+  final _nickController = TextEditingController();
+  bool _submitting = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _nickController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    final res = await linkParentToStudent(ref, _nickController.text);
+    if (!mounted) return;
+    setState(() {
+      _submitting = false;
+      if (res case Failure(:final message)) {
+        _error = message;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      children: [
+        ResponsiveCenter(
+          maxWidth: AppBreakpoints.formMaxWidth,
+          child: GameCard(
+            accentPlacement: GameCardAccent.none,
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: AppIconBadge(
+                      icon: Icons.link_rounded,
+                      color: p.primary,
+                      size: 52,
+                      iconSize: 26,
+                      filled: true,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    AppStrings.parentLinkTitle,
+                    style: AppTextStyles.title.copyWith(color: p.textHigh),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    AppStrings.parentLinkSubtitle,
+                    style: AppTextStyles.caption.copyWith(color: p.textMid),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  TextFormField(
+                    controller: _nickController,
+                    enabled: !_submitting,
+                    decoration: const InputDecoration(
+                      labelText: AppStrings.studentNicknameLinkLabel,
+                      hintText: AppStrings.studentNicknameLinkHint,
+                      prefixIcon: Icon(Icons.alternate_email_rounded),
+                    ),
+                    validator: (value) {
+                      if ((value?.trim() ?? '').length < 2) {
+                        return AppStrings.studentNicknameLinkError;
+                      }
+                      return null;
+                    },
+                  ),
+                  if (_error != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      _error!,
+                      style: AppTextStyles.caption.copyWith(color: p.danger),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.lg),
+                  BigButton(
+                    label: AppStrings.parentLinkButton,
+                    onPressed: _submitting ? null : _submit,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -103,12 +340,11 @@ class _ParentOverviewBody extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        AppIconBadge(
-                          icon: Icons.school_rounded,
-                          color: p.primary,
-                          size: 44,
-                          iconSize: 22,
-                          filled: true,
+                        UserAvatar(
+                          displayName: overview.studentDisplayName,
+                          avatarPath: overview.avatarPath,
+                          accentColor: p.primary,
+                          size: 48,
                         ),
                         const SizedBox(width: AppSpacing.md),
                         Expanded(
@@ -122,10 +358,13 @@ class _ParentOverviewBody extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                               Text(
-                                '@${overview.studentNickname}',
+                                '@${overview.studentNickname}'
+                                '${overview.mentorDisplayName != null ? ' · ${AppStrings.parentMentorPrefix}${overview.mentorDisplayName}' : ''}',
                                 style: AppTextStyles.caption.copyWith(
                                   color: p.textMid,
                                 ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),
@@ -154,9 +393,7 @@ class _ParentOverviewBody extends StatelessWidget {
                           freezes: overview.freezes,
                         ),
                         if (overview.daysUntilExam != null)
-                          CountdownPill(
-                            daysLeft: overview.daysUntilExam!,
-                          ),
+                          CountdownPill(daysLeft: overview.daysUntilExam!),
                         StatusPill(
                           label:
                               '${AppStrings.parentTodayBlocksLabel}: ${overview.todayDoneBlocks}/${overview.todayPlannedBlocks}',
@@ -182,7 +419,7 @@ class _ParentOverviewBody extends StatelessWidget {
                 MockScoreChartCard(mocks: overview.recentMockTests)
               else
                 GameCard(
-                  accentColor: p.info,
+                  accentPlacement: GameCardAccent.none,
                   child: Text(
                     AppStrings.parentNoMocksYet,
                     style: AppTextStyles.caption.copyWith(color: p.textMid),

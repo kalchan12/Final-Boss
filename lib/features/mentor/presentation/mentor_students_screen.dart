@@ -10,6 +10,7 @@ import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
+import 'package:final_boss/shared/widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -207,22 +208,11 @@ class _StudentRosterTile extends StatelessWidget {
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.xs,
       ),
-      leading: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: p.primary.withValues(alpha: 0.14),
-          shape: BoxShape.circle,
-          border: Border.all(color: p.primary.withValues(alpha: 0.3)),
-        ),
-        child: Center(
-          child: Text(
-            student.nickname.isNotEmpty
-                ? student.nickname[0].toUpperCase()
-                : '?',
-            style: AppTextStyles.subtitle.copyWith(color: p.primary),
-          ),
-        ),
+      leading: UserAvatar(
+        displayName: student.displayName,
+        avatarPath: student.avatarPath,
+        accentColor: p.primary,
+        size: 40,
       ),
       title: Text(
         student.displayName,

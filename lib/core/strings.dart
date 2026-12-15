@@ -62,6 +62,15 @@ class AppStrings {
   static const String parentNoMocksYet = 'No mock tests recorded yet.';
   static const String parentLoadError =
       'Could not load student progress right now.';
+  static const String parentLinkTitle = 'Link your student';
+  static const String parentLinkSubtitle =
+      'Enter your student\'s Arena nickname to view their read-only study progress.';
+  static const String parentLinkButton = 'Link Student';
+  static const String parentSwitchStudentTooltip = 'Switch student';
+  static const String parentMentorPrefix = 'Mentor: ';
+  static const String changeAvatarTooltip = 'Update profile photo';
+  static const String avatarUpdatedMessage = 'Profile photo updated.';
+  static const String avatarRemovedMessage = 'Profile photo removed.';
   static const String demoParentButton = 'Preview Parent';
   static const String emailLabel = 'Email';
   static const String emailHint = 'student@example.com';

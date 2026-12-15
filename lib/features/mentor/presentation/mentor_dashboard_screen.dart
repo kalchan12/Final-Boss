@@ -13,6 +13,7 @@ import 'package:final_boss/shared/widgets/game_card.dart';
 import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:final_boss/shared/widgets/streak_flame.dart';
+import 'package:final_boss/shared/widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -304,22 +305,11 @@ class _OverviewStudentCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.14),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: accent.withValues(alpha: 0.35)),
-                ),
-                child: Center(
-                  child: Text(
-                    student.displayName.isNotEmpty
-                        ? student.displayName[0].toUpperCase()
-                        : '?',
-                    style: AppTextStyles.subtitle.copyWith(color: accent),
-                  ),
-                ),
+              UserAvatar(
+                displayName: student.displayName,
+                avatarPath: student.avatarPath,
+                accentColor: accent,
+                size: 42,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(

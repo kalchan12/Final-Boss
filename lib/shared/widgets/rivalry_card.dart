@@ -4,6 +4,7 @@ import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/features/arena/domain/leaderboard_models.dart';
 import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
+import 'package:final_boss/shared/widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 
 /// Bold head-to-head Arena showcase with fighter crests, live tug-of-war bar, and gap hint.
@@ -203,34 +204,16 @@ class _ArenaFighterPanel extends StatelessWidget {
         Stack(
           clipBehavior: Clip.none,
           children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    accent.withValues(alpha: 0.28),
-                    accent.withValues(alpha: 0.12),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                border: Border.all(
-                  color: isLeading
-                      ? p.xpGold
-                      : accent.withValues(alpha: 0.45),
-                  width: isLeading ? 2 : 1.25,
-                ),
-              ),
-              child: Center(
-                child: Text(
-                  entry.nickname.isNotEmpty
-                      ? entry.nickname[0].toUpperCase()
-                      : '?',
-                  style: AppTextStyles.display.copyWith(color: accent),
-                ),
-              ),
+            UserAvatar(
+              displayName: entry.nickname,
+              avatarPath: entry.avatarPath,
+              accentColor: accent,
+              borderColor: isLeading
+                  ? p.xpGold
+                  : accent.withValues(alpha: 0.45),
+              borderWidth: isLeading ? 2 : 1.25,
+              size: 56,
+              circular: false,
             ),
             if (isLeading)
               Positioned(

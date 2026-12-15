@@ -1,13 +1,17 @@
+import 'dart:typed_data';
+
 import 'package:final_boss/core/router/app_router.dart';
 import 'package:final_boss/core/strings.dart';
 import 'package:final_boss/core/theme/app_text_styles.dart';
 import 'package:final_boss/core/theme/app_tokens.dart';
 import 'package:final_boss/core/utils/app_feedback.dart';
+import 'package:final_boss/core/utils/result.dart';
 import 'package:final_boss/features/auth/presentation/auth_providers.dart';
 import 'package:final_boss/features/home/presentation/home_providers.dart';
 import 'package:final_boss/features/profile/domain/level_titles.dart';
 import 'package:final_boss/features/profile/presentation/badges_grid.dart';
 import 'package:final_boss/features/profile/presentation/profile_providers.dart';
+import 'package:final_boss/features/submissions/presentation/submissions_providers.dart';
 import 'package:final_boss/shared/widgets/app_icon_badge.dart';
 import 'package:final_boss/shared/widgets/error_state.dart';
 import 'package:final_boss/shared/widgets/game_card.dart';
@@ -15,11 +19,13 @@ import 'package:final_boss/shared/widgets/quest_score_card.dart';
 import 'package:final_boss/shared/widgets/responsive_layout.dart';
 import 'package:final_boss/shared/widgets/skeleton_box.dart';
 import 'package:final_boss/shared/widgets/theme_selector_card.dart';
+import 'package:final_boss/shared/widgets/user_avatar.dart';
 import 'package:final_boss/shared/widgets/xp_bar.dart';
 import 'package:final_boss/shared/widgets/xp_history_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 /// Minimal, elegant Student Profile with airy cards and concise copy.
 class ProfileScreen extends ConsumerWidget {
@@ -55,11 +61,18 @@ class ProfileScreen extends ConsumerWidget {
           builder: (context) {
             final p = context.palette;
 
+            final avatarPath = profile?.avatarPath;
             final heroCard = summary == null
                 ? null
                 : _ProfileHeroCard(
                     nickname: summary.nickname,
                     displayName: profile?.displayName,
+                    avatarPath: avatarPath,
+                    onTapAvatar: () => _openAvatarSheet(
+                      context,
+                      ref,
+                      hasAvatar: avatarPath != null && avatarPath.isNotEmpty,
+                    ),
                     level: summary.level,
                     totalXp: summary.totalXp,
                     levelStartXp: summary.levelStartXp,
@@ -183,12 +196,112 @@ class ProfileScreen extends ConsumerWidget {
       ),
     );
   }
+
+  Future<void> _openAvatarSheet(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool hasAvatar,
+  }) async {
+    final p = context.palette;
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined),
+                title: const Text(AppStrings.pickGalleryButton),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  _pickAndSaveAvatar(context, ref, ImageSource.gallery);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_camera_outlined),
+                title: const Text(AppStrings.takePhotoTooltip),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  _pickAndSaveAvatar(context, ref, ImageSource.camera);
+                },
+              ),
+              if (hasAvatar)
+                ListTile(
+                  leading: Icon(Icons.delete_outline_rounded, color: p.danger),
+                  title: Text(
+                    AppStrings.removePhotoButton,
+                    style: TextStyle(color: p.danger),
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    _saveAvatarBytes(
+                      context,
+                      ref,
+                      null,
+                      successMessage: AppStrings.avatarRemovedMessage,
+                    );
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickAndSaveAvatar(
+    BuildContext context,
+    WidgetRef ref,
+    ImageSource source,
+  ) async {
+    final picked = await ref
+        .read(imageProcessorProvider)
+        .pickAndCompress(source);
+    if (!context.mounted) return;
+    switch (picked) {
+      case Failure(:final message):
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+      case Success(:final data):
+        if (data == null) return;
+        await _saveAvatarBytes(
+          context,
+          ref,
+          data.bytes,
+          successMessage: AppStrings.avatarUpdatedMessage,
+        );
+    }
+  }
+
+  Future<void> _saveAvatarBytes(
+    BuildContext context,
+    WidgetRef ref,
+    Uint8List? bytes, {
+    required String successMessage,
+  }) async {
+    final result = await ref
+        .read(authControllerProvider.notifier)
+        .updateMyAvatar(bytes);
+    if (!context.mounted) return;
+    final message = switch (result) {
+      Success() => successMessage,
+      Failure(:final message) => message,
+    };
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
 }
 
 class _ProfileHeroCard extends StatelessWidget {
   const _ProfileHeroCard({
     required this.nickname,
     required this.displayName,
+    required this.avatarPath,
+    required this.onTapAvatar,
     required this.level,
     required this.totalXp,
     required this.levelStartXp,
@@ -199,6 +312,8 @@ class _ProfileHeroCard extends StatelessWidget {
 
   final String nickname;
   final String? displayName;
+  final String? avatarPath;
+  final VoidCallback onTapAvatar;
   final int level;
   final int totalXp;
   final int levelStartXp;
@@ -222,23 +337,15 @@ class _ProfileHeroCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: p.primary.withValues(alpha: 0.16),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: p.primary.withValues(alpha: 0.4),
-                    width: 1.5,
-                  ),
-                ),
-                child: Center(
-                  child: Text(
-                    nickname.isNotEmpty ? nickname[0].toUpperCase() : '?',
-                    style: AppTextStyles.title.copyWith(color: p.primary),
-                  ),
-                ),
+              UserAvatar(
+                displayName: nickname,
+                avatarPath: avatarPath,
+                accentColor: p.primary,
+                size: 56,
+                borderWidth: 1.5,
+                showEditBadge: true,
+                onTap: onTapAvatar,
+                tooltip: AppStrings.changeAvatarTooltip,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
